@@ -1,0 +1,349 @@
+---
+import BaseLayout from './BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import LegalText from '../components/LegalText.astro';
+import { legalDocumentList, type LegalDocument } from '../data/legal';
+
+interface Props {
+  doc: LegalDocument;
+}
+
+const { doc } = Astro.props;
+const otherDocs = legalDocumentList.filter((item) => item.slug !== doc.slug);
+---
+
+<BaseLayout
+  title={doc.metaTitle}
+  description={doc.metaDescription}
+  canonicalPath={`/${doc.slug}`}
+  ogType="article"
+>
+  <Header />
+
+  <main id="main">
+    <div class="legal-hero">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{doc.title}</span>
+        </nav>
+        <p class="label"><span class="label__dot"></span>Legal</p>
+        <h1>{doc.title}</h1>
+        <p class="legal-hero__intro">{doc.intro}</p>
+        <p class="legal-hero__meta">
+          <span class="chip"><span class="chip__dot"></span>{doc.updatedLabel}</span>
+        </p>
+      </div>
+    </div>
+
+    <div class="container legal-layout">
+      <aside class="legal-toc" aria-label="Daftar isi">
+        <p class="label">Daftar isi</p>
+        <ol>
+          {doc.sections.map((section) => (
+            <li><a href={`#${section.id}`}>{section.heading}</a></li>
+          ))}
+        </ol>
+      </aside>
+
+      <article class="legal-article">
+        {
+          doc.callout && (
+            <aside class="legal-callout" aria-label="Catatan penting">
+              <p class="label"><span class="label__dot"></span>Catatan penting</p>
+              <h2>{doc.callout.title}</h2>
+              <p>{doc.callout.text}</p>
+            </aside>
+          )
+        }
+
+        {
+          doc.sections.map((section) => (
+            <section class="legal-section" id={section.id} aria-labelledby={`${section.id}-title`}>
+              <h2 id={`${section.id}-title`}>{section.heading}</h2>
+              {section.paragraphs?.map((paragraph) => (
+                <p><LegalText text={paragraph} /></p>
+              ))}
+              {section.bullets && (
+                <ul class="legal-bullets">
+                  {section.bullets.map((bullet) => (
+                    <li><LegalText text={bullet} /></li>
+                  ))}
+                </ul>
+              )}
+            </section>
+          ))
+        }
+
+        <nav class="legal-other" aria-label="Dokumen legal lainnya">
+          <p class="label">Dokumen lainnya</p>
+          <ul>
+            {
+              otherDocs.map((item) => (
+                <li>
+                  <a href={`/${item.slug}`}>
+                    <span>{item.title}</span>
+                    <Icon name="arrow-right" size={18} />
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  .legal-hero {
+    padding-block: clamp(26px, 4.4vw, 52px) clamp(28px, 4vw, 44px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 22px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .crumbs a {
+    min-height: 28px;
+    display: inline-flex;
+    align-items: center;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+
+  .legal-hero h1 {
+    margin-top: 14px;
+    font-size: clamp(2.25rem, 5.6vw, 4rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+  }
+
+  .legal-hero__intro {
+    margin-top: 20px;
+    max-width: 74ch;
+    font-size: clamp(1.0625rem, 1.5vw, 1.1875rem);
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .legal-hero__meta {
+    margin-top: 22px;
+  }
+
+  .legal-hero__meta .chip {
+    min-height: 34px;
+    padding-inline: 14px;
+    font-size: 0.8125rem;
+  }
+
+  .legal-layout {
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+    padding-block: clamp(32px, 5vw, 60px) clamp(56px, 8vw, 104px);
+  }
+
+  .legal-toc {
+    display: none;
+  }
+
+  .legal-toc ol {
+    list-style: none;
+    display: grid;
+    gap: 2px;
+    margin-top: 14px;
+    border-left: 1px solid var(--line);
+  }
+
+  .legal-toc a {
+    display: block;
+    margin-left: -1px;
+    padding: 8px 0 8px 16px;
+    border-left: 2px solid transparent;
+    font-size: 0.875rem;
+    line-height: 1.4;
+    font-weight: 600;
+    color: var(--muted);
+    transition:
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease);
+  }
+
+  .legal-toc a:hover {
+    color: var(--ink);
+    border-left-color: var(--lime-strong);
+  }
+
+  @media (min-width: 1024px) {
+    .legal-layout {
+      grid-template-columns: 236px minmax(0, 1fr);
+      align-items: start;
+    }
+
+    .legal-toc {
+      display: block;
+      position: sticky;
+      top: calc(var(--header-h) + 28px);
+    }
+  }
+
+  .legal-article {
+    max-width: 760px;
+    min-width: 0;
+    /* Long URLs and repository paths in the license copy must wrap on narrow phones. */
+    overflow-wrap: anywhere;
+  }
+
+  .legal-callout {
+    margin-bottom: clamp(32px, 4vw, 48px);
+    padding: clamp(20px, 2.6vw, 28px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-left: 4px solid var(--lime);
+    border-radius: var(--radius-lg);
+  }
+
+  .legal-callout h2 {
+    margin-top: 12px;
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .legal-callout p:last-child {
+    margin-top: 10px;
+    font-size: 0.975rem;
+    line-height: 1.66;
+    color: var(--ink-soft);
+  }
+
+  .legal-section {
+    padding-top: clamp(24px, 3.2vw, 34px);
+    margin-top: clamp(24px, 3.2vw, 34px);
+    border-top: 1px solid var(--line);
+    scroll-margin-top: calc(var(--header-h) + 20px);
+  }
+
+  .legal-section h2 {
+    font-size: clamp(1.375rem, 2.4vw, 1.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.028em;
+  }
+
+  .legal-section p {
+    margin-top: 14px;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+    color: var(--ink-soft);
+  }
+
+  .legal-bullets {
+    list-style: none;
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .legal-bullets li {
+    position: relative;
+    padding-left: 26px;
+    font-size: 1.0625rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+
+  .legal-bullets li::before {
+    content: '';
+    position: absolute;
+    left: 2px;
+    top: 0.6em;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--lime);
+    border: 1.5px solid var(--ink);
+  }
+
+  .legal-article :global(.legal-mail) {
+    padding-inline: 2px;
+    border-radius: 2px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    background: linear-gradient(transparent 66%, var(--lime) 66%) no-repeat;
+    overflow-wrap: anywhere;
+  }
+
+  .legal-other {
+    margin-top: clamp(48px, 6vw, 72px);
+    padding-top: 28px;
+    border-top: 1px solid var(--ink);
+  }
+
+  .legal-other ul {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  @media (min-width: 620px) {
+    .legal-other ul {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .legal-other a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 60px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9875rem;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+    transition:
+      border-color 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+
+  .legal-other a:hover {
+    border-color: var(--ink);
+    background: var(--lime-soft);
+  }
+
+  .legal-other svg {
+    flex: none;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .legal-other a:hover svg {
+    transform: translateX(3px);
+  }
+</style>

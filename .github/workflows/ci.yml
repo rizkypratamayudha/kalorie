@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: Flutter app
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze --no-fatal-infos
+
+      - name: Test
+        run: flutter test --timeout 120s
+
+      - name: Build web (release)
+        run: flutter build web --release --no-wasm-dry-run
+
+  functions:
+    name: Supabase functions
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Deno tests
+        run: npx --yes deno@2.1.4 test --allow-net=127.0.0.1 supabase/functions/_shared/
+
+      - name: Deno type-check
+        run: npx --yes deno@2.1.4 check supabase/functions/barcode-lookup/index.ts supabase/functions/vision-estimate/index.ts supabase/functions/delete-account/index.ts
+
+  landing:
+    name: Landing site
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: landing
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+        env:
+          PUBLIC_APP_URL: https://app.example.com
+          PUBLIC_SITE_URL: https://example.com
+          PUBLIC_CONTACT_EMAIL: privasi@example.com

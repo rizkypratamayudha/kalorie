@@ -1,0 +1,42 @@
+# Cloudflare Pages headers for the Kalori landing site (static Astro output).
+# No COOP/COEP here: those are only needed by the Flutter app (sqlite3.wasm),
+# not by this marketing site.
+#
+# Cloudflare applies rules in file order and JOINS repeated headers with a
+# comma, so narrower rules detach the base Cache-Control before setting theirs.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Cache-Control: public, max-age=0, must-revalidate
+
+# Fingerprinted build assets (CSS + bundled font files) can be cached forever.
+/_astro/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+# Screenshots and icons keep stable names; cache for a week and allow
+# stale-while-revalidate so image swaps propagate quickly enough.
+/screenshots/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800, stale-while-revalidate=86400
+
+/icons/*
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/favicon.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/og-image.png
+  ! Cache-Control
+  Cache-Control: public, max-age=604800
+
+/robots.txt
+  ! Cache-Control
+  Cache-Control: public, max-age=3600

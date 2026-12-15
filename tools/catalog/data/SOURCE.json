@@ -1,0 +1,16 @@
+{
+  "file": "tkpi_clean.csv",
+  "description": "Working copy of the Indonesian TKPI food composition table used as the internal development seed for the Kalori catalog.",
+  "source_repository": "https://github.com/intanypurbasari/food-nutrition",
+  "source_url": "https://raw.githubusercontent.com/intanypurbasari/food-nutrition/main/data_clean/tkpi_clean.csv",
+  "upstream_path": "data_clean/tkpi_clean.csv",
+  "upstream_commit": "af16f6086762b5a2bb93f82ec98516ce782a80fe",
+  "upstream_commit_date": "2026-10-18T09:26:38Z",
+  "retrieved_at": "2026-12-15",
+  "sha256": "d6488fc99d6693d6c37003d7214dfe3ec71a31b4756a5583aee81fcd870c90b6",
+  "bytes": 364571,
+  "data_rows": 1146,
+  "columns": 41,
+  "license_status": "unclear for redistribution — the upstream repository code is MIT, but the data is derived from Kemenkes TKPI / panganku.org and carries no explicit data license",
+  "usage": "internal development working copy only — do not publicly distribute until written permission from Kemenkes is obtained or the dataset is replaced"
+}

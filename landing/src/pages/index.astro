@@ -1,0 +1,1414 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import Phone from '../components/Phone.astro';
+import { siteConfig } from '../config';
+
+const title = 'Kalori — Catat Kalori Makanan Indonesia Tanpa Ribet';
+const description =
+  'Catat kalori makanan Indonesia tanpa ribet: katalog 1.146 pangan, scan barcode, foto AI yang bisa dikoreksi, dan tetap jalan tanpa internet. Gratis untuk fitur inti.';
+
+const catalogExamples = [
+  { name: 'Nasi putih', portion: '1 centong', kcal: '130 kkal' },
+  { name: 'Kopi susu', portion: '1 gelas', kcal: '90 kkal' },
+  { name: 'Roti tawar', portion: '2 lembar', kcal: '122 kkal' },
+  { name: 'Telur dadar', portion: '1 butir', kcal: '78 kkal' },
+];
+
+interface FaqItem {
+  question: string;
+  answer: string[];
+  link?: { label: string; href: string };
+}
+
+const faqs: FaqItem[] = [
+  {
+    question: 'Seberapa akurat estimasi foto AI?',
+    answer: [
+      'Estimasi foto dibuat oleh model AI pihak ketiga (Google Gemini) dan bisa keliru mengenali jenis makanan, bahan, atau ukuran porsi. Karena itu hasilnya selalu bisa dikoreksi: ganti item, sesuaikan porsi, atau hapus sebelum disimpan. Untuk angka yang lebih pasti, gunakan katalog pangan atau barcode.',
+    ],
+  },
+  {
+    question: 'Apakah Kalori gratis?',
+    answer: [
+      'Fitur inti Kalori gratis: mencatat makanan, katalog pangan, riwayat, berat badan, dan ekspor data. Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.',
+    ],
+  },
+  {
+    question: 'Apa yang terjadi dengan data saya?',
+    answer: [
+      'Data disimpan di perangkat agar tetap bisa dibuka tanpa internet, lalu disinkronkan ke akunmu saat tersambung lagi. Kamu bisa mengekspor data JSON/CSV atau menghapus akun kapan saja dari aplikasi. Foto makanan AI tidak disimpan di server, database, maupun log Kalori.',
+    ],
+    link: { label: 'Baca Kebijakan Privasi', href: '/privasi' },
+  },
+  {
+    question: 'Bisa dipasang seperti aplikasi di HP?',
+    answer: [
+      'Bisa. Kalori bisa dipasang seperti aplikasi biasa langsung dari browser — tanpa perlu unduh dari Play Store atau App Store. Buka dulu lewat tombol "Buka aplikasi", lalu ikuti langkah pemasangan sesuai perangkatmu. Setelah terpasang, Kalori punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet.',
+    ],
+    link: { label: 'Lihat cara memasang aplikasi', href: '#pasang' },
+  },
+];
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/">
+  <Header />
+
+  <main id="main">
+    <!-- ============================== Hero ============================== -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="container hero__grid">
+        <div class="hero__copy">
+          <p class="label"><span class="label__dot"></span>Penghitung kalori makanan Indonesia</p>
+          <h1 class="hero__title" id="hero-title">
+            Catat kalori <br class="hero__br" />
+            makanan Indonesia <br class="hero__br" />
+            <span class="mark">tanpa ribet.</span>
+          </h1>
+          <p class="lead hero__lead">
+            Katalog 1.146 pangan Indonesia, scan barcode, dan estimasi foto AI yang porsinya bisa
+            kamu koreksi. Semua tercatat rapi — online maupun offline.
+          </p>
+          <div class="hero__actions">
+            <a class="btn btn--lime btn--lg" href={siteConfig.appUrl}>
+              Buka aplikasi
+              <Icon name="arrow-right" class="btn__arrow" size={18} />
+            </a>
+            <a class="btn btn--ghost btn--lg" href="#cara-kerja">Lihat cara kerja</a>
+          </div>
+          <ul class="hero__meta" aria-label="Keunggulan singkat">
+            <li>Gratis untuk fitur inti</li>
+            <li>Tetap jalan tanpa internet</li>
+            <li>Bisa dipasang seperti aplikasi</li>
+          </ul>
+        </div>
+
+        <div class="hero__art">
+          <div class="hero__stage">
+            <div class="hero__disc" aria-hidden="true"></div>
+            <Phone
+              class="hero__phone hero__phone--dark"
+              src="/screenshots/home-dark.webp"
+              alt="Beranda Kalori mode gelap: sisa 620 kkal dari target 2.100 kkal, grafik makro protein, karbo, lemak, dan daftar makanan sarapan."
+              theme="dark"
+              eager
+            />
+            <Phone
+              class="hero__phone hero__phone--light"
+              src="/screenshots/home-light.webp"
+              alt="Beranda Kalori mode terang: sisa 620 kkal dari target 2.100 kkal, grafik makro, serta catatan nasi putih, kopi susu, roti tawar, dan telur dadar."
+              theme="light"
+              eager
+              highPriority
+            />
+            <p class="hero__sticker" aria-hidden="true">
+              <span class="hero__sticker-dot"></span>1.146 pangan Indonesia
+            </p>
+          </div>
+          <p class="hero__caption">Tampilan asli aplikasi Kalori — mode terang &amp; gelap.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Stats ============================== -->
+    <section class="stats" aria-label="Kalori dalam angka">
+      <div class="container">
+        <dl class="stats__grid">
+          <div class="stat">
+            <dt class="stat__label">Pangan Indonesia (katalog TKPI)*</dt>
+            <dd class="stat__value">1.146</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Pangan dengan porsi rumah tangga (URT)*</dt>
+            <dd class="stat__value">37</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Cara mencatat: cari, scan, foto</dt>
+            <dd class="stat__value">3</dd>
+          </div>
+          <div class="stat">
+            <dt class="stat__label">Fitur inti, tanpa biaya</dt>
+            <dd class="stat__value">Rp0</dd>
+          </div>
+        </dl>
+        <p class="stats__note">
+          *Katalog dari salinan kerja (<em>working copy</em>) TKPI; porsi rumah tangga adalah
+          estimasi internal Kalori. <a href="/lisensi">Lisensi &amp; Atribusi</a>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================== Fitur ============================== -->
+    <section id="fitur" class="section" aria-labelledby="fitur-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="label"><span class="label__dot"></span>Fitur</p>
+          <h2 id="fitur-title">Semua yang perlu untuk mencatat, tanpa yang tidak.</h2>
+          <p class="lead">
+            Dibuat untuk makanan sehari-hari di Indonesia: nasi, lauk, sayur, jajanan, sampai
+            produk kemasan di minimarket.
+          </p>
+        </header>
+
+        <div class="bento">
+          <!-- Katalog -->
+          <article class="tile bento__catalog">
+            <span class="label">Katalog pangan</span>
+            <h3 class="tile__title">1.146 pangan Indonesia, lengkap dengan porsi rumah tangga.</h3>
+            <p class="tile__copy">
+              Cari berdasarkan nama makanan, lalu pilih porsi seperti centong, gelas, potong, atau
+              gram. Nilai kalori dan makro langsung terhitung.
+            </p>
+            <ul class="food-list" aria-label="Contoh makanan dalam katalog">
+              {
+                catalogExamples.map((food) => (
+                  <li>
+                    <span class="food-list__main">
+                      <span class="food-list__name">{food.name}</span>
+                      <span class="food-list__portion">{food.portion}</span>
+                    </span>
+                    <span class="food-list__kcal">{food.kcal}</span>
+                  </li>
+                ))
+              }
+            </ul>
+            <p class="tile__note">
+              Katalog berasal dari salinan kerja (<em>working copy</em>) TKPI; porsi rumah tangga
+              (URT) adalah estimasi internal. <a href="/lisensi">Lisensi &amp; Atribusi</a>.
+            </p>
+          </article>
+
+          <!-- Tetap jalan tanpa internet -->
+          <article class="tile tile--dark bento__offline">
+            <div class="tile__icon tile__icon--lime"><Icon name="bolt" size={22} /></div>
+            <span class="label label--lime">Tanpa internet</span>
+            <h3 class="tile__title">Catat tetap jalan tanpa sinyal.</h3>
+            <p class="tile__copy">
+              Data tersimpan di perangkat, jadi pencatatan tidak berhenti saat internet putus.
+              Begitu online lagi, catatanmu disinkronkan ke akun.
+            </p>
+            <div class="tile__chips">
+              <span class="chip chip--dark"><span class="chip__dot"></span>Tersimpan lokal</span>
+              <span class="chip chip--dark"><span class="chip__dot"></span>Sinkron otomatis</span>
+            </div>
+          </article>
+
+          <!-- Scan barcode -->
+          <article class="tile bento__scan">
+            <div class="tile__icon tile__icon--outline"><Icon name="barcode" size={22} /></div>
+            <span class="label">Scan barcode</span>
+            <h3 class="tile__title">Produk kemasan tinggal scan.</h3>
+            <p class="tile__copy">
+              Arahkan kamera ke barcode atau ketik 8–14 digit kodenya. Kalori dan makro produk
+              diambil dari data Open Food Facts; produk yang belum ada bisa kamu simpan sebagai
+              makanan custom.
+            </p>
+            <p class="tile__note">Data produk: Open Food Facts (ODbL).</p>
+          </article>
+
+          <!-- Foto AI -->
+          <article class="tile bento__ai">
+            <div class="tile__icon tile__icon--outline"><Icon name="camera" size={22} /></div>
+            <span class="label">Foto AI</span>
+            <h3 class="tile__title">Foto piring, porsi tetap bisa dikoreksi.</h3>
+            <p class="tile__copy">
+              Dapatkan estimasi kalori dan makro dari foto makanan. Sebelum disimpan, kamu bisa
+              mengganti item atau menyesuaikan porsinya — angka akhirnya tetap di tanganmu.
+            </p>
+            <ol class="ai-steps" aria-label="Alur foto AI">
+              <li><span aria-hidden="true">1</span>Foto</li>
+              <li><span aria-hidden="true">2</span>Estimasi</li>
+              <li><span aria-hidden="true">3</span>Koreksi porsi</li>
+            </ol>
+            <p class="tile__note">Foto tidak disimpan di server, database, maupun log Kalori.</p>
+          </article>
+
+          <!-- Gratis untuk inti -->
+          <article class="tile tile--lime bento__free">
+            <span class="label label--ink">Gratis untuk inti</span>
+            <p class="big-zero">Rp0</p>
+            <h3 class="tile__title">Fitur inti, tanpa biaya.</h3>
+            <p class="tile__copy">
+              Mencatat makanan, katalog pangan, riwayat, berat badan, dan ekspor data — gratis.
+              Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.
+            </p>
+          </article>
+
+          <!-- Riwayat, berat, ekspor -->
+          <article class="tile bento__showcase">
+            <div class="showcase__copy">
+              <span class="label">Riwayat, berat &amp; ekspor</span>
+              <h3 class="tile__title">Lihat pola makan dan progresmu.</h3>
+              <p class="tile__copy">
+                Rata-rata 7 dan 30 hari, grafik berat dengan tren 7 hari, dan semua catatanmu bisa
+                diekspor kapan saja.
+              </p>
+              <ul class="bullets">
+                <li>Riwayat 7 &amp; 30 hari dengan rata-rata kalori dan makro</li>
+                <li>Grafik berat badan dan rata-rata 7 hari</li>
+                <li>Ekspor JSON/CSV dari halaman Akun</li>
+              </ul>
+            </div>
+            <div class="showcase__phones">
+              <Phone
+                class="showcase__phone"
+                src="/screenshots/riwayat.webp"
+                alt="Layar Riwayat Kalori: rata-rata 1.480 kkal, grafik 7 hari dengan garis target, dan rata-rata makro."
+              />
+              <Phone
+                class="showcase__phone"
+                src="/screenshots/berat.webp"
+                alt="Layar Berat badan Kalori: berat terakhir 60,5 kg, grafik tren 30 hari, dan daftar catatan berat."
+              />
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== Cara kerja ============================== -->
+    <section id="cara-kerja" class="steps-band" aria-labelledby="cara-kerja-title">
+      <div class="container steps-grid">
+        <div class="steps-main">
+          <header class="section-head">
+            <p class="label"><span class="label__dot"></span>Cara kerja</p>
+            <h2 id="cara-kerja-title">Tiga langkah, sekali lihat.</h2>
+            <p class="lead">
+              Dari target harian sampai catatan makan malam, semuanya selesai dalam hitungan
+              detik.
+            </p>
+          </header>
+
+          <ol class="steps">
+            <li class="step">
+              <span class="step__num" aria-hidden="true">01</span>
+              <div>
+                <h3>Atur target harianmu</h3>
+                <p>
+                  Isi profil singkat — jenis kelamin, tanggal lahir, tinggi, berat, dan aktivitas.
+                  Kalori menghitung kebutuhan kalorimu dan menerapkan batas aman <strong>1.200
+                  kkal</strong> untuk perempuan serta <strong>1.500 kkal</strong> untuk laki-laki.
+                </p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">02</span>
+              <div>
+                <h3>Catat makanan</h3>
+                <p>
+                  Cari di katalog 1.146 pangan, scan barcode produk kemasan, atau foto piringmu.
+                  Sesuaikan porsi — centong, gelas, potong, atau gram — lalu simpan.
+                </p>
+              </div>
+            </li>
+            <li class="step">
+              <span class="step__num" aria-hidden="true">03</span>
+              <div>
+                <h3>Pantau progres</h3>
+                <p>
+                  Lihat sisa kalori dan makro hari ini, buka riwayat 7 atau 30 hari, dan catat
+                  berat badan untuk melihat trennya.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+
+        <aside class="steps-art" aria-label="Contoh layar pengaturan profil di aplikasi Kalori">
+          <div class="steps-art__frame">
+            <Phone
+              src="/screenshots/onboarding.webp"
+              alt="Layar pengaturan profil Kalori: Langkah 1 dari 6, Tentang kamu, pilihan jenis kelamin Laki-laki atau Perempuan dengan tombol Lanjut."
+            />
+            <p class="steps-art__caption">
+              <span class="chip__dot"></span>Langkah 1 dari 6 · Tentang kamu
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============================== Pasang aplikasi ============================== -->
+    <section id="pasang" class="section install" aria-labelledby="pasang-title">
+      <div class="container">
+        <header class="section-head">
+          <p class="label"><span class="label__dot"></span>Pasang aplikasi</p>
+          <h2 id="pasang-title">Pasang Kalori di layar utama.</h2>
+          <p class="lead">
+            Kalori tidak perlu diunduh dari Play Store atau App Store. Buka dulu aplikasinya lewat
+            tombol "Buka aplikasi", lalu pasang ke layar utama dengan langkah berikut.
+          </p>
+        </header>
+
+        <div class="install__grid">
+          <article class="install-card" aria-labelledby="install-android-title">
+            <div class="install-card__head">
+              <div class="tile__icon tile__icon--outline"><Icon name="home-plus" size={22} /></div>
+              <div>
+                <h3 id="install-android-title">Android &amp; desktop</h3>
+                <p class="label">Chrome / Edge</p>
+              </div>
+            </div>
+            <ol class="install-steps">
+              <li>
+                <span class="install-steps__n" aria-hidden="true">1</span>
+                <p>
+                  Buka aplikasi Kalori lewat tombol <strong>"Buka aplikasi"</strong> di halaman
+                  ini.
+                </p>
+              </li>
+              <li>
+                <span class="install-steps__n" aria-hidden="true">2</span>
+                <p>
+                  Setelah aplikasi terbuka, pilih <strong>"Pasang aplikasi"</strong> /
+                  <strong>"Instal aplikasi"</strong> dari menu browser (⋮), atau buka menu
+                  <strong>Akun → Aplikasi → Pasang aplikasi</strong>.
+                </p>
+              </li>
+              <li>
+                <span class="install-steps__n" aria-hidden="true">3</span>
+                <p>Konfirmasi pemasangan. Ikon Kalori muncul di layar utama atau dock.</p>
+              </li>
+            </ol>
+            <p class="install-card__note">
+              Paling mudah di Chrome atau Edge. Kalau menu tidak muncul, gunakan menu browser (⋮)
+              → <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke layar utama"</strong>.
+            </p>
+          </article>
+
+          <article class="install-card" aria-labelledby="install-ios-title">
+            <div class="install-card__head">
+              <div class="tile__icon tile__icon--outline"><Icon name="share" size={22} /></div>
+              <div>
+                <h3 id="install-ios-title">iPhone &amp; iPad</h3>
+                <p class="label">Safari</p>
+              </div>
+            </div>
+            <ol class="install-steps">
+              <li>
+                <span class="install-steps__n" aria-hidden="true">1</span>
+                <p>
+                  Buka aplikasi Kalori di <strong>Safari</strong>, lalu ketuk ikon <strong>Bagikan</strong>.
+                </p>
+              </li>
+              <li>
+                <span class="install-steps__n" aria-hidden="true">2</span>
+                <p>Pilih <strong>Tambahkan ke Layar Utama</strong>.</p>
+              </li>
+              <li>
+                <span class="install-steps__n" aria-hidden="true">3</span>
+                <p>Ketuk <strong>Tambah</strong>. Ikon Kalori muncul di layar utama.</p>
+              </li>
+            </ol>
+            <p class="install-card__note">
+              Panduan langkah demi langkah juga tersedia di dalam aplikasi: <strong>Akun → Aplikasi → Pasang aplikasi</strong>.
+            </p>
+          </article>
+        </div>
+
+        <div class="install__after">
+          <div class="install__after-copy">
+            <p class="label label--lime">Setelah terpasang</p>
+            <p>
+              Kalori punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet —
+              seperti aplikasi biasa, tanpa perlu app store.
+            </p>
+          </div>
+          <a class="btn btn--lime" href={siteConfig.appUrl}>
+            Buka aplikasi
+            <Icon name="arrow-right" class="btn__arrow" size={18} />
+          </a>
+        </div>
+
+        <p class="install__fineprint">
+          Pemasangan dimulai dari dalam aplikasi setelah kamu menekan "Buka aplikasi"; halaman ini
+          tidak memasang apa pun ke perangkatmu.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================== FAQ ============================== -->
+    <section id="faq" class="section faq" aria-labelledby="faq-title">
+      <div class="container faq__grid">
+        <header class="section-head faq__head">
+          <p class="label"><span class="label__dot"></span>FAQ</p>
+          <h2 id="faq-title">Pertanyaan yang sering muncul.</h2>
+          <p class="lead">
+            Belum menemukan jawabannya? Lihat <a class="link" href="/ketentuan">Ketentuan
+            Layanan</a> atau <a class="link" href="/privasi">Kebijakan Privasi</a>.
+          </p>
+        </header>
+
+        <div class="faq__list">
+          {
+            faqs.map((faq) => (
+              <details class="faq__item" name="faq">
+                <summary>
+                  <span>{faq.question}</span>
+                  <span class="faq__icon" aria-hidden="true" />
+                </summary>
+                <div class="faq__answer">
+                  {faq.answer.map((paragraph) => (
+                    <p>{paragraph}</p>
+                  ))}
+                  {faq.link && (
+                    <p>
+                      <a class="link" href={faq.link.href}>
+                        {faq.link.label}
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </details>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================== CTA penutup ============================== -->
+    <section class="section section--tight cta-section" aria-labelledby="cta-title">
+      <div class="container">
+        <div class="cta-band">
+          <div class="cta-band__copy">
+            <p class="label label--ink"><span class="label__dot"></span>Mulai sekarang</p>
+            <h2 id="cta-title">Mulai catat hari ini.</h2>
+            <p>
+              Buka Kalori di browser, lalu pasang ke layar utama. Tanpa app store, gratis untuk
+              fitur inti.
+            </p>
+          </div>
+          <div class="cta-band__action">
+            <a class="btn btn--ink btn--lg" href={siteConfig.appUrl}>
+              Buka aplikasi
+              <Icon name="arrow-right" class="btn__arrow" size={18} />
+            </a>
+            <p class="cta-band__meta">Tanpa app store · tetap jalan tanpa internet · bahasa Indonesia</p>
+          </div>
+          <div class="cta-band__gauge" aria-hidden="true">
+            <span class="cta-band__gauge-fill"></span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<style>
+  /* ------------------------------------------------------------------
+     Hero
+     ------------------------------------------------------------------ */
+  .hero {
+    padding-block: clamp(32px, 5.4vw, 72px) clamp(40px, 6vw, 84px);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: clamp(34px, 5vw, 56px);
+    align-items: center;
+  }
+
+  .hero__title {
+    margin-top: 18px;
+    font-size: clamp(2.5rem, 9.2vw, 3.75rem);
+    line-height: 0.98;
+    letter-spacing: -0.042em;
+  }
+
+  .hero__br {
+    display: none;
+  }
+
+  .mark {
+    white-space: nowrap;
+    padding-inline: 0.05em;
+    margin-inline: -0.05em;
+    background-image: linear-gradient(transparent 64%, var(--lime) 64%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .hero__lead {
+    margin-top: 20px;
+    max-width: 52ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 28px;
+  }
+
+  .hero__meta {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    margin-top: 24px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+  }
+
+  .hero__meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero__meta li::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--lime);
+    border: 1.5px solid var(--ink);
+  }
+
+  .hero__art {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .hero__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1.14;
+  }
+
+  .hero__disc {
+    position: absolute;
+    top: 0;
+    right: -2%;
+    z-index: 0;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  .hero__stage :global(.hero__phone) {
+    position: absolute;
+  }
+
+  .hero__stage :global(.hero__phone--light) {
+    top: 2%;
+    left: 2%;
+    z-index: 2;
+    width: 53%;
+    transform: rotate(-2.5deg);
+  }
+
+  .hero__stage :global(.hero__phone--dark) {
+    top: 13%;
+    right: 1%;
+    z-index: 1;
+    width: 46%;
+    transform: rotate(2.5deg);
+  }
+
+  .hero__sticker {
+    position: absolute;
+    left: 0;
+    bottom: 1%;
+    z-index: 3;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: 0 10px 24px -14px rgba(18, 17, 13, 0.55);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
+
+  .hero__sticker-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--orange);
+  }
+
+  .hero__caption {
+    margin-top: 16px;
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--muted);
+  }
+
+  @media (min-width: 600px) and (max-width: 959px) {
+    .hero__art {
+      max-width: 400px;
+    }
+
+    .hero__copy {
+      max-width: 640px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(40px, 4.6vw, 64px);
+    }
+
+    .hero__title {
+      font-size: clamp(2.5rem, 5.1vw, 4rem);
+    }
+
+    .hero__br {
+      display: initial;
+    }
+
+    .hero__art {
+      max-width: 500px;
+      margin-inline: 0 auto;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Stats strip
+     ------------------------------------------------------------------ */
+  .stats {
+    padding-block: clamp(22px, 3vw, 30px);
+    border-block: 1px solid var(--line);
+  }
+
+  .stats__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px 16px;
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column-reverse;
+    gap: 8px;
+    padding-left: 16px;
+    border-left: 1px solid var(--line);
+  }
+
+  .stat:nth-child(odd) {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .stat__value {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 4vw, 3rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+  }
+
+  .stat__label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+
+  .stats__note {
+    margin-top: 18px;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--muted);
+  }
+
+  .stats__note a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  @media (min-width: 820px) {
+    .stats__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+    }
+
+    .stat,
+    .stat:nth-child(odd) {
+      padding: 0 24px;
+      border-left: 1px solid var(--line);
+    }
+
+    .stat:first-child {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Bento fitur
+     ------------------------------------------------------------------ */
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: clamp(32px, 4.4vw, 52px);
+  }
+
+  .bento__catalog,
+  .bento__offline,
+  .bento__scan,
+  .bento__ai,
+  .bento__free,
+  .bento__showcase {
+    grid-column: span 12;
+  }
+
+  @media (min-width: 640px) {
+    .bento__scan,
+    .bento__ai {
+      grid-column: span 6;
+    }
+  }
+
+  @media (min-width: 880px) {
+    .bento__catalog {
+      grid-column: span 7;
+    }
+
+    .bento__offline {
+      grid-column: span 5;
+    }
+
+    .bento__scan,
+    .bento__ai,
+    .bento__free {
+      grid-column: span 4;
+    }
+
+    .bento__showcase {
+      grid-column: span 12;
+    }
+  }
+
+  .food-list {
+    list-style: none;
+    width: 100%;
+    margin-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+
+  .food-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .food-list li:last-child {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  .food-list__main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .food-list__name {
+    font-size: 0.975rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .food-list__portion {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .food-list__kcal {
+    flex: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    letter-spacing: -0.015em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tile__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .ai-steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
+    margin-top: 2px;
+  }
+
+  .ai-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .ai-steps li > span {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--lime-soft);
+    font-family: var(--font-display);
+    font-size: 0.6875rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .ai-steps li:not(:last-child)::after {
+    content: '→';
+    margin-left: 2px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .big-zero {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 4.4vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-lime);
+  }
+
+  .bento__showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+    padding-bottom: 0;
+    overflow: hidden;
+  }
+
+  .showcase__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+  }
+
+  .showcase__copy .bullets {
+    margin-top: 4px;
+  }
+
+  .showcase__phones {
+    position: relative;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    gap: clamp(12px, 2.4vw, 24px);
+    height: clamp(220px, 34vw, 330px);
+    overflow: hidden;
+  }
+
+  .showcase__phones::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 68px;
+    background: linear-gradient(to bottom, rgba(255, 253, 247, 0), var(--surface));
+    pointer-events: none;
+  }
+
+  .showcase__phones :global(.showcase__phone) {
+    flex: none;
+    width: min(42%, 232px);
+  }
+
+  @media (min-width: 880px) {
+    .bento__showcase {
+      grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+      gap: clamp(24px, 4vw, 56px);
+      align-items: start;
+    }
+
+    .showcase__phones {
+      height: 330px;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Cara kerja
+     ------------------------------------------------------------------ */
+  .steps-band {
+    padding-block: clamp(64px, 9vw, 112px);
+    background: var(--surface);
+    border-block: 1px solid var(--line);
+  }
+
+  .steps-grid {
+    display: grid;
+    gap: clamp(36px, 5vw, 56px);
+    align-items: center;
+  }
+
+  .steps {
+    list-style: none;
+    margin-top: clamp(28px, 4vw, 44px);
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: clamp(12px, 2vw, 24px);
+    padding-block: 26px;
+    border-top: 1px solid var(--line);
+  }
+
+  .step:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .step__num {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.75rem, 2.4vw, 2.125rem);
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step__num::after {
+    content: '';
+    width: 28px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--lime);
+  }
+
+  .step h3 {
+    font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .step p {
+    margin-top: 8px;
+    max-width: 58ch;
+    font-size: 0.975rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+  }
+
+  .steps-art {
+    display: flex;
+    justify-content: center;
+  }
+
+  .steps-art__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(100%, 360px);
+    padding: clamp(22px, 3vw, 32px);
+    overflow: hidden;
+    background: var(--bg);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-2xl);
+  }
+
+  .steps-art__frame::before {
+    content: '';
+    position: absolute;
+    top: -16%;
+    right: -16%;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: var(--lime);
+  }
+
+  .steps-art__frame :global(.phone) {
+    position: relative;
+    width: min(70%, 230px);
+  }
+
+  .steps-art__caption {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-pill);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+
+  @media (min-width: 960px) {
+    .steps-grid {
+      grid-template-columns: minmax(0, 1.14fr) minmax(0, 0.86fr);
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     Pasang aplikasi
+     ------------------------------------------------------------------ */
+  .install__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+    margin-top: clamp(32px, 4.4vw, 52px);
+  }
+
+  @media (min-width: 860px) {
+    .install__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .install-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(22px, 2.8vw, 32px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xl);
+  }
+
+  .install-card__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .install-card__head h3 {
+    font-size: clamp(1.3rem, 2vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .install-card__head .label {
+    margin-top: 5px;
+  }
+
+  .install-steps {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+  }
+
+  .install-steps li {
+    display: grid;
+    grid-template-columns: 28px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .install-steps__n {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--lime-soft);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .install-steps p {
+    padding-top: 2px;
+    font-size: 0.975rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .install-card__note {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .install__after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 28px;
+    margin-top: 16px;
+    padding: clamp(22px, 3vw, 32px);
+    background: var(--dark-bg);
+    border: 1px solid var(--dark-line);
+    border-radius: var(--radius-xl);
+    color: var(--dark-ink);
+  }
+
+  .install__after-copy {
+    flex: 1 1 380px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .install__after-copy p:last-child {
+    max-width: 58ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--dark-ink);
+  }
+
+  .install__after .btn {
+    flex: none;
+  }
+
+  .install__fineprint {
+    margin-top: 14px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .install__after .btn {
+      width: 100%;
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     FAQ
+     ------------------------------------------------------------------ */
+  .faq__grid {
+    display: grid;
+    gap: clamp(28px, 4vw, 56px);
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--ink);
+  }
+
+  .faq__item {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 21px 0;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(1.0625rem, 1.6vw, 1.25rem);
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--ink);
+    border-radius: 50%;
+    transition: background-color 0.15s var(--ease);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    border-radius: 2px;
+    background: var(--ink);
+  }
+
+  .faq__icon::before {
+    width: 12px;
+    height: 2px;
+  }
+
+  .faq__icon::after {
+    width: 2px;
+    height: 12px;
+    transition: transform 0.2s var(--ease);
+  }
+
+  .faq__item[open] .faq__icon {
+    background: var(--lime);
+  }
+
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__item summary:hover .faq__icon {
+    background: var(--lime-soft);
+  }
+
+  .faq__item[open] summary:hover .faq__icon {
+    background: var(--lime);
+  }
+
+  .faq__answer {
+    padding: 0 0 24px;
+    max-width: 62ch;
+    font-size: 0.9875rem;
+    line-height: 1.68;
+    color: var(--ink-soft);
+  }
+
+  .faq__answer p + p {
+    margin-top: 10px;
+  }
+
+  @media (min-width: 600px) {
+    .faq__answer {
+      padding-right: 48px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .faq__grid {
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      align-items: start;
+    }
+
+    .faq__head {
+      position: sticky;
+      top: calc(var(--header-h) + 24px);
+    }
+  }
+
+  /* ------------------------------------------------------------------
+     CTA penutup
+     ------------------------------------------------------------------ */
+  .cta-band {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 48px);
+    padding: clamp(28px, 5vw, 64px);
+    padding-bottom: clamp(56px, 7vw, 88px);
+    overflow: hidden;
+    background: var(--lime);
+    color: var(--on-lime);
+    border-radius: var(--radius-2xl);
+  }
+
+  .cta-band__copy {
+    flex: 1 1 420px;
+  }
+
+  .cta-band h2 {
+    margin-top: 14px;
+    font-size: clamp(2.25rem, 5.4vw, 4rem);
+    line-height: 0.98;
+    letter-spacing: -0.042em;
+  }
+
+  .cta-band__copy > p:last-child {
+    margin-top: 16px;
+    max-width: 46ch;
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.6;
+    color: #2c2a1c;
+  }
+
+  .cta-band__action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cta-band__meta {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #2c2a1c;
+  }
+
+  .cta-band__gauge {
+    position: absolute;
+    right: clamp(28px, 5vw, 64px);
+    bottom: clamp(22px, 3.4vw, 36px);
+    left: clamp(28px, 5vw, 64px);
+    height: 6px;
+    overflow: hidden;
+    border-radius: var(--radius-pill);
+    background: rgba(18, 17, 13, 0.16);
+  }
+
+  .cta-band__gauge-fill {
+    display: block;
+    width: 70%;
+    height: 100%;
+    border-radius: var(--radius-pill);
+    background: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .cta-band__action {
+      width: 100%;
+    }
+
+    .cta-band__action .btn {
+      width: 100%;
+    }
+  }
+</style>

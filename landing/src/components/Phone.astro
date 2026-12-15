@@ -1,0 +1,38 @@
+---
+// Device frame around a real app screenshot (430x900 @2x source, resized to 720w).
+interface Props {
+  src: string;
+  alt: string;
+  theme?: 'light' | 'dark';
+  class?: string;
+  /** Load eagerly (above the fold) instead of lazily. */
+  eager?: boolean;
+  /** Fetch at high priority (the LCP image). */
+  highPriority?: boolean;
+  width?: number;
+  height?: number;
+}
+
+const {
+  src,
+  alt,
+  theme = 'light',
+  class: className,
+  eager = false,
+  highPriority = false,
+  width = 720,
+  height = 1507,
+} = Astro.props;
+---
+
+<figure class:list={['phone', theme === 'dark' && 'phone--dark', className]}>
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={eager ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={highPriority ? 'high' : undefined}
+  />
+</figure>

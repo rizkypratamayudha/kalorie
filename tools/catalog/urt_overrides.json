@@ -1,0 +1,69 @@
+{
+  "note": "Internal household-serving (URT) estimates curated for the Kalori seed. NOT from Kemenkes/TKPI and NOT nutritionist-reviewed; review before launch. Keys are the normalized TKPI food names (food_name_normalized from tkpi_clean.csv, lowercase, single spaces). 'grams' is the approximate edible weight of one household unit. The generator fails if a key does not match a row in the CSV.",
+  "overrides": {
+    "nasi": [
+      { "label": "centong", "grams": 100 },
+      { "label": "porsi", "grams": 150 }
+    ],
+    "nasi beras merah": [
+      { "label": "centong", "grams": 100 },
+      { "label": "porsi", "grams": 150 }
+    ],
+    "nasi rames": [{ "label": "porsi", "grams": 250 }],
+    "telur ayam ras, segar (domestic chicken, egg, fresh)": [
+      { "label": "butir", "grams": 55 }
+    ],
+    "telur ayam kampung, segar (feral chicken, egg, fresh)": [
+      { "label": "butir", "grams": 45 }
+    ],
+    "telur bebek, asin, mentah (duck, egg, salted, raw)": [
+      { "label": "butir", "grams": 60 }
+    ],
+    "telur burung puyuh, segar (quail, egg, fress)": [
+      { "label": "butir", "grams": 10 }
+    ],
+    "tahu, mentah": [{ "label": "potong", "grams": 80 }],
+    "tahu goreng": [{ "label": "potong", "grams": 60 }],
+    "tempe kedelai murni, mentah": [{ "label": "potong", "grams": 85 }],
+    "tempe kedelai murni, goreng": [{ "label": "potong", "grams": 60 }],
+    "ayam, daging, segar (chicken, meat, fresh)": [
+      { "label": "potong", "grams": 80 }
+    ],
+    "roti putih": [{ "label": "lembar", "grams": 30 }],
+    "pisang ambon, segar (banana, fresh)": [{ "label": "buah", "grams": 60 }],
+    "pisang kepok, segar (banana, kepok, fresh)": [
+      { "label": "buah", "grams": 45 }
+    ],
+    "pisang raja, segar (banana raja, fresh)": [
+      { "label": "buah", "grams": 80 }
+    ],
+    "apel, segar": [{ "label": "buah", "grams": 150 }],
+    "jeruk manis, segar (orange, fresh)": [{ "label": "buah", "grams": 100 }],
+    "mangga, segar (mango, fresh)": [{ "label": "buah", "grams": 150 }],
+    "pepaya, segar (papaya, fresh)": [{ "label": "potong", "grams": 100 }],
+    "semangka, segar (water melon, fresh)": [
+      { "label": "potong", "grams": 150 }
+    ],
+    "alpukat, segar (avocado, fresh)": [{ "label": "buah", "grams": 100 }],
+    "salak, segar (snake fruit, fresh)": [{ "label": "buah", "grams": 40 }],
+    "jambu biji (guava, fresh)": [{ "label": "buah", "grams": 100 }],
+    "susu sapi, segar": [{ "label": "gelas", "grams": 200 }],
+    "susu kental manis": [{ "label": "sendok makan", "grams": 15 }],
+    "gula putih (sugar cane)": [
+      { "label": "sendok makan", "grams": 12 },
+      { "label": "sendok teh", "grams": 4 }
+    ],
+    "minyak kelapa sawit (palm oil)": [{ "label": "sendok makan", "grams": 10 }],
+    "kecap (soyabean sauce)": [{ "label": "sendok makan", "grams": 15 }],
+    "bawang putih, segar (garlic)": [{ "label": "siung", "grams": 4 }],
+    "madu (honey)": [{ "label": "sendok makan", "grams": 20 }],
+    "kelapa muda, air, segar (coconut, young, water, fresh)": [
+      { "label": "gelas", "grams": 250 }
+    ],
+    "gado-gado": [{ "label": "porsi", "grams": 250 }],
+    "mie ayam": [{ "label": "porsi", "grams": 300 }],
+    "mie bakso": [{ "label": "porsi", "grams": 350 }],
+    "rendang sapi, masakan": [{ "label": "potong", "grams": 60 }],
+    "sayur sop": [{ "label": "mangkuk", "grams": 200 }]
+  }
+}

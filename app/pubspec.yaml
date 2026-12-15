@@ -1,0 +1,55 @@
+name: kalori
+description: "Calorie counter for Indonesian food."
+publish_to: 'none'
+version: 0.1.0+1
+
+environment:
+  sdk: ^3.14.3
+
+dependencies:
+  drift: ^2.36.0
+  drift_flutter: ^0.3.1
+  fl_chart: ^1.3.2
+  flutter:
+    sdk: flutter
+  flutter_riverpod: ^3.5.0
+  go_router: ^18.2.0
+  http: ^1.7.0
+  image: ^4.13.1
+  image_picker: ^1.2.4
+  intl: ^0.20.3
+  material_ui: ^1.1.0
+  mobile_scanner: ^7.5.1
+  supabase_flutter: ^2.18.5
+  uuid: ^4.7.0
+  web: ^1.1.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  drift_dev: ^2.36.0
+  build_runner: ^2.17.1
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/catalog/foods_seed.json
+  fonts:
+    - family: PlusJakartaSans
+      fonts:
+        - asset: assets/fonts/PlusJakartaSans-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/PlusJakartaSans-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/PlusJakartaSans-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/PlusJakartaSans-Bold.ttf
+          weight: 700
+    # Display font for the isolated "Fuel" design lab prototype only.
+    - family: SpaceGrotesk
+      fonts:
+        - asset: assets/fonts/SpaceGrotesk-Regular.ttf
+          weight: 400
+        - asset: assets/fonts/SpaceGrotesk-Bold.ttf
+          weight: 700

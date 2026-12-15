@@ -1,0 +1,27 @@
+{
+  "note": "Internal curated estimates for very common Indonesian prepared dishes that the TKPI working copy does not include. Values are per 100 g and are NOT nutritionist-reviewed; they supplement (never replace) the TKPI working copy for AI/barcode matching and search. Served with source='admin', verified=false.",
+  "foods": [
+    { "name": "Nasi goreng", "category": "Serealia", "kcal_100g": 168, "protein_100g": 4.2, "carb_100g": 24.0, "fat_100g": 6.0, "servings": [{ "label": "porsi", "grams": 250 }] },
+    { "name": "Mie goreng", "category": "Serealia", "kcal_100g": 190, "protein_100g": 5.0, "carb_100g": 27.0, "fat_100g": 7.0, "servings": [{ "label": "porsi", "grams": 250 }] },
+    { "name": "Nasi uduk", "category": "Serealia", "kcal_100g": 190, "protein_100g": 4.0, "carb_100g": 30.0, "fat_100g": 6.0, "servings": [{ "label": "porsi", "grams": 200 }] },
+    { "name": "Nasi kuning", "category": "Serealia", "kcal_100g": 175, "protein_100g": 3.8, "carb_100g": 30.0, "fat_100g": 4.0, "servings": [{ "label": "porsi", "grams": 200 }] },
+    { "name": "Bubur ayam", "category": "Serealia", "kcal_100g": 90, "protein_100g": 5.0, "carb_100g": 12.0, "fat_100g": 2.5, "servings": [{ "label": "porsi", "grams": 250 }] },
+    { "name": "Lontong", "category": "Serealia", "kcal_100g": 130, "protein_100g": 2.5, "carb_100g": 28.0, "fat_100g": 0.5, "servings": [{ "label": "potong", "grams": 100 }] },
+    { "name": "Ketupat", "category": "Serealia", "kcal_100g": 130, "protein_100g": 2.5, "carb_100g": 28.0, "fat_100g": 0.5, "servings": [{ "label": "buah", "grams": 80 }] },
+    { "name": "Telur mata sapi", "category": "Telur", "kcal_100g": 185, "protein_100g": 12.8, "carb_100g": 1.5, "fat_100g": 14.0, "servings": [{ "label": "butir", "grams": 55 }] },
+    { "name": "Telur dadar", "category": "Telur", "kcal_100g": 190, "protein_100g": 12.0, "carb_100g": 2.0, "fat_100g": 15.0, "servings": [{ "label": "butir", "grams": 60 }] },
+    { "name": "Telur rebus", "category": "Telur", "kcal_100g": 155, "protein_100g": 12.6, "carb_100g": 1.1, "fat_100g": 10.6, "servings": [{ "label": "butir", "grams": 50 }] },
+    { "name": "Ayam goreng", "category": "Daging", "kcal_100g": 260, "protein_100g": 25.0, "carb_100g": 6.0, "fat_100g": 15.0, "servings": [{ "label": "potong", "grams": 80 }] },
+    { "name": "Bakso sapi", "category": "Daging", "kcal_100g": 180, "protein_100g": 10.0, "carb_100g": 15.0, "fat_100g": 8.0, "servings": [{ "label": "butir", "grams": 20 }, { "label": "porsi", "grams": 250 }] },
+    { "name": "Soto ayam", "category": "Daging", "kcal_100g": 60, "protein_100g": 5.0, "carb_100g": 3.0, "fat_100g": 3.0, "servings": [{ "label": "porsi", "grams": 300 }] },
+    { "name": "Sate ayam", "category": "Daging", "kcal_100g": 210, "protein_100g": 22.0, "carb_100g": 8.0, "fat_100g": 10.0, "servings": [{ "label": "tusuk", "grams": 30 }] },
+    { "name": "Martabak telur", "category": "Daging", "kcal_100g": 250, "protein_100g": 12.0, "carb_100g": 20.0, "fat_100g": 14.0, "servings": [{ "label": "potong", "grams": 100 }] },
+    { "name": "Ikan goreng", "category": "Ikan/Kerang/Udang dll", "kcal_100g": 230, "protein_100g": 22.0, "carb_100g": 4.0, "fat_100g": 14.0, "servings": [{ "label": "potong", "grams": 80 }] },
+    { "name": "Pecel", "category": "Sayuran", "kcal_100g": 120, "protein_100g": 4.0, "carb_100g": 12.0, "fat_100g": 6.0, "servings": [{ "label": "porsi", "grams": 200 }] },
+    { "name": "Pisang goreng", "category": "Buah", "kcal_100g": 220, "protein_100g": 2.0, "carb_100g": 35.0, "fat_100g": 8.0, "servings": [{ "label": "buah", "grams": 40 }] },
+    { "name": "Kerupuk", "category": "Konfeksioneri", "kcal_100g": 480, "protein_100g": 6.0, "carb_100g": 58.0, "fat_100g": 24.0, "servings": [{ "label": "keping", "grams": 10 }] },
+    { "name": "Tempe goreng", "category": "Kacang-Kacangan", "kcal_100g": 225, "protein_100g": 18.0, "carb_100g": 12.0, "fat_100g": 12.0, "servings": [{ "label": "potong", "grams": 40 }] },
+    { "name": "Tempe mendoan", "category": "Kacang-Kacangan", "kcal_100g": 200, "protein_100g": 15.0, "carb_100g": 14.0, "fat_100g": 10.0, "servings": [{ "label": "potong", "grams": 40 }] },
+    { "name": "Tahu isi", "category": "Kacang-Kacangan", "kcal_100g": 180, "protein_100g": 8.0, "carb_100g": 15.0, "fat_100g": 10.0, "servings": [{ "label": "buah", "grams": 40 }] }
+  ]
+}

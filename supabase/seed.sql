@@ -1,0 +1,3 @@
+-- Intentionally empty.
+-- Food catalog data is seeded from the app bundle (T1.5), not via `db reset`;
+-- this file exists because supabase/config.jsonc references ./seed.sql.

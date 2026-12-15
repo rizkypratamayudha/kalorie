@@ -1,0 +1,33 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.idea/
+.vscode/
+*.iml
+*.swp
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.local
+
+# Logs
+*.log
+npm-debug.log*
+
+# Node
+node_modules/
+dist/
+
+# Dart/Flutter (app has its own .gitignore too)
+.dart_tool/
+.packages
+build/
+
+# Supabase local
+supabase/.temp/
+supabase/.branches/

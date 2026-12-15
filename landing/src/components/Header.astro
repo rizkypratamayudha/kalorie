@@ -1,0 +1,92 @@
+---
+import { sectionLinks, siteConfig } from '../config';
+import Icon from './Icon.astro';
+
+const navItems = [
+  { href: sectionLinks.fitur, label: 'Fitur' },
+  { href: sectionLinks.caraKerja, label: 'Cara kerja' },
+  { href: sectionLinks.pasang, label: 'Pasang aplikasi' },
+  { href: sectionLinks.faq, label: 'FAQ' },
+];
+---
+
+<header class="site-header">
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label="Kalori — beranda">
+      <img src="/favicon.png" alt="" width="48" height="48" />
+      <span>Kalori</span>
+    </a>
+
+    <nav class="site-nav" aria-label="Navigasi utama">
+      {navItems.map((item) => <a href={item.href}>{item.label}</a>)}
+    </nav>
+
+    <a class="btn btn--lime btn--sm site-header__cta" href={siteConfig.appUrl}>
+      Buka aplikasi
+      <Icon name="arrow-right" class="btn__arrow" size={16} />
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--bg);
+    background: color-mix(in srgb, var(--bg) 92%, transparent);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    height: var(--header-h);
+  }
+
+  .site-nav {
+    display: none;
+  }
+
+  @media (min-width: 900px) {
+    .site-header__inner {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 24px;
+    }
+
+    .site-nav {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 2px;
+    }
+
+    .site-nav a {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 13px;
+      border-radius: var(--radius-pill);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      transition: background-color 0.15s var(--ease);
+    }
+
+    .site-nav a:hover {
+      background: rgba(18, 17, 13, 0.06);
+    }
+  }
+
+  .site-header__cta {
+    flex: none;
+    white-space: nowrap;
+  }
+</style>

@@ -1,0 +1,8 @@
+---
+import LegalDocLayout from '../layouts/LegalDocLayout.astro';
+import { legalDocuments } from '../data/legal';
+
+const doc = legalDocuments.disclaimer;
+---
+
+<LegalDocLayout doc={doc} />

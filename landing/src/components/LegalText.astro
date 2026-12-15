@@ -1,0 +1,26 @@
+---
+// Renders plain legal copy and turns the configured contact email into a
+// mailto link. TODO(release): the email is a placeholder — see src/config.ts.
+import { siteConfig } from '../config';
+
+interface Props {
+  text: string;
+}
+
+const { text } = Astro.props;
+const contact = siteConfig.contactEmail;
+const parts = text.split(contact);
+---
+
+{
+  parts.map((part, index) => (
+    <Fragment>
+      {index > 0 && (
+        <a class="legal-mail" href={`mailto:${contact}`}>
+          {contact}
+        </a>
+      )}
+      {part}
+    </Fragment>
+  ))
+}

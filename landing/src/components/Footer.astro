@@ -1,0 +1,189 @@
+---
+import { sectionLinks, siteConfig } from '../config';
+import Icon from './Icon.astro';
+
+const year = new Date().getFullYear();
+
+const productLinks = [
+  { href: sectionLinks.fitur, label: 'Fitur' },
+  { href: sectionLinks.caraKerja, label: 'Cara kerja' },
+  { href: sectionLinks.pasang, label: 'Pasang aplikasi' },
+  { href: sectionLinks.faq, label: 'FAQ' },
+];
+
+const legalLinks = [
+  { href: '/privasi', label: 'Kebijakan Privasi' },
+  { href: '/ketentuan', label: 'Ketentuan Layanan' },
+  { href: '/disclaimer', label: 'Disclaimer' },
+  { href: '/lisensi', label: 'Lisensi & Atribusi' },
+];
+---
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="site-footer__top">
+      <div class="site-footer__brand">
+        <a class="brand" href="/" aria-label="Kalori — beranda">
+          <img src="/favicon.png" alt="" width="48" height="48" />
+          <span>Kalori</span>
+        </a>
+        <p>
+          Penghitung kalori untuk makanan Indonesia. Catat dengan cepat, tetap jalan saat
+          offline.
+        </p>
+      </div>
+
+      <nav class="site-footer__col" aria-label="Produk">
+        <p class="label label--dark">Produk</p>
+        <ul>
+          {productLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-label="Legal">
+        <p class="label label--dark">Legal</p>
+        <ul>
+          {legalLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+    </div>
+
+    <div class="site-footer__caveat">
+      <p>
+        <strong>Bukan layanan medis.</strong> Kalori adalah alat bantu pencatatan dan edukasi
+        gizi, bukan pengganti konsultasi dokter atau ahli gizi.
+      </p>
+      <p>
+        <strong>Catatan data &amp; lisensi.</strong> Katalog makanan bawaan memakai salinan kerja
+        (<em>working copy</em>) TKPI Kementerian Kesehatan RI yang belum diverifikasi ulang dan
+        belum memiliki izin distribusi komersial yang jelas; Kalori tidak berafiliasi dengan
+        Kemenkes RI. Pencarian barcode memakai data Open Food Facts (ODbL). Font Space Grotesk
+        dan Plus Jakarta Sans memakai SIL Open Font License 1.1. <a href="/lisensi">Baca Lisensi &amp; Atribusi</a>.
+      </p>
+    </div>
+
+    <div class="site-footer__bottom">
+      <p>© {year} Kalori.</p>
+      <a class="site-footer__app-link" href={siteConfig.appUrl}>
+        Buka aplikasi
+        <Icon name="arrow-up-right" size={14} />
+      </a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--dark-bg);
+    color: var(--dark-ink);
+    padding-block: clamp(48px, 6vw, 80px) 28px;
+    border-top: 1px solid var(--dark-line);
+  }
+
+  .site-footer__top {
+    display: grid;
+    gap: clamp(28px, 4vw, 40px);
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 760px) {
+    .site-footer__top {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .site-footer__brand {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+    max-width: 38ch;
+  }
+
+  .site-footer__brand p {
+    color: var(--dark-muted);
+    font-size: 0.9375rem;
+    line-height: 1.62;
+  }
+
+  .site-footer__col ul {
+    list-style: none;
+    display: grid;
+    gap: 2px;
+    margin-top: 12px;
+  }
+
+  .site-footer__col a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--dark-ink);
+    transition: color 0.15s var(--ease);
+  }
+
+  .site-footer__col a:hover {
+    color: var(--lime);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .site-footer__caveat {
+    display: grid;
+    gap: 10px;
+    margin-top: clamp(32px, 4.5vw, 52px);
+    padding-top: clamp(24px, 3vw, 32px);
+    border-top: 1px solid var(--dark-line);
+    font-size: 0.8125rem;
+    line-height: 1.68;
+    color: var(--dark-muted);
+  }
+
+  .site-footer__caveat strong {
+    color: var(--dark-ink);
+    font-weight: 700;
+  }
+
+  .site-footer__caveat a {
+    color: var(--dark-ink);
+    text-decoration: underline;
+    text-decoration-color: var(--lime);
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 3px;
+    white-space: nowrap;
+  }
+
+  .site-footer__caveat a:hover {
+    color: var(--lime);
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--dark-line);
+    font-size: 0.8125rem;
+    color: var(--dark-muted);
+  }
+
+  .site-footer__app-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    font-weight: 700;
+    color: var(--lime);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .site-footer__app-link:hover {
+    color: var(--dark-ink);
+  }
+</style>
