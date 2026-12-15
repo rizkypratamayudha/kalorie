@@ -295,6 +295,56 @@ class SyncWriter {
   }
 
   // -------------------------------------------------------------------------
+  // Activities
+  // -------------------------------------------------------------------------
+
+  /// Logs an activity and queues it for sync. Calories are computed from the
+  /// MET value, body weight and duration.
+  Future<Activity> addActivity({
+    required String userId,
+    required String activityName,
+    required double met,
+    required int durationMin,
+    required double weightKg,
+    required DateTime loggedDate,
+  }) {
+    return _db.transaction(() async {
+      final row = await _db.activityDao.addActivity(
+        userId: userId,
+        activityName: activityName,
+        met: met,
+        durationMin: durationMin,
+        weightKg: weightKg,
+        loggedDate: loggedDate,
+      );
+      await _enqueueRow(
+        SyncTables.activities,
+        row.id,
+        OutboxOp.insert,
+        activityToRemoteJson(row),
+      );
+      return row;
+    });
+  }
+
+  /// Soft deletes an activity and queues the tombstone.
+  Future<bool> softDeleteActivity(String id) {
+    return _db.transaction(() async {
+      final changed = await _db.activityDao.softDeleteActivity(id);
+      if (!changed) return false;
+
+      final row = await _db.activityDao.activityById(id);
+      await _enqueueRow(
+        SyncTables.activities,
+        row.id,
+        OutboxOp.delete,
+        activityToRemoteJson(row),
+      );
+      return true;
+    });
+  }
+
+  // -------------------------------------------------------------------------
   // Favorites (set semantics, hard delete remotely)
   // -------------------------------------------------------------------------
 

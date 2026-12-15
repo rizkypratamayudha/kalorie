@@ -177,6 +177,20 @@ Map<String, dynamic> weightLogToRemoteJson(WeightLog row) => {
   'deleted_at': formatTimestampOrNull(row.deletedAt),
 };
 
+/// Writable `activities` row as PostgREST expects it (no `updated_at`).
+Map<String, dynamic> activityToRemoteJson(Activity row) => {
+  'id': row.id,
+  'user_id': row.userId,
+  'activity_name': row.activityName,
+  'met': row.met,
+  'duration_min': row.durationMin,
+  'weight_kg': row.weightKg,
+  'kcal_burned': row.kcalBurned,
+  'logged_date': row.loggedDate,
+  'created_at': formatTimestamp(row.createdAt),
+  'deleted_at': formatTimestampOrNull(row.deletedAt),
+};
+
 /// Full `favorites` row as PostgREST expects it.
 Map<String, dynamic> favoriteToRemoteJson(Favorite row) => {
   'user_id': row.userId,
@@ -345,6 +359,38 @@ WeightLogsCompanion weightLogCompanionFromRemote(Map<String, dynamic> json) {
     ),
     deletedAt: Value(
       parseTimestampOrNull(json['deleted_at'], 'weight_logs.deleted_at'),
+    ),
+  );
+}
+
+ActivitiesCompanion activityCompanionFromRemote(Map<String, dynamic> json) {
+  return ActivitiesCompanion(
+    id: Value(_requireString(json['id'], 'activities.id')),
+    userId: Value(_requireString(json['user_id'], 'activities.user_id')),
+    activityName: Value(
+      _requireString(json['activity_name'], 'activities.activity_name'),
+    ),
+    met: Value(_requireDouble(json['met'], 'activities.met')),
+    durationMin: Value(
+      _requireInt(json['duration_min'], 'activities.duration_min'),
+    ),
+    weightKg: Value(
+      _requireDouble(json['weight_kg'], 'activities.weight_kg'),
+    ),
+    kcalBurned: Value(
+      _requireInt(json['kcal_burned'], 'activities.kcal_burned'),
+    ),
+    loggedDate: Value(
+      _requireString(json['logged_date'], 'activities.logged_date'),
+    ),
+    createdAt: Value(
+      parseTimestamp(json['created_at'], 'activities.created_at'),
+    ),
+    updatedAt: Value(
+      parseTimestamp(json['updated_at'], 'activities.updated_at'),
+    ),
+    deletedAt: Value(
+      parseTimestampOrNull(json['deleted_at'], 'activities.deleted_at'),
     ),
   );
 }

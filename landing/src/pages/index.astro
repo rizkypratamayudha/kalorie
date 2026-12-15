@@ -8,7 +8,7 @@ import { siteConfig } from '../config';
 
 const title = 'Kaloriku — Catat Kalori Makanan Indonesia Tanpa Ribet';
 const description =
-  'Catat kalori makanan Indonesia tanpa ribet: katalog 1.168 pangan, scan barcode, foto AI yang bisa dikoreksi, dan tetap jalan tanpa internet. Gratis untuk fitur inti.';
+  'Catat kalori makanan Indonesia tanpa ribet: katalog 1.168 pangan, scan barcode, foto AI yang bisa dikoreksi, log aktivitas, perkiraan kalori keluar, dan tetap jalan tanpa internet. Gratis untuk fitur inti.';
 
 const catalogExamples = [
   { name: 'Nasi putih', portion: '1 centong', kcal: '130 kkal' },
@@ -231,23 +231,24 @@ const faqs: FaqItem[] = [
             <p class="big-zero">Rp0</p>
             <h3 class="tile__title">Fitur inti, tanpa biaya.</h3>
             <p class="tile__copy">
-              Mencatat makanan, katalog pangan, riwayat, berat badan, dan ekspor data — gratis.
-              Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.
+              Mencatat makanan, aktivitas, katalog pangan, riwayat, berat badan, dan ekspor data —
+              gratis. Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.
             </p>
           </article>
 
           <!-- Riwayat, berat, ekspor -->
           <article class="tile bento__showcase">
             <div class="showcase__copy">
-              <span class="label">Riwayat, berat &amp; ekspor</span>
+              <span class="label">Riwayat, aktivitas &amp; ekspor</span>
               <h3 class="tile__title">Lihat pola makan dan progresmu.</h3>
               <p class="tile__copy">
-                Rata-rata 7 dan 30 hari, grafik berat dengan tren 7 hari, dan semua catatanmu bisa
-                diekspor kapan saja.
+                Rata-rata 7 dan 30 hari, grafik berat dengan tren 7 hari, log aktivitas berbasis
+                MET dengan perkiraan kalori keluar, dan semua catatanmu bisa diekspor kapan saja.
               </p>
               <ul class="bullets">
                 <li>Riwayat 7 &amp; 30 hari dengan rata-rata kalori dan makro</li>
                 <li>Grafik berat badan dan rata-rata 7 hari</li>
+                <li>Log aktivitas (MET) dan perkiraan kalori keluar harian</li>
                 <li>Ekspor JSON/CSV dari halaman Akun</li>
               </ul>
             </div>

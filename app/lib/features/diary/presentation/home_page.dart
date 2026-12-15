@@ -17,6 +17,7 @@ import '../../../core/ui/food_thumbnail.dart';
 import '../../../core/ui/fuel_gauge.dart';
 import '../../../core/ui/motion.dart';
 import '../../../core/ui/primary_button.dart';
+import '../../activity/activity_providers.dart';
 import '../../foods/food_format.dart';
 import '../../foods/food_models.dart';
 import '../../foods/food_providers.dart';
@@ -108,6 +109,12 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     final router = GoRouter.maybeOf(context);
     if (router == null) return;
     await router.push('/catat/cari?meal=${meal.name}&date=${dayKey(_day)}');
+  }
+
+  Future<void> _openActivities() async {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    await router.push('/aktivitas');
   }
 
   Future<void> _handleRefresh() async {
@@ -230,6 +237,7 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     final activityAsync = ref.watch(
       diaryActivityProvider(dayOnly(DateTime.now())),
     );
+    final caloriesOutAsync = ref.watch(caloriesOutProvider(dayKey(_day)));
     final profile = profileAsync.value;
     final entries = entriesAsync.value;
 
@@ -253,6 +261,7 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
                     summary: DiarySummary.fromEntries(entries),
                     yesterdayEntries: yesterdayAsync.value ?? const <Entry>[],
                     activity: activityAsync.value,
+                    caloriesOut: caloriesOutAsync.value,
                   ),
           ),
         ),
@@ -266,6 +275,7 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     required DiarySummary summary,
     required List<Entry> yesterdayEntries,
     DiaryActivity? activity,
+    CaloriesOutSummary? caloriesOut,
   }) {
     final palette = context.palette;
     final targetKcal = (profile?.targetKcal ?? 0).toDouble();
@@ -369,6 +379,14 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
             if (activity != null) ...[
               const SizedBox(height: 12),
               _WeeklySummaryStrip(summary: activity.weekly),
+            ],
+            if (caloriesOut != null) ...[
+              const SizedBox(height: 12),
+              _CaloriesOutCard(
+                summary: caloriesOut,
+                consumed: consumed,
+                onAddActivity: () => unawaited(_openActivities()),
+              ),
             ],
             const SizedBox(height: 20),
             if (summary.isEmpty) ...[
@@ -619,6 +637,136 @@ class _WeeklySummaryStrip extends StatelessWidget {
           color: palette.textSecondary,
           fontFeatures: AppTypography.tabularFigures,
         ),
+      ),
+    );
+  }
+}
+
+/// Compact hairline surface under the macro bento with today's estimated
+/// calories out (TDEE + logged activities) and the energy balance.
+class _CaloriesOutCard extends StatelessWidget {
+  const _CaloriesOutCard({
+    required this.summary,
+    required this.consumed,
+    required this.onAddActivity,
+  });
+
+  final CaloriesOutSummary summary;
+  final double consumed;
+  final VoidCallback onAddActivity;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final totalOut = summary.totalOutKcal;
+    final hasOut = totalOut != null;
+
+    final valueText = hasOut
+        ? formatKcal(totalOut)
+        : summary.activityKcal > 0
+        ? formatKcal(summary.activityKcal)
+        : '—';
+    final breakdown = hasOut
+        ? 'TDEE ${formatKcal(summary.tdee!)} + aktivitas '
+              '${formatKcal(summary.activityKcal)}'
+        : summary.activityKcal > 0
+        ? 'Aktivitas ${formatKcal(summary.activityKcal)} · TDEE belum '
+              'tersedia'
+        : 'TDEE belum tersedia — catat berat badan';
+
+    String? balance;
+    if (hasOut) {
+      if (consumed <= 0) {
+        balance = 'Belum ada makanan tercatat';
+      } else {
+        final net = consumed - totalOut;
+        if (net.abs() < 1) {
+          balance = 'Energi masuk dan keluar seimbang';
+        } else if (net < 0) {
+          balance = 'Defisit ${formatKcal(net.abs())} hari ini';
+        } else {
+          balance = 'Surplus ${formatKcal(net)} hari ini';
+        }
+      }
+    }
+
+    final labelStyle = TextStyle(
+      fontFamily: AppTypography.fontFamily,
+      fontSize: 12,
+      height: 16 / 12,
+      fontWeight: FontWeight.w500,
+      color: palette.textSecondary,
+      fontFeatures: AppTypography.tabularFigures,
+    );
+
+    return Container(
+      key: const Key('diary-calories-out'),
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: palette.outline),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'KALORI KELUAR',
+                  style: AppTypography.sectionLabelStyle(
+                    palette.textSecondary,
+                  ),
+                ),
+              ),
+              TextButton.icon(
+                key: const Key('diary-activity-add'),
+                onPressed: onAddActivity,
+                style: TextButton.styleFrom(
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  foregroundColor: palette.textPrimary,
+                ),
+                icon: const Icon(Icons.add_rounded, size: 16),
+                label: const Text('Catat aktivitas'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            valueText,
+            key: const Key('diary-calories-out-total'),
+            style: TextStyle(
+              fontFamily: AppTypography.displayFontFamily,
+              fontSize: 22,
+              height: 26 / 22,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -0.4,
+              color: palette.textPrimary,
+              fontFeatures: AppTypography.tabularFigures,
+            ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            breakdown,
+            key: const Key('diary-calories-out-breakdown'),
+            style: labelStyle,
+          ),
+          if (balance != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              balance,
+              key: const Key('diary-energy-balance'),
+              style: labelStyle.copyWith(
+                fontWeight: FontWeight.w700,
+                color: palette.textPrimary,
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

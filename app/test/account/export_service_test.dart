@@ -99,6 +99,16 @@ Future<void> _seed(AppDatabase db) async {
     weightKg: 90,
   );
 
+  // Activities: 1 live for the user.
+  await db.activityDao.addActivity(
+    userId: _userId,
+    activityName: 'Lari',
+    met: 8,
+    durationMin: 30,
+    weightKg: 70,
+    loggedDate: DateTime(2026, 12, 14),
+  );
+
   // Custom foods: 1 live for the user, 1 soft deleted, 1 of another user.
   await db.foodDao.upsertUserFood(
     FoodsUserCompanion.insert(
@@ -172,6 +182,7 @@ void main() {
       'entries',
       'weight_logs',
       'foods_user',
+      'activities',
     ]);
 
     final profile = decoded['profile'] as Map<String, dynamic>;
@@ -217,6 +228,13 @@ void main() {
         {'label': 'centong', 'grams': 100},
       ],
     );
+
+    final activities = decoded['activities'] as List<dynamic>;
+    expect(activities, hasLength(1));
+    final activity = activities.single as Map<String, dynamic>;
+    expect(activity['activity_name'], 'Lari');
+    expect(activity['kcal_burned'], 280);
+    expect(activity['logged_date'], '2026-12-14');
   });
 
   test('CSV bundle hands entries CSV, weights CSV and profile JSON to the sink', (
@@ -244,13 +262,15 @@ void main() {
     expect(result.fileNames, <String>[
       'kaloriku-entries-2026-12-15.csv',
       'kaloriku-weights-2026-12-15.csv',
+      'kaloriku-activities-2026-12-15.csv',
       'kaloriku-profile-2026-12-15.json',
     ]);
-    expect(files, hasLength(3));
+    expect(files, hasLength(4));
     expect(files.map((file) => file.name).toList(), result.fileNames);
     expect(files[0].mimeType, 'text/csv');
     expect(files[1].mimeType, 'text/csv');
-    expect(files[2].mimeType, 'application/json');
+    expect(files[2].mimeType, 'text/csv');
+    expect(files[3].mimeType, 'application/json');
 
     final nameColumn = entriesCsvHeaders.indexOf('name_snapshot');
     final entryRows = parseCsv(files[0].content);
@@ -265,8 +285,16 @@ void main() {
     expect(weightRows[1][weightsCsvHeaders.indexOf('weight_kg')], '70.5');
     expect(weightRows[2][weightsCsvHeaders.indexOf('weight_kg')], '69.8');
 
+    final activityRows = parseCsv(files[2].content);
+    expect(activityRows, hasLength(2)); // header + 1 live activity
+    expect(activityRows.first, activitiesCsvHeaders);
+    expect(
+      activityRows[1][activitiesCsvHeaders.indexOf('activity_name')],
+      'Lari',
+    );
+
     final profileJson =
-        jsonDecode(files[2].content) as Map<String, dynamic>;
+        jsonDecode(files[3].content) as Map<String, dynamic>;
     expect(
       (profileJson['profile'] as Map<String, dynamic>)['id'],
       _userId,
@@ -274,6 +302,7 @@ void main() {
     expect(profileJson['foods_user'], hasLength(1));
     expect(profileJson.containsKey('entries'), isFalse);
     expect(profileJson.containsKey('weight_logs'), isFalse);
+    expect(profileJson.containsKey('activities'), isFalse);
   });
 
   test('user without any rows exports empty collections', () async {
@@ -301,6 +330,7 @@ void main() {
     expect(decoded['entries'], isEmpty);
     expect(decoded['weight_logs'], isEmpty);
     expect(decoded['foods_user'], isEmpty);
+    expect(decoded['activities'], isEmpty);
   });
 
   test('non-web fallback returns a graceful failure instead of throwing', (

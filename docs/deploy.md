@@ -38,7 +38,7 @@ either host directly.
    cd C:\explore\calories
    npx.cmd --yes supabase@latest login
    npx.cmd --yes supabase@latest link --project-ref <project-ref>
-   npx.cmd --yes supabase@latest db push          # applies all migrations (schema, image_url, catalog trigger, table grants)
+   npx.cmd --yes supabase@latest db push          # applies all migrations (schema, image_url, catalog trigger, table grants, activities)
    ```
 
 2. Deploy the Edge Functions and set the Gemini secret:

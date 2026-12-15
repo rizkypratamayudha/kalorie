@@ -82,6 +82,8 @@ const LegalDocument legalPrivacyDocument = LegalDocument(
             'yang kamu simpan sendiri.',
         'Log kuota teknis: penghitung harian pemakaian fitur AI foto dan '
             'barcode untuk mencegah penyalahgunaan.',
+        'Aktivitas fisik: jenis aktivitas, durasi, berat badan saat mencatat, '
+            'dan perkiraan kalori yang terbakar.',
         'Foto makanan AI: foto dikirim ke server kami lalu diteruskan ke '
             'Google Gemini hanya untuk menghasilkan estimasi. Foto tidak '
             'disimpan di server, database, maupun log, dan tidak digunakan '
@@ -100,8 +102,8 @@ const LegalDocument legalPrivacyDocument = LegalDocument(
       heading: 'Tujuan pemrosesan',
       bullets: <String>[
         'Menyediakan layanan: menyimpan profil, target, catatan makanan, '
-            'berat badan, dan makanan custom serta menyinkronkannya antar '
-            'perangkat milikmu.',
+            'berat badan, aktivitas fisik, dan makanan custom serta '
+            'menyinkronkannya antar perangkat milikmu.',
         'Menghitung perkiraan kalori dan makro, termasuk estimasi dari foto '
             'dan pencarian barcode.',
         'Membatasi kuota dan mencegah penyalahgunaan layanan.',

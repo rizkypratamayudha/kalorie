@@ -28,6 +28,7 @@ void main() {
     final names = rows.map((row) => row.read<String>('name')).toSet();
 
     expect(names, {
+      'activities',
       'catalog_state',
       'entitlements',
       'entries',
@@ -81,6 +82,20 @@ void main() {
       'source',
       'ai_confidence',
       'client_created_at',
+      'created_at',
+      'updated_at',
+      'deleted_at',
+    ]);
+
+    expect(await columnNames(db, 'activities'), [
+      'id',
+      'user_id',
+      'activity_name',
+      'met',
+      'duration_min',
+      'weight_kg',
+      'kcal_burned',
+      'logged_date',
       'created_at',
       'updated_at',
       'deleted_at',
@@ -158,8 +173,10 @@ void main() {
         );
   });
 
-  test('is schema v2 and upgrades a v1 foods_global with image_url', () async {
-    expect(db.schemaVersion, 2);
+  test(
+    'is schema v3 and upgrades v1 with image_url and the activities table',
+    () async {
+      expect(db.schemaVersion, 3);
 
     final upgraded = AppDatabase.forTesting(
       NativeDatabase.memory(
@@ -189,10 +206,11 @@ void main() {
     );
     addTearDown(upgraded.close);
 
-    // Any query opens the database and runs the v1 -> v2 migration.
+    // Any query opens the database and runs the v1 -> v3 migration.
     final columns = await columnNames(upgraded, 'foods_global');
     expect(columns, contains('image_url'));
     expect(columns.last, 'image_url');
+    expect(await columnNames(upgraded, 'activities'), contains('kcal_burned'));
 
     await upgraded
         .into(upgraded.foodsGlobal)
@@ -225,6 +243,7 @@ void main() {
       containsAll([
         'entries_user_date_idx',
         'weight_user_date_idx',
+        'activities_user_date_idx',
         'foods_user_user_name_idx',
         'foods_global_name_idx',
         'outbox_created_at_idx',

@@ -8,6 +8,7 @@ import '../core/db/db_dates.dart';
 import '../core/sync/initial_sync_gate.dart';
 import '../features/account/presentation/account_page.dart';
 import '../features/account/presentation/edit_profile_page.dart';
+import '../features/activity/presentation/activity_page.dart';
 import '../features/ai_photo/presentation/ai_photo_page.dart';
 import '../features/auth/presentation/login_page.dart';
 import '../features/auth/presentation/reset_password_page.dart';
@@ -191,6 +192,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/akun/profil',
         builder: (context, state) => const EditProfilePage(),
+      ),
+      GoRoute(
+        path: '/aktivitas',
+        builder: (context, state) => const ActivityPage(),
       ),
       // Logging flows sit on the root navigator above the bottom-nav shell.
       // They are not public: the redirect above sends signed-out users to

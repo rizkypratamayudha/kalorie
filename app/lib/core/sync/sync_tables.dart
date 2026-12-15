@@ -10,6 +10,7 @@ abstract final class SyncTables {
   static const String foodsUser = 'foods_user';
   static const String entries = 'entries';
   static const String weightLogs = 'weight_logs';
+  static const String activities = 'activities';
   static const String favorites = 'favorites';
 
   /// Read-only on the client: pulled but never pushed.
@@ -25,6 +26,7 @@ abstract final class SyncTables {
     foodsUser,
     entries,
     weightLogs,
+    activities,
     entitlements,
   ];
 
@@ -41,6 +43,7 @@ abstract final class SyncTables {
     foodsUser,
     entries,
     weightLogs,
+    activities,
   };
 }
 

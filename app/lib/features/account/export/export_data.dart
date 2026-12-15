@@ -24,6 +24,7 @@ class ExportSnapshot {
     required this.entries,
     required this.weightLogs,
     required this.foodsUser,
+    this.activities = const <Activity>[],
   });
 
   final String userId;
@@ -35,6 +36,7 @@ class ExportSnapshot {
   final List<Entry> entries;
   final List<WeightLog> weightLogs;
   final List<FoodUser> foodsUser;
+  final List<Activity> activities;
 }
 
 const String _jsonMimeType = 'application/json';
@@ -101,6 +103,21 @@ Map<String, Object?> exportWeightLogJson(WeightLog row) => <String, Object?>{
   'deleted_at': _isoOrNull(row.deletedAt),
 };
 
+/// Activity row as a JSON map.
+Map<String, Object?> exportActivityJson(Activity row) => <String, Object?>{
+  'id': row.id,
+  'user_id': row.userId,
+  'activity_name': row.activityName,
+  'met': row.met,
+  'duration_min': row.durationMin,
+  'weight_kg': row.weightKg,
+  'kcal_burned': row.kcalBurned,
+  'logged_date': row.loggedDate,
+  'created_at': _iso(row.createdAt),
+  'updated_at': _iso(row.updatedAt),
+  'deleted_at': _isoOrNull(row.deletedAt),
+};
+
 Object _decodeServings(String raw) {
   try {
     final decoded = jsonDecode(raw);
@@ -133,7 +150,7 @@ Map<String, Object?> exportFoodUserJson(FoodUser row) => <String, Object?>{
 // ---------------------------------------------------------------------------
 
 /// Single-file JSON export:
-/// `{ exported_at, profile, entries, weight_logs, foods_user }`.
+/// `{ exported_at, profile, entries, weight_logs, foods_user, activities }`.
 Map<String, Object?> buildExportJsonMap(ExportSnapshot snapshot) {
   final profile = snapshot.profile;
   return <String, Object?>{
@@ -147,6 +164,9 @@ Map<String, Object?> buildExportJsonMap(ExportSnapshot snapshot) {
     ],
     'foods_user': <Object?>[
       for (final food in snapshot.foodsUser) exportFoodUserJson(food),
+    ],
+    'activities': <Object?>[
+      for (final activity in snapshot.activities) exportActivityJson(activity),
     ],
   };
 }
@@ -197,6 +217,20 @@ const List<String> weightsCsvHeaders = <String>[
   'id',
   'user_id',
   'weight_kg',
+  'logged_date',
+  'created_at',
+  'updated_at',
+  'deleted_at',
+];
+
+const List<String> activitiesCsvHeaders = <String>[
+  'id',
+  'user_id',
+  'activity_name',
+  'met',
+  'duration_min',
+  'weight_kg',
+  'kcal_burned',
   'logged_date',
   'created_at',
   'updated_at',
@@ -299,6 +333,26 @@ String buildWeightsCsv(Iterable<WeightLog> logs) {
   ]);
 }
 
+/// CSV of all exported activities.
+String buildActivitiesCsv(Iterable<Activity> activities) {
+  return _encodeCsv(activitiesCsvHeaders, <List<String>>[
+    for (final row in activities)
+      <String>[
+        row.id,
+        row.userId,
+        row.activityName,
+        _csvNumber(row.met),
+        row.durationMin.toString(),
+        _csvNumber(row.weightKg),
+        row.kcalBurned.toString(),
+        row.loggedDate,
+        _iso(row.createdAt),
+        _iso(row.updatedAt),
+        _csvText(_isoOrNull(row.deletedAt)),
+      ],
+  ]);
+}
+
 /// CSV of all exported custom foods (`servings` is the JSON array as text).
 String buildFoodsCsv(Iterable<FoodUser> foods) {
   return _encodeCsv(foodsCsvHeaders, <List<String>>[
@@ -332,9 +386,10 @@ String exportDateStamp(DateTime exportedAt) => dayKey(exportedAt.toLocal());
 /// Builds the files of one export:
 ///
 /// * [ExportFormat.json]: a single `kaloriku-export-<date>.json` with
-///   `{ exported_at, profile, entries, weight_logs, foods_user }`.
+///   `{ exported_at, profile, entries, weight_logs, foods_user, activities }`.
 /// * [ExportFormat.csv]: `kaloriku-entries-<date>.csv`,
-///   `kaloriku-weights-<date>.csv` and `kaloriku-profile-<date>.json`
+///   `kaloriku-weights-<date>.csv`, `kaloriku-activities-<date>.csv` and
+///   `kaloriku-profile-<date>.json`
 ///   (`{ exported_at, profile, foods_user }`, since foods have no CSV of their
 ///   own in this bundle).
 List<ExportFile> buildExportFiles(ExportSnapshot snapshot, ExportFormat format) {
@@ -358,6 +413,11 @@ List<ExportFile> buildExportFiles(ExportSnapshot snapshot, ExportFormat format) 
         ExportFile(
           name: 'kaloriku-weights-$stamp.csv',
           content: buildWeightsCsv(snapshot.weightLogs),
+          mimeType: _csvMimeType,
+        ),
+        ExportFile(
+          name: 'kaloriku-activities-$stamp.csv',
+          content: buildActivitiesCsv(snapshot.activities),
           mimeType: _csvMimeType,
         ),
         ExportFile(

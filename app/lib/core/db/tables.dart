@@ -254,6 +254,49 @@ class WeightLogs extends Table {
   ];
 }
 
+/// Logged physical activities (`public.activities`).
+///
+/// Each row snapshots the activity name, MET value, duration, body weight and
+/// computed burned calories, so later edits to presets or weight never rewrite
+/// history.
+@DataClassName('Activity')
+@TableIndex(name: 'activities_user_date_idx', columns: {#userId, #loggedDate})
+class Activities extends Table {
+  TextColumn get id => text()();
+
+  TextColumn get userId => text()();
+
+  TextColumn get activityName => text()();
+
+  RealColumn get met => real()();
+
+  IntColumn get durationMin => integer()();
+
+  RealColumn get weightKg => real()();
+
+  IntColumn get kcalBurned => integer()();
+
+  /// `date`, stored as `yyyy-MM-dd`.
+  TextColumn get loggedDate => text()();
+
+  DateTimeColumn get createdAt => dateTime().clientDefault(nowUtc)();
+
+  DateTimeColumn get updatedAt => dateTime().clientDefault(nowUtc)();
+
+  DateTimeColumn get deletedAt => dateTime().nullable()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+
+  @override
+  List<String> get customConstraints => [
+    'CHECK (met > 0)',
+    'CHECK (duration_min BETWEEN 1 AND 1440)',
+    'CHECK (weight_kg BETWEEN 20 AND 400)',
+    'CHECK (kcal_burned >= 0)',
+  ];
+}
+
 /// Favorite foods (`public.favorites`). Set semantics, no own id.
 @DataClassName('Favorite')
 class Favorites extends Table {

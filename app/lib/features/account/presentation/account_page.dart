@@ -223,7 +223,7 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                                       ),
                                       const SizedBox(height: 2),
                                       Text(
-                                        'Tersambung ke Supabase lokal',
+                                        'Tersinkron ke Supabase Cloud',
                                         style: TextStyle(
                                           fontFamily: AppTypography.fontFamily,
                                           fontSize: 13,
@@ -358,9 +358,10 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                                   const SizedBox(height: AppSpacing.xs),
                                   Text(
                                     'Unduh salinan profil, catatan makanan, '
-                                    'berat badan, dan makanan custom-mu. JSON '
-                                    'berisi semuanya dalam satu file; CSV berisi '
-                                    'file entri, berat, dan profil.',
+                                    'berat badan, aktivitas, dan makanan '
+                                    'custom-mu. JSON berisi semuanya dalam satu '
+                                    'file; CSV berisi file entri, berat, '
+                                    'aktivitas, dan profil.',
                                     style: TextStyle(
                                       fontFamily: AppTypography.fontFamily,
                                       fontSize: 13,

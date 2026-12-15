@@ -1,6 +1,7 @@
 import 'package:drift/drift.dart';
 import 'package:drift_flutter/drift_flutter.dart';
 
+import 'dao/activity_dao.dart';
 import 'dao/entry_dao.dart';
 import 'dao/favorite_dao.dart';
 import 'dao/food_dao.dart';
@@ -29,6 +30,7 @@ part 'app_database.g.dart';
     FoodsUser,
     Entries,
     WeightLogs,
+    Activities,
     Favorites,
     UsageDaily,
     Entitlements,
@@ -37,7 +39,15 @@ part 'app_database.g.dart';
     SyncCursors,
     Meta,
   ],
-  daos: [ProfileDao, FoodDao, EntryDao, WeightDao, FavoriteDao, SyncDao],
+  daos: [
+    ProfileDao,
+    FoodDao,
+    EntryDao,
+    WeightDao,
+    ActivityDao,
+    FavoriteDao,
+    SyncDao,
+  ],
 )
 class AppDatabase extends _$AppDatabase {
   /// Opens the app database. The connection is lazy: nothing is read from disk
@@ -49,7 +59,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.executor);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -59,6 +69,9 @@ class AppDatabase extends _$AppDatabase {
     onUpgrade: (migrator, from, to) async {
       if (from < 2) {
         await migrator.addColumn(foodsGlobal, foodsGlobal.imageUrl);
+      }
+      if (from < 3) {
+        await migrator.createTable(activities);
       }
     },
   );

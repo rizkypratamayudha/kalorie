@@ -91,6 +91,19 @@ FoodUser _food() => FoodUser(
   updatedAt: _created,
 );
 
+Activity _activity() => Activity(
+  id: 'activity-1',
+  userId: 'user-1',
+  activityName: 'Lari',
+  met: 8,
+  durationMin: 30,
+  weightKg: 70,
+  kcalBurned: 280,
+  loggedDate: '2026-12-14',
+  createdAt: _created,
+  updatedAt: _created,
+);
+
 ExportSnapshot _snapshot({
   DateTime? exportedAt,
   Profile? profile,
@@ -98,6 +111,7 @@ ExportSnapshot _snapshot({
   List<Entry>? entries,
   List<WeightLog>? weightLogs,
   List<FoodUser>? foodsUser,
+  List<Activity>? activities,
 }) {
   return ExportSnapshot(
     userId: 'user-1',
@@ -106,6 +120,7 @@ ExportSnapshot _snapshot({
     entries: entries ?? [_entry()],
     weightLogs: weightLogs ?? [_weight()],
     foodsUser: foodsUser ?? [_food()],
+    activities: activities ?? [_activity()],
   );
 }
 
@@ -286,6 +301,7 @@ void main() {
           'entries',
           'weight_logs',
           'foods_user',
+          'activities',
         ],
       );
       expect(map['exported_at'], '2026-12-15T03:00:00.000Z');
@@ -318,12 +334,14 @@ void main() {
           entries: const <Entry>[],
           weightLogs: const <WeightLog>[],
           foodsUser: const <FoodUser>[],
+          activities: const <Activity>[],
         ),
       );
       expect(map['profile'], isNull);
       expect(map['entries'], isEmpty);
       expect(map['weight_logs'], isEmpty);
       expect(map['foods_user'], isEmpty);
+      expect(map['activities'], isEmpty);
     });
 
     test('serializes entries, weight logs and foods with ISO timestamps', () {
@@ -388,6 +406,20 @@ void main() {
         {'label': 'centong', 'grams': 100},
       ]);
       expect(food['created_at'], '2026-12-01T08:30:00.000Z');
+
+      final activities = map['activities'] as List<Object?>;
+      expect(activities, hasLength(1));
+      final activity = activities.single as Map<String, Object?>;
+      expect(activity['id'], 'activity-1');
+      expect(activity['user_id'], 'user-1');
+      expect(activity['activity_name'], 'Lari');
+      expect(activity['met'], 8);
+      expect(activity['duration_min'], 30);
+      expect(activity['weight_kg'], 70);
+      expect(activity['kcal_burned'], 280);
+      expect(activity['logged_date'], '2026-12-14');
+      expect(activity['created_at'], '2026-12-01T08:30:00.000Z');
+      expect(activity['deleted_at'], isNull);
     });
 
     test('encodeExportJson is valid UTF-8 JSON matching the map', () {
@@ -427,34 +459,54 @@ void main() {
       expect(decoded, buildExportJsonMap(snapshot));
     });
 
-    test('CSV export produces entries CSV, weights CSV and profile JSON', () {
-      final snapshot = _snapshot(exportedAt: DateTime(2026, 12, 15, 10));
-      final files = buildExportFiles(snapshot, ExportFormat.csv);
+    test(
+      'CSV export produces entries, weights, activities CSV and profile JSON',
+      () {
+        final snapshot = _snapshot(exportedAt: DateTime(2026, 12, 15, 10));
+        final files = buildExportFiles(snapshot, ExportFormat.csv);
 
-      expect(files.map((file) => file.name).toList(), <String>[
-        'kaloriku-entries-2026-12-15.csv',
-        'kaloriku-weights-2026-12-15.csv',
-        'kaloriku-profile-2026-12-15.json',
-      ]);
-      expect(files[0].mimeType, 'text/csv');
-      expect(files[1].mimeType, 'text/csv');
-      expect(files[2].mimeType, 'application/json');
+        expect(files.map((file) => file.name).toList(), <String>[
+          'kaloriku-entries-2026-12-15.csv',
+          'kaloriku-weights-2026-12-15.csv',
+          'kaloriku-activities-2026-12-15.csv',
+          'kaloriku-profile-2026-12-15.json',
+        ]);
+        expect(files[0].mimeType, 'text/csv');
+        expect(files[1].mimeType, 'text/csv');
+        expect(files[2].mimeType, 'text/csv');
+        expect(files[3].mimeType, 'application/json');
 
-      final entryRows = parseCsv(files[0].content);
-      expect(entryRows, hasLength(2));
-      expect(entryRows.first, entriesCsvHeaders);
-      expect(entryRows[1][_column(entriesCsvHeaders, 'name_snapshot')], 'Nasi putih');
+        final entryRows = parseCsv(files[0].content);
+        expect(entryRows, hasLength(2));
+        expect(entryRows.first, entriesCsvHeaders);
+        expect(
+          entryRows[1][_column(entriesCsvHeaders, 'name_snapshot')],
+          'Nasi putih',
+        );
 
-      final weightRows = parseCsv(files[1].content);
-      expect(weightRows, hasLength(2));
-      expect(weightRows.first, weightsCsvHeaders);
+        final weightRows = parseCsv(files[1].content);
+        expect(weightRows, hasLength(2));
+        expect(weightRows.first, weightsCsvHeaders);
 
-      final profileJson =
-          jsonDecode(files[2].content) as Map<String, dynamic>;
-      final profile = profileJson['profile'] as Map<String, dynamic>;
-      expect(profile['id'], 'user-1');
-      expect(profileJson['foods_user'], hasLength(1));
-    });
+        final activityRows = parseCsv(files[2].content);
+        expect(activityRows, hasLength(2));
+        expect(activityRows.first, activitiesCsvHeaders);
+        expect(
+          activityRows[1][_column(activitiesCsvHeaders, 'activity_name')],
+          'Lari',
+        );
+        expect(
+          activityRows[1][_column(activitiesCsvHeaders, 'kcal_burned')],
+          '280',
+        );
+
+        final profileJson =
+            jsonDecode(files[3].content) as Map<String, dynamic>;
+        final profile = profileJson['profile'] as Map<String, dynamic>;
+        expect(profile['id'], 'user-1');
+        expect(profileJson['foods_user'], hasLength(1));
+      },
+    );
 
     test('exportDateStamp uses the local calendar day', () {
       expect(exportDateStamp(DateTime(2026, 12, 15, 23, 59)), '2026-12-15');

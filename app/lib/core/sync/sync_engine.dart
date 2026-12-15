@@ -518,6 +518,11 @@ class SyncEngine {
     if (table == SyncTables.weightLogs) {
       await _applyWeightLog(json, pendingRowIds);
     }
+    if (table == SyncTables.activities) {
+      await db
+          .into(db.activities)
+          .insertOnConflictUpdate(activityCompanionFromRemote(json));
+    }
   }
 
   /// Applies a remote weight log, honouring the local `UNIQUE(user_id,

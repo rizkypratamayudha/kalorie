@@ -14,6 +14,7 @@ Future<void> clearLocalUserData(AppDatabase db) {
     await db.delete(db.foodsUser).go();
     await db.delete(db.entries).go();
     await db.delete(db.weightLogs).go();
+    await db.delete(db.activities).go();
     await db.delete(db.favorites).go();
     await db.delete(db.entitlements).go();
     await db.delete(db.usageDaily).go();

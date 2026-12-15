@@ -85,6 +85,14 @@ class LocalDataExporter implements DataExporter {
             (row) => OrderingTerm.asc(row.id),
           ]))
         .get();
+    final activities = await (db.select(db.activities)
+          ..where((row) => row.userId.equals(userId) & row.deletedAt.isNull())
+          ..orderBy([
+            (row) => OrderingTerm.asc(row.loggedDate),
+            (row) => OrderingTerm.asc(row.createdAt),
+            (row) => OrderingTerm.asc(row.id),
+          ]))
+        .get();
 
     return ExportSnapshot(
       userId: userId,
@@ -93,6 +101,7 @@ class LocalDataExporter implements DataExporter {
       entries: entries,
       weightLogs: weightLogs,
       foodsUser: foodsUser,
+      activities: activities,
     );
   }
 
