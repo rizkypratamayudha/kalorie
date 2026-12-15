@@ -62,7 +62,9 @@ output directory `dist`) are documented in [`landing/README.md`](landing/README.
 Deployment guide for both hosts (Cloudflare Pages and Vercel), Supabase Cloud setup, and the
 pre-launch security/legal checklist: [`docs/deploy.md`](docs/deploy.md).
 
-The app defaults to the local Supabase stack. Point it at another project with:
+The app defaults to the production Supabase Cloud project
+(`xdzfklzcfqfclbhovmne.supabase.co`). To point it at another project or the optional local
+stack, override the defaults:
 
 ```powershell
 flutter run -d chrome --web-port=3000 `
@@ -70,15 +72,15 @@ flutter run -d chrome --web-port=3000 `
   --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
 ```
 
-### Auth in local development
+### Auth in development
 
-- Email/password sign-up and sign-in work out of the box; email confirmation is disabled locally.
-- Emails (password reset, confirmation) land in Mailpit at http://127.0.0.1:54424.
-- Google Sign-In is hidden until Google OAuth credentials are configured.
-- Use the "Daftar" tab on `/masuk` to create a local account.
+- Email/password sign-up and sign-in work out of the box.
+- On the production cloud project, email confirmation is currently disabled until SMTP is
+  configured; Google Sign-In is enabled.
+- For local auth testing, run the optional local Supabase stack below with the dart-define
+  overrides; emails land in Mailpit at http://127.0.0.1:54424.
 
-
-### Local Supabase
+### Local Supabase (optional, development only)
 
 Local services use the 5442x port range so they do not clash with other Supabase projects on
 this machine.

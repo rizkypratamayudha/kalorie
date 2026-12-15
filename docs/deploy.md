@@ -80,16 +80,19 @@ either host directly.
 
 ## 2. Build the app for the cloud
 
-`AppConfig` defaults to the local stack. Point it at the cloud at build time, with the app
-served under `/app/` on the same domain as the landing page:
+`AppConfig` defaults to the production Supabase Cloud project
+(`https://xdzfklzcfqfclbhovmne.supabase.co`) and the live `/app/` auth redirect. Build the
+app served under `/app/` on the same domain as the landing page, with Google OAuth enabled:
 
 ```powershell
 cd C:\explore\calories\app
 flutter build web --release --no-wasm-dry-run --base-href /app/ `
-  --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co `
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key> `
+  --dart-define=GOOGLE_OAUTH_ENABLED=true `
   -o C:\explore\calories\app\build\web-app
 ```
+
+`SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, and `OAUTH_REDIRECT_URL` dart-defines can still
+override the defaults for staging or local development.
 
 Output: `app/build/web-app` (includes `sqlite3.wasm`, `drift_worker.js`, `manifest.json`,
 icons, and `vercel.json`).

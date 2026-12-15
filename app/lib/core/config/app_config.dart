@@ -1,16 +1,18 @@
 abstract final class AppConfig {
-  /// Local Supabase defaults (see `supabase/config.jsonc`).
+  /// Production Supabase Cloud project (kaloriku.my.id).
   ///
-  /// Override for a cloud project with:
-  /// `--dart-define=SUPABASE_URL=... --dart-define=SUPABASE_PUBLISHABLE_KEY=...`
+  /// These values are public by design (the publishable key ships in the web
+  /// bundle). Override for local development with:
+  /// `--dart-define=SUPABASE_URL=http://127.0.0.1:54421`
+  /// `--dart-define=SUPABASE_PUBLISHABLE_KEY=<local publishable key>`
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'http://127.0.0.1:54421',
+    defaultValue: 'https://xdzfklzcfqfclbhovmne.supabase.co',
   );
 
   static const String supabasePublishableKey = String.fromEnvironment(
     'SUPABASE_PUBLISHABLE_KEY',
-    defaultValue: 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH',
+    defaultValue: 'sb_publishable_v2JvArJ2DLzXBiQqZVs51Q_Rn6utZJ3',
   );
 
   /// Shows the Google sign-in button once the Google provider is enabled in

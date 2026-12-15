@@ -28,7 +28,16 @@ npx.cmd --yes supabase@latest start -x storage-api,imgproxy,realtime,logflare,ve
 
 Check status / keys: `npx.cmd --yes supabase@latest status`.
 
-The app already defaults to the local stack (`app/lib/core/config/app_config.dart`).
+The app now defaults to Supabase Cloud (`app/lib/core/config/app_config.dart`). To test
+against this local stack, run Flutter with the local overrides:
+
+```powershell
+cd C:\explore\calories\app
+flutter run -d chrome --web-port=3000 `
+  --dart-define=SUPABASE_URL=http://127.0.0.1:54421 `
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<local publishable key from supabase status> `
+  --dart-define=OAUTH_REDIRECT_URL=http://127.0.0.1:3000/
+```
 
 ### Seed the server catalog (required for AI photo matching)
 
