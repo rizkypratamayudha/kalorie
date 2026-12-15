@@ -55,6 +55,15 @@ class _FakeAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {}
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {}
+
+  @override
+  Future<void> updatePassword({required String password}) async {}
+
+  @override
   Future<void> signOut() async {
     signOutCalls++;
     events.add('signOut');

@@ -82,6 +82,50 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     }
   }
 
+  Future<void> _signInWithGoogle() async {
+    if (_loading) {
+      return;
+    }
+    setState(() {
+      _error = null;
+      _info = null;
+      _loading = true;
+    });
+    try {
+      await ref.read(authRepositoryProvider).signInWithGoogle();
+    } on AuthFailure catch (failure) {
+      if (mounted) {
+        setState(() => _error = failure.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Terjadi kesalahan. Coba lagi.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _loading = false);
+      }
+    }
+  }
+
+  Future<void> _openForgotPasswordDialog() async {
+    final email = await showDialog<String>(
+      context: context,
+      builder: (_) => _ForgotPasswordDialog(
+        repository: ref.read(authRepositoryProvider),
+        initialEmail: _emailController.text.trim(),
+      ),
+    );
+    if (!mounted || email == null) {
+      return;
+    }
+    setState(() {
+      _error = null;
+      _info =
+          'Link reset password sudah dikirim ke $email. Cek kotak masukmu.';
+    });
+  }
+
   void _onModeChanged(Set<AuthMode> selection) {
     if (_loading) {
       return;
@@ -122,6 +166,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
     final palette = context.palette;
     final textTheme = Theme.of(context).textTheme;
     final isSignIn = _mode == AuthMode.signIn;
+    final googleEnabled = ref.watch(googleOAuthEnabledProvider);
 
     return Scaffold(
       key: const Key('login-page'),
@@ -154,7 +199,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
-                        'Kalori',
+                        'Kaloriku',
                         textAlign: TextAlign.center,
                         style: textTheme.displaySmall,
                       ),
@@ -230,6 +275,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                         validator: _validatePassword,
                         onFieldSubmitted: (_) => _submit(),
                       ),
+                      if (isSignIn)
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            key: const Key('login-forgot-password'),
+                            onPressed: _loading
+                                ? null
+                                : _openForgotPasswordDialog,
+                            child: const Text('Lupa password?'),
+                          ),
+                        ),
                       if (_error != null)
                         _MessageBox(message: _error!, color: palette.danger),
                       if (_info != null)
@@ -252,6 +308,35 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               : Text(isSignIn ? 'Masuk' : 'Daftar'),
                         ),
                       ),
+                      if (googleEnabled) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Row(
+                          children: [
+                            const Expanded(child: Divider()),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                              ),
+                              child: Text(
+                                'atau',
+                                style: textTheme.bodySmall?.copyWith(
+                                  color: palette.textSecondary,
+                                ),
+                              ),
+                            ),
+                            const Expanded(child: Divider()),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.md),
+                        SizedBox(
+                          height: 48,
+                          child: OutlinedButton(
+                            key: const Key('login-google'),
+                            onPressed: _loading ? null : _signInWithGoogle,
+                            child: const Text('Lanjut dengan Google'),
+                          ),
+                        ),
+                      ],
                       const SizedBox(height: AppSpacing.lg),
                       Wrap(
                         alignment: WrapAlignment.center,
@@ -340,6 +425,146 @@ class _LegalTextLink extends StatelessWidget {
           child: Text(label, style: style),
         ),
       ),
+    );
+  }
+}
+
+class _ForgotPasswordDialog extends StatefulWidget {
+  const _ForgotPasswordDialog({
+    required this.repository,
+    this.initialEmail,
+  });
+
+  final AuthRepository repository;
+  final String? initialEmail;
+
+  @override
+  State<_ForgotPasswordDialog> createState() => _ForgotPasswordDialogState();
+}
+
+class _ForgotPasswordDialogState extends State<_ForgotPasswordDialog> {
+  final _formKey = GlobalKey<FormState>();
+  late final TextEditingController _emailController;
+  bool _sending = false;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _emailController = TextEditingController(text: widget.initialEmail ?? '');
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    super.dispose();
+  }
+
+  String? _validateEmail(String? value) {
+    final email = value?.trim() ?? '';
+    if (email.isEmpty) {
+      return 'Email wajib diisi.';
+    }
+    final pattern = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+    if (!pattern.hasMatch(email)) {
+      return 'Format email tidak valid.';
+    }
+    return null;
+  }
+
+  Future<void> _send() async {
+    if (_sending) {
+      return;
+    }
+    setState(() => _error = null);
+    if (!(_formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+    setState(() => _sending = true);
+    try {
+      final email = _emailController.text.trim();
+      await widget.repository.sendPasswordResetEmail(email: email);
+      if (mounted) {
+        Navigator.of(context).pop(email);
+      }
+    } on AuthFailure catch (failure) {
+      if (mounted) {
+        setState(() => _error = failure.message);
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() => _error = 'Terjadi kesalahan. Coba lagi.');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _sending = false);
+      }
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = Theme.of(context).textTheme;
+
+    return AlertDialog(
+      title: const Text('Lupa password?'),
+      content: Form(
+        key: _formKey,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              'Masukkan email akunmu. Kami akan mengirim link untuk mengatur '
+              'ulang password.',
+              style: textTheme.bodyMedium,
+            ),
+            const SizedBox(height: AppSpacing.md),
+            TextFormField(
+              key: const Key('forgot-email'),
+              controller: _emailController,
+              enabled: !_sending,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              decoration: const InputDecoration(
+                labelText: 'Email',
+                hintText: 'nama@email.com',
+                border: OutlineInputBorder(),
+              ),
+              validator: _validateEmail,
+              onFieldSubmitted: (_) => _send(),
+            ),
+            if (_error != null)
+              Padding(
+                padding: const EdgeInsets.only(top: AppSpacing.sm),
+                child: Text(
+                  _error!,
+                  style: textTheme.bodySmall?.copyWith(
+                    color: Theme.of(context).colorScheme.error,
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+      actions: [
+        TextButton(
+          key: const Key('forgot-cancel'),
+          onPressed: _sending ? null : () => Navigator.of(context).pop(),
+          child: const Text('Batal'),
+        ),
+        FilledButton(
+          key: const Key('forgot-submit'),
+          onPressed: _sending ? null : _send,
+          child: _sending
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                )
+              : const Text('Kirim link'),
+        ),
+      ],
     );
   }
 }

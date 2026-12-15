@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "Public marketing and legal site for Kalori (Astro static site).",
+  "description": "Public marketing and legal site for Kaloriku (Astro static site).",
   "engines": {
     "node": ">=22.23.4"
   },

@@ -58,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byKey(const Key('update-available-banner')), findsOneWidget);
-    expect(find.text('Versi baru Kalori tersedia.'), findsOneWidget);
+    expect(find.text('Versi baru Kaloriku tersedia.'), findsOneWidget);
     expect(find.text('Muat ulang'), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('update-reload-button')));

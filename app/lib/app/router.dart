@@ -10,6 +10,7 @@ import '../features/account/presentation/account_page.dart';
 import '../features/account/presentation/edit_profile_page.dart';
 import '../features/ai_photo/presentation/ai_photo_page.dart';
 import '../features/auth/presentation/login_page.dart';
+import '../features/auth/presentation/reset_password_page.dart';
 import '../features/barcode/presentation/barcode_scan_page.dart';
 import '../features/dev/design_lab/fuel/fuel_design_lab_page.dart';
 import '../features/dev/design_lab/fuel/fuel_tokens.dart';
@@ -67,21 +68,34 @@ final routerProvider = Provider<GoRouter>((ref) {
       final location = state.matchedLocation;
       final isLogin = location == '/masuk';
       final isOnboarding = location == '/onboarding';
+      final isResetPassword = location == '/reset-password';
       final isDevRoute = location.startsWith('/dev/');
       final isLegalRoute = location.startsWith('/legal/');
+
+      final session = sessionNotifier.value;
+      final isRecovery =
+          sessionNotifier is AuthSessionNotifier &&
+          sessionNotifier.isPasswordRecovery;
+      if (isRecovery) {
+        return isResetPassword ? null : '/reset-password';
+      }
 
       // Dev gallery and legal documents stay reachable without a session.
       if (isDevRoute || isLegalRoute) {
         return null;
       }
 
-      final session = sessionNotifier.value;
       if (session == null) {
         if (isLogin) {
           return null;
         }
         final from = Uri.encodeComponent(state.uri.toString());
         return '/masuk?from=$from';
+      }
+
+      // A non-recovery session should not stay on the reset-password screen.
+      if (isResetPassword) {
+        return '/';
       }
 
       final profileState = ref.read(profileProvider);
@@ -129,6 +143,10 @@ final routerProvider = Provider<GoRouter>((ref) {
     },
     routes: [
       GoRoute(path: '/masuk', builder: (context, state) => const LoginPage()),
+      GoRoute(
+        path: '/reset-password',
+        builder: (context, state) => const ResetPasswordPage(),
+      ),
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingPage(),

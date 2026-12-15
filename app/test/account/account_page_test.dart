@@ -72,7 +72,7 @@ void main() {
   ) async {
     final exporter = FakeDataExporter()
       ..result = const ExportResult.success([
-        'kalori-export-2026-12-15.json',
+        'kaloriku-export-2026-12-15.json',
       ]);
     final harness = AccountHarness(exporter: exporter);
     addTearDown(harness.dispose);
@@ -86,7 +86,7 @@ void main() {
     expect(exporter.calls.single.userId, accountTestUserId);
     expect(exporter.calls.single.format, ExportFormat.json);
     expect(
-      find.text('Data diekspor: kalori-export-2026-12-15.json'),
+      find.text('Data diekspor: kaloriku-export-2026-12-15.json'),
       findsOneWidget,
     );
   });
@@ -96,9 +96,9 @@ void main() {
   ) async {
     final exporter = FakeDataExporter()
       ..result = const ExportResult.success([
-        'kalori-entries-2026-12-15.csv',
-        'kalori-weights-2026-12-15.csv',
-        'kalori-profile-2026-12-15.json',
+        'kaloriku-entries-2026-12-15.csv',
+        'kaloriku-weights-2026-12-15.csv',
+        'kaloriku-profile-2026-12-15.json',
       ]);
     final harness = AccountHarness(exporter: exporter);
     addTearDown(harness.dispose);
@@ -113,9 +113,9 @@ void main() {
     expect(exporter.calls.single.format, ExportFormat.csv);
     expect(
       find.text(
-        'Data diekspor: kalori-entries-2026-12-15.csv, '
-        'kalori-weights-2026-12-15.csv, '
-        'kalori-profile-2026-12-15.json',
+        'Data diekspor: kaloriku-entries-2026-12-15.csv, '
+        'kaloriku-weights-2026-12-15.csv, '
+        'kaloriku-profile-2026-12-15.json',
       ),
       findsOneWidget,
     );
@@ -151,7 +151,7 @@ void main() {
     );
 
     pending.complete(
-      const ExportResult.success(['kalori-export-2026-12-15.json']),
+      const ExportResult.success(['kaloriku-export-2026-12-15.json']),
     );
     await tester.pumpAndSettle();
 
@@ -170,7 +170,7 @@ void main() {
       isNotNull,
     );
     expect(
-      find.text('Data diekspor: kalori-export-2026-12-15.json'),
+      find.text('Data diekspor: kaloriku-export-2026-12-15.json'),
       findsOneWidget,
     );
   });

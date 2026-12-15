@@ -6,10 +6,7 @@
 // before a public release (see prd.md §12 and implementation-plan.md T4.4).
 
 /// Contact address shown in the legal documents.
-///
-/// TODO(T4.4-release): placeholder — replace with a monitored mailbox on the
-/// final Kalori domain before publishing.
-const String kLegalContactEmail = 'privasi@kalori.app';
+const String kLegalContactEmail = 'masrizki87@gmail.com';
 
 /// Date string shown on every legal document.
 const String kLegalUpdatedLabel = 'Berlaku dan diperbarui 15 Desember 2026';
@@ -57,7 +54,7 @@ const LegalDocument legalPrivacyDocument = LegalDocument(
   id: 'privacy',
   title: 'Kebijakan Privasi',
   intro:
-      'Kebijakan Privasi ini menjelaskan data apa yang dikumpulkan Kalori, '
+      'Kebijakan Privasi ini menjelaskan data apa yang dikumpulkan Kaloriku, '
       'mengapa data tersebut diproses, dengan siapa data dibagikan, dan hak '
       'apa yang kamu miliki sebagai pengguna. Kami berkomitmen mematuhi '
       'Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi '
@@ -120,7 +117,7 @@ const LegalDocument legalPrivacyDocument = LegalDocument(
       ],
       bullets: <String>[
         'Pelaksanaan perjanjian: memproses data yang diperlukan untuk '
-            'menyediakan layanan Kalori yang kamu gunakan.',
+            'menyediakan layanan Kaloriku yang kamu gunakan.',
         'Persetujuan: untuk fitur opsional seperti analitik, crash reporting, '
             'atau pengiriman foto ke penyedia AI. Kamu dapat menarik '
             'persetujuan kapan saja.',
@@ -139,7 +136,7 @@ const LegalDocument legalPrivacyDocument = LegalDocument(
         'Supabase: database, autentikasi akun, dan Edge Functions. Data '
             'disimpan di infrastruktur Supabase yang kami kelola.',
         'Google Gemini: memproses foto makanan untuk estimasi. Foto dikirim '
-            'secara langsung dan tidak disimpan oleh Kalori.',
+            'secara langsung dan tidak disimpan oleh Kaloriku.',
         'Open Food Facts: pencarian informasi produk berdasarkan barcode. '
             'Hanya nomor barcode yang dikirim, tanpa identitas akun.',
         'Cloudflare: hosting aplikasi web (PWA) dan pengiriman aset.',
@@ -218,20 +215,20 @@ const LegalDocument legalTermsDocument = LegalDocument(
   id: 'terms',
   title: 'Ketentuan Layanan',
   intro:
-      'Ketentuan Layanan ini mengatur penggunaan aplikasi Kalori, termasuk '
+      'Ketentuan Layanan ini mengatur penggunaan aplikasi Kaloriku, termasuk '
       'aplikasi web (PWA) dan layanan terkait. Dengan membuat akun atau '
-      'menggunakan Kalori, kamu dianggap telah membaca dan menyetujui '
+      'menggunakan Kaloriku, kamu dianggap telah membaca dan menyetujui '
       'ketentuan ini. Jika tidak setuju, jangan gunakan layanan.',
   updatedLabel: kLegalUpdatedLabel,
   sections: <LegalSection>[
     LegalSection(
       heading: 'Layanan',
       paragraphs: <String>[
-        'Kalori adalah aplikasi pencatatan kalori dan gizi makanan Indonesia '
+        'Kaloriku adalah aplikasi pencatatan kalori dan gizi makanan Indonesia '
             'yang membantu pengguna mencatat asupan makanan, memantau berat '
             'badan, mengelola makanan custom, serta memperoleh perkiraan '
             'kalori dan makro dari database, barcode, atau foto berbasis AI. '
-            'Kalori bukan layanan medis, bukan alat diagnosis, dan bukan '
+            'Kaloriku bukan layanan medis, bukan alat diagnosis, dan bukan '
             'pengganti konsultasi tenaga kesehatan. Ketentuan lebih rinci '
             'tentang keterbatasan ini diatur dalam halaman Disclaimer.',
       ],
@@ -278,7 +275,7 @@ const LegalDocument legalTermsDocument = LegalDocument(
     LegalSection(
       heading: 'Kekayaan intelektual dan lisensi pihak ketiga',
       paragraphs: <String>[
-        'Nama, desain, kode, dan antarmuka Kalori dilindungi hak kekayaan '
+        'Nama, desain, kode, dan antarmuka Kaloriku dilindungi hak kekayaan '
             'intelektual. Data gizi dan komponen pihak ketiga yang digunakan '
             'diatur dalam halaman Lisensi & Atribusi serta berkas '
             'THIRD_PARTY_NOTICES.md. Penggunaan data TKPI masih berstatus '
@@ -334,14 +331,14 @@ const LegalDocument legalDisclaimerDocument = LegalDocument(
   title: 'Disclaimer',
   intro:
       'Halaman ini menjelaskan batas penggunaan informasi gizi, perkiraan '
-      'kalori, dan hasil AI di Kalori. Bacalah dengan saksama sebelum '
+      'kalori, dan hasil AI di Kaloriku. Bacalah dengan saksama sebelum '
       'mengandalkan angka dari aplikasi untuk keputusan kesehatanmu.',
   updatedLabel: kLegalUpdatedLabel,
   sections: <LegalSection>[
     LegalSection(
       heading: 'Bukan nasihat medis',
       paragraphs: <String>[
-        'Kalori adalah alat bantu pencatatan dan edukasi gizi, bukan penyedia '
+        'Kaloriku adalah alat bantu pencatatan dan edukasi gizi, bukan penyedia '
             'layanan kesehatan. Isi aplikasi, termasuk target kalori, '
             'perkiraan makro, dan saran hasil AI, bukan merupakan nasihat '
             'medis, diagnosis, resep, atau rencana pengobatan. Kami bukan '
@@ -380,7 +377,7 @@ const LegalDocument legalDisclaimerDocument = LegalDocument(
     LegalSection(
       heading: 'Batas aman kalori',
       paragraphs: <String>[
-        'Untuk membantu mencegah pembatasan kalori yang berbahaya, Kalori '
+        'Untuk membantu mencegah pembatasan kalori yang berbahaya, Kaloriku '
             'menerapkan batas bawah target harian sebesar 1.200 kkal untuk '
             'perempuan dan 1.500 kkal untuk laki-laki. Batas ini bersifat '
             'umum dan tidak disesuaikan dengan kondisi medis individu. Jangan '
@@ -398,7 +395,7 @@ const LegalDocument legalDisclaimerDocument = LegalDocument(
             'Kementerian Kesehatan RI yang diperoleh dari sumber pihak ketiga. '
             'Data tersebut belum diverifikasi ulang secara menyeluruh, belum '
             'memiliki izin distribusi komersial yang jelas, dan dapat berubah '
-            'atau diganti sebelum rilis publik. Kalori tidak berafiliasi '
+            'atau diganti sebelum rilis publik. Kaloriku tidak berafiliasi '
             'dengan, tidak disponsori oleh, dan tidak mendapat dukungan resmi '
             'dari Kemenkes RI. Lihat halaman Lisensi & Atribusi untuk '
             'keterangan lebih lanjut.',
@@ -407,7 +404,7 @@ const LegalDocument legalDisclaimerDocument = LegalDocument(
     LegalSection(
       heading: 'Tanggung jawab penggunaan',
       paragraphs: <String>[
-        'Kamu menggunakan Kalori atas kemauan dan tanggung jawab sendiri. '
+        'Kamu menggunakan Kaloriku atas kemauan dan tanggung jawab sendiri. '
             'Kami tidak bertanggung jawab atas keputusan atau tindakan yang '
             'diambil berdasarkan informasi di aplikasi. Hubungi kami di '
             '$kLegalContactEmail bila menemukan kesalahan data yang perlu '
@@ -421,7 +418,7 @@ const LegalDocument legalLicensesDocument = LegalDocument(
   id: 'licenses',
   title: 'Lisensi & Atribusi',
   intro:
-      'Kalori menggunakan data gizi, font, dan perangkat lunak pihak ketiga. '
+      'Kaloriku menggunakan data gizi, font, dan perangkat lunak pihak ketiga. '
       'Halaman ini mencantumkan sumber, status lisensi, dan atribusi yang '
       'wajib disebutkan. Catatan lengkap tersedia di berkas '
       'THIRD_PARTY_NOTICES.md pada repositori proyek.',
@@ -443,7 +440,7 @@ const LegalDocument legalLicensesDocument = LegalDocument(
             'belum untuk distribusi komersial sampai izin tertulis dari '
             'Kemenkes diperoleh atau dataset diganti dengan sumber yang '
             'berlisensi jelas.',
-        'Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kalori.',
+        'Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kaloriku.',
         'Tabel foods_global di Supabase remote belum diisi dengan data ini '
             'pada tahap pengembangan saat ini.',
       ],
@@ -454,7 +451,7 @@ const LegalDocument legalLicensesDocument = LegalDocument(
         'Sebagian makanan memiliki tambahan satuan porsi rumah tangga '
             '(misalnya satu centong nasi = 100 g) dari berkas '
             'tools/catalog/urt_overrides.json. Nilai tersebut merupakan '
-            'estimasi internal yang dibuat khusus untuk Kalori, bukan berasal '
+            'estimasi internal yang dibuat khusus untuk Kaloriku, bukan berasal '
             'dari Kemenkes, dan belum ditinjau oleh ahli gizi. Nilai dapat '
             'disesuaikan sebelum rilis.',
       ],

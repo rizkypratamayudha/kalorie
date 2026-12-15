@@ -1,8 +1,10 @@
-# Kalori landing site
+# Kaloriku landing site
 
-Public marketing site and legal pages for Kalori, built with [Astro](https://astro.build) as a
-fully static site. It is separate from the Flutter app (`app/`) and the Supabase backend
-(`supabase/`).
+Public marketing site and legal pages for Kaloriku, built with [Astro](https://astro.build) as a
+fully static site. It is deployed at <https://kaloriku.my.id>. In production the Flutter PWA is
+served from the same origin under `/app/` (<https://kaloriku.my.id/app/>), so the first visit to
+the root domain always lands on this marketing page. The site source lives in `landing/`; the
+Flutter app is in `app/` and the Supabase backend in `supabase/`.
 
 - Four legal documents + homepage + 404, all in Indonesian.
 - "Fuel" visual language: bone background, warm surface, near-black ink, lime accent, Space
@@ -82,33 +84,34 @@ Defaults live in `src/config.ts`. Every value can be overridden at build time wi
 variable (in `landing/.env` for local builds, or in the Cloudflare Pages project settings). See
 `.env.example`.
 
-| Variable | Default (placeholder) | Used for | Replace before launch? |
-|---|---|---|---|
-| `PUBLIC_APP_URL` | `https://app.kalori.app` | Every "Buka aplikasi" CTA (header, hero, install guide, CTA band, 404, footer) and install copy | **Yes** — set to the deployed Flutter web app origin |
-| `PUBLIC_SITE_URL` | `https://kalori.app` | Canonical URLs, `og:url`, absolute `og:image` URL; also `site` in `astro.config.mjs` | **Yes** — set to the final landing origin |
-| `PUBLIC_CONTACT_EMAIL` | `privasi@kalori.app` | Contact address in `/privasi`, `/ketentuan`, `/disclaimer`, `/lisensi` (rendered as a `mailto:` link) | **Yes** — use a monitored mailbox on the final domain |
+| Variable | Default | Used for |
+|---|---|---|
+| `PUBLIC_APP_URL` | `https://kaloriku.my.id/app` | Every "Buka aplikasi" CTA (header, hero, install guide, CTA band, 404, footer) and install copy |
+| `PUBLIC_SITE_URL` | `https://kaloriku.my.id` | Canonical URLs, `og:url`, absolute `og:image` URL; also `site` in `astro.config.mjs` |
+| `PUBLIC_CONTACT_EMAIL` | `masrizki87@gmail.com` | Contact address in `/privasi`, `/ketentuan`, `/disclaimer`, `/lisensi` (rendered as a `mailto:` link) |
 
 These are inlined into the static HTML at build time, so changing them requires a rebuild and
 redeploy. Do not put secrets in `PUBLIC_*` variables — they end up in the HTML.
 
-### Replace before launch
+### Launch checklist
 
-- [ ] `PUBLIC_APP_URL` — real URL of the installable Flutter PWA. The placeholder
-      `https://app.kalori.app` is not a live app.
-- [ ] `PUBLIC_SITE_URL` — real landing domain (canonical / Open Graph / Twitter URLs).
-- [ ] `PUBLIC_CONTACT_EMAIL` — real monitored privacy/licensing mailbox (placeholder
-      `privasi@kalori.app`; marked `TODO(release)` in `src/config.ts` and `legal.ts`).
+- [x] `PUBLIC_APP_URL` — live Flutter PWA at `https://kaloriku.my.id/app/` (root serves this landing
+      site; `/app/` is the Flutter build with `--base-href /app/`).
+- [x] `PUBLIC_SITE_URL` — live landing domain `https://kaloriku.my.id` (`www` redirects to apex).
+- [x] `PUBLIC_CONTACT_EMAIL` — `masrizki87@gmail.com` (also used by the app's legal pages).
 - [ ] Legal review: the four documents are product copy adapted from
       `app/lib/features/legal/legal_content.dart`, not legal advice. Re-check the
       "Berlaku dan diperbarui 15 Desember 2026" date (`legalUpdatedLabel` in `src/config.ts`) if
       the wording changes, and keep both copies in sync.
 - [ ] TKPI working-copy caveat: the homepage stats/footer, `/disclaimer`, `/ketentuan` and
       `/lisensi` state that the catalog uses a TKPI working copy without clear commercial
-      redistribution permission and that Kalori is not affiliated with Kemenkes RI. Keep these
+      redistribution permission and that Kaloriku is not affiliated with Kemenkes RI. Keep these
       notes until written permission is obtained or the dataset is replaced (see
       `THIRD_PARTY_NOTICES.md`). The "37" URT stat comes from `tools/catalog/urt_overrides.json`
       (internal estimates, not nutritionist-reviewed).
-- [ ] Regenerate `public/og-image.png` if the headline or hero screenshots change.
+- [x] OG image regenerated for the Kaloriku brand (1200×630).
+- [ ] If you deploy to Cloudflare Pages instead of Vercel, extend `public/_headers` for the
+      `/app/` paths and remove the landing CSP/Permissions-Policy from the app subtree.
 
 ## Install guide ("Pasang aplikasi")
 

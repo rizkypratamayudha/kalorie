@@ -90,7 +90,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.promptCalls, 1);
-    expect(find.text('Kalori siap dipasang di layar utama.'), findsOneWidget);
+    expect(find.text('Kaloriku siap dipasang di layar utama.'), findsOneWidget);
   });
 
   testWidgets('dismissed prompt still resolves without error', (tester) async {
@@ -107,7 +107,7 @@ void main() {
 
     expect(service.promptCalls, 1);
     expect(tester.takeException(), isNull);
-    expect(find.text('Kalori siap dipasang di layar utama.'), findsNothing);
+    expect(find.text('Kaloriku siap dipasang di layar utama.'), findsNothing);
   });
 
   testWidgets('unavailable desktop browser hides the tile', (tester) async {

@@ -6,9 +6,9 @@ import Icon from '../components/Icon.astro';
 import Phone from '../components/Phone.astro';
 import { siteConfig } from '../config';
 
-const title = 'Kalori — Catat Kalori Makanan Indonesia Tanpa Ribet';
+const title = 'Kaloriku — Catat Kalori Makanan Indonesia Tanpa Ribet';
 const description =
-  'Catat kalori makanan Indonesia tanpa ribet: katalog 1.146 pangan, scan barcode, foto AI yang bisa dikoreksi, dan tetap jalan tanpa internet. Gratis untuk fitur inti.';
+  'Catat kalori makanan Indonesia tanpa ribet: katalog 1.168 pangan, scan barcode, foto AI yang bisa dikoreksi, dan tetap jalan tanpa internet. Gratis untuk fitur inti.';
 
 const catalogExamples = [
   { name: 'Nasi putih', portion: '1 centong', kcal: '130 kkal' },
@@ -31,22 +31,22 @@ const faqs: FaqItem[] = [
     ],
   },
   {
-    question: 'Apakah Kalori gratis?',
+    question: 'Apakah Kaloriku gratis?',
     answer: [
-      'Fitur inti Kalori gratis: mencatat makanan, katalog pangan, riwayat, berat badan, dan ekspor data. Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.',
+      'Fitur inti Kaloriku gratis: mencatat makanan, katalog pangan, riwayat, berat badan, dan ekspor data. Fitur AI foto dan barcode memakai kuota harian untuk mencegah penyalahgunaan.',
     ],
   },
   {
     question: 'Apa yang terjadi dengan data saya?',
     answer: [
-      'Data disimpan di perangkat agar tetap bisa dibuka tanpa internet, lalu disinkronkan ke akunmu saat tersambung lagi. Kamu bisa mengekspor data JSON/CSV atau menghapus akun kapan saja dari aplikasi. Foto makanan AI tidak disimpan di server, database, maupun log Kalori.',
+      'Data disimpan di perangkat agar tetap bisa dibuka tanpa internet, lalu disinkronkan ke akunmu saat tersambung lagi. Kamu bisa mengekspor data JSON/CSV atau menghapus akun kapan saja dari aplikasi. Foto makanan AI tidak disimpan di server, database, maupun log Kaloriku.',
     ],
     link: { label: 'Baca Kebijakan Privasi', href: '/privasi' },
   },
   {
     question: 'Bisa dipasang seperti aplikasi di HP?',
     answer: [
-      'Bisa. Kalori bisa dipasang seperti aplikasi biasa langsung dari browser — tanpa perlu unduh dari Play Store atau App Store. Buka dulu lewat tombol "Buka aplikasi", lalu ikuti langkah pemasangan sesuai perangkatmu. Setelah terpasang, Kalori punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet.',
+      'Bisa. Kaloriku bisa dipasang seperti aplikasi biasa langsung dari browser — tanpa perlu unduh dari Play Store atau App Store. Buka dulu lewat tombol "Buka aplikasi", lalu ikuti langkah pemasangan sesuai perangkatmu. Setelah terpasang, Kaloriku punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet.',
     ],
     link: { label: 'Lihat cara memasang aplikasi', href: '#pasang' },
   },
@@ -68,7 +68,7 @@ const faqs: FaqItem[] = [
             <span class="mark">tanpa ribet.</span>
           </h1>
           <p class="lead hero__lead">
-            Katalog 1.146 pangan Indonesia, scan barcode, dan estimasi foto AI yang porsinya bisa
+            Katalog 1.168 pangan Indonesia, scan barcode, dan estimasi foto AI yang porsinya bisa
             kamu koreksi. Semua tercatat rapi — online maupun offline.
           </p>
           <div class="hero__actions">
@@ -91,34 +91,34 @@ const faqs: FaqItem[] = [
             <Phone
               class="hero__phone hero__phone--dark"
               src="/screenshots/home-dark.webp"
-              alt="Beranda Kalori mode gelap: sisa 620 kkal dari target 2.100 kkal, grafik makro protein, karbo, lemak, dan daftar makanan sarapan."
+              alt="Beranda Kaloriku mode gelap: sisa 620 kkal dari target 2.100 kkal, grafik makro protein, karbo, lemak, dan daftar makanan sarapan."
               theme="dark"
               eager
             />
             <Phone
               class="hero__phone hero__phone--light"
               src="/screenshots/home-light.webp"
-              alt="Beranda Kalori mode terang: sisa 620 kkal dari target 2.100 kkal, grafik makro, serta catatan nasi putih, kopi susu, roti tawar, dan telur dadar."
+              alt="Beranda Kaloriku mode terang: sisa 620 kkal dari target 2.100 kkal, grafik makro, serta catatan nasi putih, kopi susu, roti tawar, dan telur dadar."
               theme="light"
               eager
               highPriority
             />
             <p class="hero__sticker" aria-hidden="true">
-              <span class="hero__sticker-dot"></span>1.146 pangan Indonesia
+              <span class="hero__sticker-dot"></span>1.168 pangan Indonesia
             </p>
           </div>
-          <p class="hero__caption">Tampilan asli aplikasi Kalori — mode terang &amp; gelap.</p>
+          <p class="hero__caption">Tampilan asli aplikasi Kaloriku — mode terang &amp; gelap.</p>
         </div>
       </div>
     </section>
 
     <!-- ============================== Stats ============================== -->
-    <section class="stats" aria-label="Kalori dalam angka">
+    <section class="stats" aria-label="Kaloriku dalam angka">
       <div class="container">
         <dl class="stats__grid">
           <div class="stat">
             <dt class="stat__label">Pangan Indonesia (katalog TKPI)*</dt>
-            <dd class="stat__value">1.146</dd>
+            <dd class="stat__value">1.168</dd>
           </div>
           <div class="stat">
             <dt class="stat__label">Pangan dengan porsi rumah tangga (URT)*</dt>
@@ -135,7 +135,7 @@ const faqs: FaqItem[] = [
         </dl>
         <p class="stats__note">
           *Katalog dari salinan kerja (<em>working copy</em>) TKPI; porsi rumah tangga adalah
-          estimasi internal Kalori. <a href="/lisensi">Lisensi &amp; Atribusi</a>.
+          estimasi internal Kaloriku. <a href="/lisensi">Lisensi &amp; Atribusi</a>.
         </p>
       </div>
     </section>
@@ -156,7 +156,7 @@ const faqs: FaqItem[] = [
           <!-- Katalog -->
           <article class="tile bento__catalog">
             <span class="label">Katalog pangan</span>
-            <h3 class="tile__title">1.146 pangan Indonesia, lengkap dengan porsi rumah tangga.</h3>
+            <h3 class="tile__title">1.168 pangan Indonesia, lengkap dengan porsi rumah tangga.</h3>
             <p class="tile__copy">
               Cari berdasarkan nama makanan, lalu pilih porsi seperti centong, gelas, potong, atau
               gram. Nilai kalori dan makro langsung terhitung.
@@ -201,7 +201,7 @@ const faqs: FaqItem[] = [
             <span class="label">Scan barcode</span>
             <h3 class="tile__title">Produk kemasan tinggal scan.</h3>
             <p class="tile__copy">
-              Arahkan kamera ke barcode atau ketik 8–14 digit kodenya. Kalori dan makro produk
+              Arahkan kamera ke barcode atau ketik 8–14 digit kodenya. Kaloriku dan makro produk
               diambil dari data Open Food Facts; produk yang belum ada bisa kamu simpan sebagai
               makanan custom.
             </p>
@@ -222,7 +222,7 @@ const faqs: FaqItem[] = [
               <li><span aria-hidden="true">2</span>Estimasi</li>
               <li><span aria-hidden="true">3</span>Koreksi porsi</li>
             </ol>
-            <p class="tile__note">Foto tidak disimpan di server, database, maupun log Kalori.</p>
+            <p class="tile__note">Foto tidak disimpan di server, database, maupun log Kaloriku.</p>
           </article>
 
           <!-- Gratis untuk inti -->
@@ -255,12 +255,12 @@ const faqs: FaqItem[] = [
               <Phone
                 class="showcase__phone"
                 src="/screenshots/riwayat.webp"
-                alt="Layar Riwayat Kalori: rata-rata 1.480 kkal, grafik 7 hari dengan garis target, dan rata-rata makro."
+                alt="Layar Riwayat Kaloriku: rata-rata 1.480 kkal, grafik 7 hari dengan garis target, dan rata-rata makro."
               />
               <Phone
                 class="showcase__phone"
                 src="/screenshots/berat.webp"
-                alt="Layar Berat badan Kalori: berat terakhir 60,5 kg, grafik tren 30 hari, dan daftar catatan berat."
+                alt="Layar Berat badan Kaloriku: berat terakhir 60,5 kg, grafik tren 30 hari, dan daftar catatan berat."
               />
             </div>
           </article>
@@ -288,7 +288,7 @@ const faqs: FaqItem[] = [
                 <h3>Atur target harianmu</h3>
                 <p>
                   Isi profil singkat — jenis kelamin, tanggal lahir, tinggi, berat, dan aktivitas.
-                  Kalori menghitung kebutuhan kalorimu dan menerapkan batas aman <strong>1.200
+                  Kaloriku menghitung kebutuhan kalorimu dan menerapkan batas aman <strong>1.200
                   kkal</strong> untuk perempuan serta <strong>1.500 kkal</strong> untuk laki-laki.
                 </p>
               </div>
@@ -298,7 +298,7 @@ const faqs: FaqItem[] = [
               <div>
                 <h3>Catat makanan</h3>
                 <p>
-                  Cari di katalog 1.146 pangan, scan barcode produk kemasan, atau foto piringmu.
+                  Cari di katalog 1.168 pangan, scan barcode produk kemasan, atau foto piringmu.
                   Sesuaikan porsi — centong, gelas, potong, atau gram — lalu simpan.
                 </p>
               </div>
@@ -316,11 +316,11 @@ const faqs: FaqItem[] = [
           </ol>
         </div>
 
-        <aside class="steps-art" aria-label="Contoh layar pengaturan profil di aplikasi Kalori">
+        <aside class="steps-art" aria-label="Contoh layar pengaturan profil di aplikasi Kaloriku">
           <div class="steps-art__frame">
             <Phone
               src="/screenshots/onboarding.webp"
-              alt="Layar pengaturan profil Kalori: Langkah 1 dari 6, Tentang kamu, pilihan jenis kelamin Laki-laki atau Perempuan dengan tombol Lanjut."
+              alt="Layar pengaturan profil Kaloriku: Langkah 1 dari 6, Tentang kamu, pilihan jenis kelamin Laki-laki atau Perempuan dengan tombol Lanjut."
             />
             <p class="steps-art__caption">
               <span class="chip__dot"></span>Langkah 1 dari 6 · Tentang kamu
@@ -335,9 +335,9 @@ const faqs: FaqItem[] = [
       <div class="container">
         <header class="section-head">
           <p class="label"><span class="label__dot"></span>Pasang aplikasi</p>
-          <h2 id="pasang-title">Pasang Kalori di layar utama.</h2>
+          <h2 id="pasang-title">Pasang Kaloriku di layar utama.</h2>
           <p class="lead">
-            Kalori tidak perlu diunduh dari Play Store atau App Store. Buka dulu aplikasinya lewat
+            Kaloriku tidak perlu diunduh dari Play Store atau App Store. Buka dulu aplikasinya lewat
             tombol "Buka aplikasi", lalu pasang ke layar utama dengan langkah berikut.
           </p>
         </header>
@@ -355,7 +355,7 @@ const faqs: FaqItem[] = [
               <li>
                 <span class="install-steps__n" aria-hidden="true">1</span>
                 <p>
-                  Buka aplikasi Kalori lewat tombol <strong>"Buka aplikasi"</strong> di halaman
+                  Buka aplikasi Kaloriku lewat tombol <strong>"Buka aplikasi"</strong> di halaman
                   ini.
                 </p>
               </li>
@@ -369,7 +369,7 @@ const faqs: FaqItem[] = [
               </li>
               <li>
                 <span class="install-steps__n" aria-hidden="true">3</span>
-                <p>Konfirmasi pemasangan. Ikon Kalori muncul di layar utama atau dock.</p>
+                <p>Konfirmasi pemasangan. Ikon Kaloriku muncul di layar utama atau dock.</p>
               </li>
             </ol>
             <p class="install-card__note">
@@ -390,7 +390,7 @@ const faqs: FaqItem[] = [
               <li>
                 <span class="install-steps__n" aria-hidden="true">1</span>
                 <p>
-                  Buka aplikasi Kalori di <strong>Safari</strong>, lalu ketuk ikon <strong>Bagikan</strong>.
+                  Buka aplikasi Kaloriku di <strong>Safari</strong>, lalu ketuk ikon <strong>Bagikan</strong>.
                 </p>
               </li>
               <li>
@@ -399,7 +399,7 @@ const faqs: FaqItem[] = [
               </li>
               <li>
                 <span class="install-steps__n" aria-hidden="true">3</span>
-                <p>Ketuk <strong>Tambah</strong>. Ikon Kalori muncul di layar utama.</p>
+                <p>Ketuk <strong>Tambah</strong>. Ikon Kaloriku muncul di layar utama.</p>
               </li>
             </ol>
             <p class="install-card__note">
@@ -412,7 +412,7 @@ const faqs: FaqItem[] = [
           <div class="install__after-copy">
             <p class="label label--lime">Setelah terpasang</p>
             <p>
-              Kalori punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet —
+              Kaloriku punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet —
               seperti aplikasi biasa, tanpa perlu app store.
             </p>
           </div>
@@ -476,7 +476,7 @@ const faqs: FaqItem[] = [
             <p class="label label--ink"><span class="label__dot"></span>Mulai sekarang</p>
             <h2 id="cta-title">Mulai catat hari ini.</h2>
             <p>
-              Buka Kalori di browser, lalu pasang ke layar utama. Tanpa app store, gratis untuk
+              Buka Kaloriku di browser, lalu pasang ke layar utama. Tanpa app store, gratis untuk
               fitur inti.
             </p>
           </div>

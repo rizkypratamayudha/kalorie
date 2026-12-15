@@ -1,7 +1,7 @@
 # Catalog seed tooling (`tools/catalog/`)
 
 Generates `app/assets/catalog/foods_seed.json`, the food catalog bundled into
-the Kalori app and imported into local Drift on first launch (T1.5).
+the Kaloriku app and imported into local Drift on first launch (T1.5).
 
 > **License caveat — read before distributing.** The seed is built from a
 > **development working copy** of the Indonesian TKPI table taken from
@@ -174,7 +174,7 @@ id = UUIDv5( namespace = 72fa0cd4-ac5b-4b62-b792-3db5fbb156d1,
 ## Household serving overrides (`urt_overrides.json`)
 
 > **Internal estimates — not from Kemenkes and not nutritionist-reviewed.**
-> Values are conservative household-portion estimates curated for the Kalori
+> Values are conservative household-portion estimates curated for Kaloriku
 > app. Review and sign-off by a nutritionist is required before launch.
 
 - Keys are the exact `food_name_normalized` of a row in `tkpi_clean.csv`.

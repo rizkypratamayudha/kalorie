@@ -1,37 +1,36 @@
-// Site-wide configuration for the Kalori landing site.
+// Site-wide configuration for the Kaloriku landing site.
 //
-// Every value marked TODO(release) is a placeholder that must be replaced (or
-// overridden with a PUBLIC_* environment variable at build time) before the
-// site goes live. See landing/README.md § "Replace before launch".
+// All values can be overridden with PUBLIC_* environment variables at build
+// time; the defaults point at the live domain (kaloriku.my.id).
 
 const trimTrailingSlash = (value: string) => value.replace(/\/+$/, '');
 
 export const siteConfig = {
-  name: 'Kalori',
+  name: 'Kaloriku',
 
   /**
    * Public origin of this marketing site. Used for canonical URLs and
-   * absolute Open Graph / Twitter image URLs.
-   * TODO(release): placeholder domain — replace with the final landing domain
-   * or set PUBLIC_SITE_URL at build time.
+   * absolute Open Graph / Twitter image URLs. Override with PUBLIC_SITE_URL.
    */
-  siteUrl: trimTrailingSlash(import.meta.env.PUBLIC_SITE_URL ?? 'https://kalori.app'),
+  siteUrl: trimTrailingSlash(
+    import.meta.env.PUBLIC_SITE_URL ?? 'https://kaloriku.my.id',
+  ),
 
   /**
-   * URL of the installable Flutter web app (PWA). Every "Buka aplikasi" CTA
-   * and the install guide point here; this landing site only markets the app
-   * and never triggers a browser install prompt itself.
-   * TODO(release): placeholder — replace with the deployed app URL
-   * (e.g. https://app.kalori.app) or set PUBLIC_APP_URL at build time.
+   * URL of the installable Flutter web app (PWA), served under `/app/` on the
+   * same domain. Every "Buka aplikasi" CTA and the install guide point here.
+   * Override with PUBLIC_APP_URL.
    */
-  appUrl: trimTrailingSlash(import.meta.env.PUBLIC_APP_URL ?? 'https://app.kalori.app'),
+  appUrl: trimTrailingSlash(
+    import.meta.env.PUBLIC_APP_URL ?? 'https://kaloriku.my.id/app',
+  ),
 
   /**
-   * Contact address shown in the legal documents.
-   * TODO(release): placeholder mailbox — replace with a monitored address on
-   * the final domain or set PUBLIC_CONTACT_EMAIL at build time.
+   * Contact address shown in the legal documents. Override with
+   * PUBLIC_CONTACT_EMAIL.
    */
-  contactEmail: import.meta.env.PUBLIC_CONTACT_EMAIL ?? 'privasi@kalori.app',
+  contactEmail:
+    import.meta.env.PUBLIC_CONTACT_EMAIL ?? 'masrizki87@gmail.com',
 
   /** Shared "last updated" label for the four legal documents. */
   legalUpdatedLabel: 'Berlaku dan diperbarui 15 Desember 2026',
@@ -41,7 +40,7 @@ export const siteConfig = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt:
-    'Tampilan aplikasi Kalori mode terang dan gelap: sisa 620 kkal, grafik makro, dan daftar makanan Indonesia.',
+    'Tampilan aplikasi Kaloriku mode terang dan gelap: sisa 620 kkal, grafik makro, dan daftar makanan Indonesia.',
   themeColor: '#C6F24E',
 } as const;
 

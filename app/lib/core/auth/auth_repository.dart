@@ -1,5 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../config/app_config.dart';
+
 class AuthFailure implements Exception {
   const AuthFailure(this.message);
 
@@ -23,13 +25,23 @@ abstract interface class AuthRepository {
     required String password,
   });
 
+  Future<void> signInWithGoogle();
+
+  Future<void> sendPasswordResetEmail({required String email});
+
+  Future<void> updatePassword({required String password});
+
   Future<void> signOut();
 }
 
 class SupabaseAuthRepository implements AuthRepository {
-  SupabaseAuthRepository(this._client);
+  SupabaseAuthRepository(
+    this._client, {
+    String? redirectUrl,
+  }) : _redirectUrl = redirectUrl ?? AppConfig.authRedirectUrl;
 
   final SupabaseClient _client;
+  final String _redirectUrl;
 
   @override
   Future<void> signIn({
@@ -71,6 +83,58 @@ class SupabaseAuthRepository implements AuthRepository {
   }
 
   @override
+  Future<void> signInWithGoogle() async {
+    try {
+      final launched = await _client.auth.signInWithOAuth(
+        OAuthProvider.google,
+        redirectTo: _redirectUrl,
+      );
+      if (!launched) {
+        throw const AuthFailure(
+          'Tidak bisa membuka halaman masuk Google. Coba lagi.',
+        );
+      }
+    } on AuthFailure {
+      rethrow;
+    } on AuthException catch (error) {
+      throw AuthFailure(_messageFor(error));
+    } catch (_) {
+      throw const AuthFailure(
+        'Tidak bisa terhubung. Periksa koneksi lalu coba lagi.',
+      );
+    }
+  }
+
+  @override
+  Future<void> sendPasswordResetEmail({required String email}) async {
+    try {
+      await _client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: _redirectUrl,
+      );
+    } on AuthException catch (error) {
+      throw AuthFailure(_messageFor(error));
+    } catch (_) {
+      throw const AuthFailure(
+        'Tidak bisa terhubung. Periksa koneksi lalu coba lagi.',
+      );
+    }
+  }
+
+  @override
+  Future<void> updatePassword({required String password}) async {
+    try {
+      await _client.auth.updateUser(UserAttributes(password: password));
+    } on AuthException catch (error) {
+      throw AuthFailure(_messageFor(error));
+    } catch (_) {
+      throw const AuthFailure(
+        'Tidak bisa mengubah password. Coba lagi.',
+      );
+    }
+  }
+
+  @override
   Future<void> signOut() async {
     try {
       await _client.auth.signOut();
@@ -98,6 +162,23 @@ class SupabaseAuthRepository implements AuthRepository {
     if (message.contains('password') &&
         (message.contains('at least') || message.contains('weak'))) {
       return 'Password minimal 6 karakter.';
+    }
+    if (message.contains('same password') ||
+        message.contains('different from the old')) {
+      return 'Password baru harus berbeda dari password lama.';
+    }
+    if (message.contains('provider is not enabled') ||
+        message.contains('unsupported provider')) {
+      return 'Masuk dengan Google belum tersedia.';
+    }
+    if (message.contains('session missing') ||
+        message.contains('auth session missing')) {
+      return 'Sesi tidak valid. Minta link reset baru.';
+    }
+    if (message.contains('expired') ||
+        (message.contains('token') &&
+            (message.contains('invalid') || message.contains('malformed')))) {
+      return 'Link sudah tidak berlaku. Minta link baru.';
     }
     if (message.contains('rate limit') ||
         message.contains('too many requests')) {

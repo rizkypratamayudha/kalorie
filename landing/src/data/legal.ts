@@ -45,11 +45,11 @@ const privacyDocument: LegalDocument = {
   slug: 'privasi',
   appId: 'privacy',
   title: 'Kebijakan Privasi',
-  metaTitle: 'Kebijakan Privasi — Kalori',
+  metaTitle: 'Kebijakan Privasi — Kaloriku',
   metaDescription:
-    'Kebijakan Privasi Kalori: data yang dikumpulkan, tujuan pemrosesan, pihak ketiga, retensi, keamanan, dan hak pengguna atas data pribadi.',
+    'Kebijakan Privasi Kaloriku: data yang dikumpulkan, tujuan pemrosesan, pihak ketiga, retensi, keamanan, dan hak pengguna atas data pribadi.',
   intro:
-    'Kebijakan Privasi ini menjelaskan data apa yang dikumpulkan Kalori, mengapa data tersebut diproses, dengan siapa data dibagikan, dan hak apa yang kamu miliki sebagai pengguna. Kami berkomitmen mematuhi Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) serta menerapkan minimalisasi data.',
+    'Kebijakan Privasi ini menjelaskan data apa yang dikumpulkan Kaloriku, mengapa data tersebut diproses, dengan siapa data dibagikan, dan hak apa yang kamu miliki sebagai pengguna. Kami berkomitmen mematuhi Undang-Undang Nomor 27 Tahun 2022 tentang Pelindungan Data Pribadi (UU PDP) serta menerapkan minimalisasi data.',
   updatedLabel,
   sections: [
     {
@@ -87,7 +87,7 @@ const privacyDocument: LegalDocument = {
       heading: 'Dasar pemrosesan',
       paragraphs: ['Berdasarkan UU PDP, kami memproses data pribadimu dengan dasar:'],
       bullets: [
-        'Pelaksanaan perjanjian: memproses data yang diperlukan untuk menyediakan layanan Kalori yang kamu gunakan.',
+        'Pelaksanaan perjanjian: memproses data yang diperlukan untuk menyediakan layanan Kaloriku yang kamu gunakan.',
         'Persetujuan: untuk fitur opsional seperti analitik, crash reporting, atau pengiriman foto ke penyedia AI. Kamu dapat menarik persetujuan kapan saja.',
         'Kepentingan sah: menjaga keamanan layanan, mencegah penyalahgunaan, dan menghitung kuota.',
         'Kewajiban hukum: memenuhi permintaan hukum yang berlaku di Indonesia.',
@@ -101,7 +101,7 @@ const privacyDocument: LegalDocument = {
       ],
       bullets: [
         'Supabase: database, autentikasi akun, dan Edge Functions. Data disimpan di infrastruktur Supabase yang kami kelola.',
-        'Google Gemini: memproses foto makanan untuk estimasi. Foto dikirim secara langsung dan tidak disimpan oleh Kalori.',
+        'Google Gemini: memproses foto makanan untuk estimasi. Foto dikirim secara langsung dan tidak disimpan oleh Kaloriku.',
         'Open Food Facts: pencarian informasi produk berdasarkan barcode. Hanya nomor barcode yang dikirim, tanpa identitas akun.',
         'Cloudflare: hosting situs dan aplikasi web serta pengiriman aset.',
         'PostHog (bila analytics diaktifkan): peristiwa penggunaan agregat tanpa nama makanan atau isi catatan.',
@@ -160,18 +160,18 @@ const termsDocument: LegalDocument = {
   slug: 'ketentuan',
   appId: 'terms',
   title: 'Ketentuan Layanan',
-  metaTitle: 'Ketentuan Layanan — Kalori',
+  metaTitle: 'Ketentuan Layanan — Kaloriku',
   metaDescription:
-    'Ketentuan penggunaan aplikasi Kalori: akun, penggunaan yang dilarang, konten pengguna, kekayaan intelektual, batasan tanggung jawab, dan hukum yang berlaku.',
+    'Ketentuan penggunaan aplikasi Kaloriku: akun, penggunaan yang dilarang, konten pengguna, kekayaan intelektual, batasan tanggung jawab, dan hukum yang berlaku.',
   intro:
-    'Ketentuan Layanan ini mengatur penggunaan aplikasi Kalori, termasuk aplikasi web dan layanan terkait. Dengan membuat akun atau menggunakan Kalori, kamu dianggap telah membaca dan menyetujui ketentuan ini. Jika tidak setuju, jangan gunakan layanan.',
+    'Ketentuan Layanan ini mengatur penggunaan aplikasi Kaloriku, termasuk aplikasi web dan layanan terkait. Dengan membuat akun atau menggunakan Kaloriku, kamu dianggap telah membaca dan menyetujui ketentuan ini. Jika tidak setuju, jangan gunakan layanan.',
   updatedLabel,
   sections: [
     {
       id: 'layanan',
       heading: 'Layanan',
       paragraphs: [
-        'Kalori adalah aplikasi pencatatan kalori dan gizi makanan Indonesia yang membantu pengguna mencatat asupan makanan, memantau berat badan, mengelola makanan custom, serta memperoleh perkiraan kalori dan makro dari database, barcode, atau foto berbasis AI. Kalori bukan layanan medis, bukan alat diagnosis, dan bukan pengganti konsultasi tenaga kesehatan. Ketentuan lebih rinci tentang keterbatasan ini diatur dalam halaman Disclaimer.',
+        'Kaloriku adalah aplikasi pencatatan kalori dan gizi makanan Indonesia yang membantu pengguna mencatat asupan makanan, memantau berat badan, mengelola makanan custom, serta memperoleh perkiraan kalori dan makro dari database, barcode, atau foto berbasis AI. Kaloriku bukan layanan medis, bukan alat diagnosis, dan bukan pengganti konsultasi tenaga kesehatan. Ketentuan lebih rinci tentang keterbatasan ini diatur dalam halaman Disclaimer.',
       ],
     },
     {
@@ -206,7 +206,7 @@ const termsDocument: LegalDocument = {
       id: 'kekayaan-intelektual-dan-lisensi-pihak-ketiga',
       heading: 'Kekayaan intelektual dan lisensi pihak ketiga',
       paragraphs: [
-        'Nama, desain, kode, dan antarmuka Kalori dilindungi hak kekayaan intelektual. Data gizi dan komponen pihak ketiga yang digunakan diatur dalam halaman Lisensi & Atribusi serta berkas THIRD_PARTY_NOTICES.md. Penggunaan data TKPI masih berstatus working copy dan dapat berubah atau diganti sebelum rilis publik.',
+        'Nama, desain, kode, dan antarmuka Kaloriku dilindungi hak kekayaan intelektual. Data gizi dan komponen pihak ketiga yang digunakan diatur dalam halaman Lisensi & Atribusi serta berkas THIRD_PARTY_NOTICES.md. Penggunaan data TKPI masih berstatus working copy dan dapat berubah atau diganti sebelum rilis publik.',
       ],
     },
     {
@@ -242,22 +242,22 @@ const disclaimerDocument: LegalDocument = {
   slug: 'disclaimer',
   appId: 'disclaimer',
   title: 'Disclaimer',
-  metaTitle: 'Disclaimer — Kalori',
+  metaTitle: 'Disclaimer — Kaloriku',
   metaDescription:
-    'Batas penggunaan informasi gizi, perkiraan kalori, hasil AI, batas aman kalori, dan status data TKPI working copy di aplikasi Kalori.',
+    'Batas penggunaan informasi gizi, perkiraan kalori, hasil AI, batas aman kalori, dan status data TKPI working copy di aplikasi Kaloriku.',
   intro:
-    'Halaman ini menjelaskan batas penggunaan informasi gizi, perkiraan kalori, dan hasil AI di Kalori. Bacalah dengan saksama sebelum mengandalkan angka dari aplikasi untuk keputusan kesehatanmu.',
+    'Halaman ini menjelaskan batas penggunaan informasi gizi, perkiraan kalori, dan hasil AI di Kaloriku. Bacalah dengan saksama sebelum mengandalkan angka dari aplikasi untuk keputusan kesehatanmu.',
   updatedLabel,
   callout: {
     title: 'Data TKPI masih berstatus working copy',
-    text: 'Katalog makanan bawaan pada tahap pengembangan ini memakai salinan kerja (working copy) TKPI Kementerian Kesehatan RI yang belum diverifikasi ulang secara menyeluruh dan belum memiliki izin distribusi komersial yang jelas. Data dapat berubah atau diganti sebelum rilis publik. Kalori tidak berafiliasi dengan, tidak disponsori oleh, dan tidak mendapat dukungan resmi dari Kemenkes RI.',
+    text: 'Katalog makanan bawaan pada tahap pengembangan ini memakai salinan kerja (working copy) TKPI Kementerian Kesehatan RI yang belum diverifikasi ulang secara menyeluruh dan belum memiliki izin distribusi komersial yang jelas. Data dapat berubah atau diganti sebelum rilis publik. Kaloriku tidak berafiliasi dengan, tidak disponsori oleh, dan tidak mendapat dukungan resmi dari Kemenkes RI.',
   },
   sections: [
     {
       id: 'bukan-nasihat-medis',
       heading: 'Bukan nasihat medis',
       paragraphs: [
-        'Kalori adalah alat bantu pencatatan dan edukasi gizi, bukan penyedia layanan kesehatan. Isi aplikasi, termasuk target kalori, perkiraan makro, dan saran hasil AI, bukan merupakan nasihat medis, diagnosis, resep, atau rencana pengobatan. Kami bukan rumah sakit, klinik, dokter, atau ahli gizi berlisensi.',
+        'Kaloriku adalah alat bantu pencatatan dan edukasi gizi, bukan penyedia layanan kesehatan. Isi aplikasi, termasuk target kalori, perkiraan makro, dan saran hasil AI, bukan merupakan nasihat medis, diagnosis, resep, atau rencana pengobatan. Kami bukan rumah sakit, klinik, dokter, atau ahli gizi berlisensi.',
       ],
     },
     {
@@ -281,21 +281,21 @@ const disclaimerDocument: LegalDocument = {
       id: 'batas-aman-kalori',
       heading: 'Batas aman kalori',
       paragraphs: [
-        'Untuk membantu mencegah pembatasan kalori yang berbahaya, Kalori menerapkan batas bawah target harian sebesar 1.200 kkal untuk perempuan dan 1.500 kkal untuk laki-laki. Batas ini bersifat umum dan tidak disesuaikan dengan kondisi medis individu. Jangan mengonsumsi kalori di bawah batas tersebut tanpa pengawasan tenaga kesehatan. Jika kamu merasa lemas, pusing, atau mengalami gejala tidak sehat lainnya, hentikan pembatasan kalori dan cari bantuan medis.',
+        'Untuk membantu mencegah pembatasan kalori yang berbahaya, Kaloriku menerapkan batas bawah target harian sebesar 1.200 kkal untuk perempuan dan 1.500 kkal untuk laki-laki. Batas ini bersifat umum dan tidak disesuaikan dengan kondisi medis individu. Jangan mengonsumsi kalori di bawah batas tersebut tanpa pengawasan tenaga kesehatan. Jika kamu merasa lemas, pusing, atau mengalami gejala tidak sehat lainnya, hentikan pembatasan kalori dan cari bantuan medis.',
       ],
     },
     {
       id: 'data-tkpi-working-copy',
       heading: 'Data TKPI working copy',
       paragraphs: [
-        'Katalog makanan bawaan pada tahap pengembangan ini memakai salinan kerja (working copy) Tabel Komposisi Pangan Indonesia (TKPI) Kementerian Kesehatan RI yang diperoleh dari sumber pihak ketiga. Data tersebut belum diverifikasi ulang secara menyeluruh, belum memiliki izin distribusi komersial yang jelas, dan dapat berubah atau diganti sebelum rilis publik. Kalori tidak berafiliasi dengan, tidak disponsori oleh, dan tidak mendapat dukungan resmi dari Kemenkes RI. Lihat halaman Lisensi & Atribusi untuk keterangan lebih lanjut.',
+        'Katalog makanan bawaan pada tahap pengembangan ini memakai salinan kerja (working copy) Tabel Komposisi Pangan Indonesia (TKPI) Kementerian Kesehatan RI yang diperoleh dari sumber pihak ketiga. Data tersebut belum diverifikasi ulang secara menyeluruh, belum memiliki izin distribusi komersial yang jelas, dan dapat berubah atau diganti sebelum rilis publik. Kaloriku tidak berafiliasi dengan, tidak disponsori oleh, dan tidak mendapat dukungan resmi dari Kemenkes RI. Lihat halaman Lisensi & Atribusi untuk keterangan lebih lanjut.',
       ],
     },
     {
       id: 'tanggung-jawab-penggunaan',
       heading: 'Tanggung jawab penggunaan',
       paragraphs: [
-        `Kamu menggunakan Kalori atas kemauan dan tanggung jawab sendiri. Kami tidak bertanggung jawab atas keputusan atau tindakan yang diambil berdasarkan informasi di aplikasi. Hubungi kami di ${contact} bila menemukan kesalahan data yang perlu diperbaiki.`,
+        `Kamu menggunakan Kaloriku atas kemauan dan tanggung jawab sendiri. Kami tidak bertanggung jawab atas keputusan atau tindakan yang diambil berdasarkan informasi di aplikasi. Hubungi kami di ${contact} bila menemukan kesalahan data yang perlu diperbaiki.`,
       ],
     },
   ],
@@ -305,15 +305,15 @@ const licensesDocument: LegalDocument = {
   slug: 'lisensi',
   appId: 'licenses',
   title: 'Lisensi & Atribusi',
-  metaTitle: 'Lisensi & Atribusi — Kalori',
+  metaTitle: 'Lisensi & Atribusi — Kaloriku',
   metaDescription:
     'Sumber dan status lisensi data gizi TKPI, estimasi porsi rumah tangga (URT), Open Food Facts (ODbL), font Space Grotesk dan Plus Jakarta Sans (SIL OFL 1.1), serta Flutter.',
   intro:
-    'Kalori menggunakan data gizi, font, dan perangkat lunak pihak ketiga. Halaman ini mencantumkan sumber, status lisensi, dan atribusi yang wajib disebutkan. Catatan lengkap tersedia di berkas THIRD_PARTY_NOTICES.md pada repositori proyek.',
+    'Kaloriku menggunakan data gizi, font, dan perangkat lunak pihak ketiga. Halaman ini mencantumkan sumber, status lisensi, dan atribusi yang wajib disebutkan. Catatan lengkap tersedia di berkas THIRD_PARTY_NOTICES.md pada repositori proyek.',
   updatedLabel,
   callout: {
     title: 'Status lisensi TKPI: belum jelas / belum dibersihkan',
-    text: 'Data TKPI hanya digunakan sebagai working copy pengembangan internal dan belum untuk distribusi komersial sampai izin tertulis dari Kemenkes diperoleh atau dataset diganti dengan sumber yang berlisensi jelas. Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kalori.',
+    text: 'Data TKPI hanya digunakan sebagai working copy pengembangan internal dan belum untuk distribusi komersial sampai izin tertulis dari Kemenkes diperoleh atau dataset diganti dengan sumber yang berlisensi jelas. Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kaloriku.',
   },
   sections: [
     {
@@ -325,7 +325,7 @@ const licensesDocument: LegalDocument = {
       bullets: [
         'Status lisensi: belum jelas / belum dibersihkan untuk redistribusi komersial.',
         'Data hanya digunakan sebagai working copy pengembangan internal dan belum untuk distribusi komersial sampai izin tertulis dari Kemenkes diperoleh atau dataset diganti dengan sumber yang berlisensi jelas.',
-        'Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kalori.',
+        'Kemenkes RI tidak memberikan dukungan atau afiliasi terhadap Kaloriku.',
         'Tabel foods_global di Supabase remote belum diisi dengan data ini pada tahap pengembangan saat ini.',
       ],
     },
@@ -333,7 +333,7 @@ const licensesDocument: LegalDocument = {
       id: 'estimasi-porsi-rumah-tangga',
       heading: 'Estimasi porsi rumah tangga (URT)',
       paragraphs: [
-        'Sebagian makanan memiliki tambahan satuan porsi rumah tangga (misalnya satu centong nasi = 100 g) dari berkas tools/catalog/urt_overrides.json. Nilai tersebut merupakan estimasi internal yang dibuat khusus untuk Kalori, bukan berasal dari Kemenkes, dan belum ditinjau oleh ahli gizi. Nilai dapat disesuaikan sebelum rilis.',
+        'Sebagian makanan memiliki tambahan satuan porsi rumah tangga (misalnya satu centong nasi = 100 g) dari berkas tools/catalog/urt_overrides.json. Nilai tersebut merupakan estimasi internal yang dibuat khusus untuk Kaloriku, bukan berasal dari Kemenkes, dan belum ditinjau oleh ahli gizi. Nilai dapat disesuaikan sebelum rilis.',
       ],
     },
     {

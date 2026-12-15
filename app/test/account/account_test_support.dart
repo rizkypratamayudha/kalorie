@@ -52,7 +52,7 @@ class FakeDataExporter implements DataExporter {
     final failure = error;
     if (failure != null) throw failure;
     return result ??
-        const ExportResult.success(<String>['kalori-export-2026-12-15.json']);
+        const ExportResult.success(<String>['kaloriku-export-2026-12-15.json']);
   }
 }
 

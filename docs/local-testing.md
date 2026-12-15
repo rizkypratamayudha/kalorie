@@ -43,9 +43,10 @@ $env:SUPABASE_SERVICE_ROLE_KEY = (npx.cmd --yes supabase@latest status --output 
 node tools/seed_remote_catalog.mjs
 ```
 
-This upserts 1,168 rows (`source` `tkpi`/`admin`) and bumps
-`catalog_state.version`, so clients pull the updated catalog on the next
-launch/reload. Re-run it after `supabase db reset` (which wipes the table).
+This upserts 1,168 rows (`source` `tkpi`/`admin`); the
+`foods_global_bump_catalog_state` trigger bumps `catalog_state.version` on each
+write, so clients pull the updated catalog on the next launch/reload. Re-run it
+after `supabase db reset` (which wipes the table).
 The 22 curated dishes in `tools/catalog/curated_prepared.json` (nasi goreng,
 telur mata sapi, kerupuk, bakso, soto ayam, etc.) are internal estimates, not
 nutritionist-reviewed.

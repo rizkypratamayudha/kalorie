@@ -87,7 +87,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
         await _runSeedAndCatalogSync();
       }
     } catch (error) {
-      debugPrint('Kalori bootstrap: startup failed: $error');
+      debugPrint('Kaloriku bootstrap: startup failed: $error');
     }
 
     if (_disposed || !mounted) return;
@@ -109,7 +109,7 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
       await controller.refreshPendingCount();
       await controller.syncNow();
     } catch (error) {
-      debugPrint('Kalori bootstrap: online sync failed: $error');
+      debugPrint('Kaloriku bootstrap: online sync failed: $error');
     }
 
     if (_disposed || _sessions?.value == null) return;
@@ -117,10 +117,10 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
     try {
       final result = await ref.read(catalogSyncProvider).sync();
       if (!result.isSuccess) {
-        debugPrint('Kalori bootstrap: online catalog sync incomplete: $result');
+        debugPrint('Kaloriku bootstrap: online catalog sync incomplete: $result');
       }
     } catch (error) {
-      debugPrint('Kalori bootstrap: online catalog sync threw: $error');
+      debugPrint('Kaloriku bootstrap: online catalog sync threw: $error');
     }
   }
 
@@ -140,10 +140,10 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
     try {
       final result = await ref.read(catalogSeederProvider).seedIfNeeded();
       if (!result.isSuccess) {
-        debugPrint('Kalori bootstrap: catalog seed failed: $result');
+        debugPrint('Kaloriku bootstrap: catalog seed failed: $result');
       }
     } catch (error) {
-      debugPrint('Kalori bootstrap: catalog seed threw: $error');
+      debugPrint('Kaloriku bootstrap: catalog seed threw: $error');
     }
 
     if (_disposed || _sessions?.value == null) return;
@@ -151,10 +151,10 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
     try {
       final result = await ref.read(catalogSyncProvider).sync();
       if (!result.isSuccess) {
-        debugPrint('Kalori bootstrap: catalog sync incomplete: $result');
+        debugPrint('Kaloriku bootstrap: catalog sync incomplete: $result');
       }
     } catch (error) {
-      debugPrint('Kalori bootstrap: catalog sync threw: $error');
+      debugPrint('Kaloriku bootstrap: catalog sync threw: $error');
     }
   }
 

@@ -1,6 +1,6 @@
 # Third-party notices
 
-Kalori bundles or depends on the following third-party data and components.
+Kaloriku bundles or depends on the following third-party data and components.
 This file records provenance and license status; it is not legal advice.
 
 ## TKPI food catalog working copy (bundled seed)
@@ -39,14 +39,15 @@ TKPI (Tabel Komposisi Pangan Indonesia) food composition table.
 - Before release, either obtain written permission, replace the dataset, or
   strip the TKPI-derived seed (keeping custom foods and other licensed
   sources). Follow-up is tracked for the release/legal phase (T4.4).
-- The remote Supabase `foods_global` table is **not** seeded with this data at
-  this stage.
+- The remote Supabase `foods_global` table is seeded with this data for
+  development/testing only (local stack and cloud project); keep the public
+  distribution caveat above until the license is resolved.
 
 ### Household serving overrides
 
 `tools/catalog/urt_overrides.json` adds household serving units (e.g. one
 `centong` of rice = 100 g) to 37 foods. These values are **original internal
-estimates curated for Kalori**, not from Kemenkes, and are **not
+estimates curated for Kaloriku**, not from Kemenkes, and are **not
 nutritionist-reviewed**. They require nutritionist review before launch.
 
 See `tools/catalog/README.md` for the generator, ID scheme, column mapping

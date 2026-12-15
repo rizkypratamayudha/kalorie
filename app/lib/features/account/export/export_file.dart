@@ -6,7 +6,7 @@ class ExportFile {
     required this.mimeType,
   });
 
-  /// Suggested download file name, e.g. `kalori-export-2026-12-15.json`.
+  /// Suggested download file name, e.g. `kaloriku-export-2026-12-15.json`.
   final String name;
 
   /// UTF-8 text content of the file.

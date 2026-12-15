@@ -155,9 +155,9 @@ void main() {
 
     expect(result.ok, isTrue);
     expect(result.message, isNull);
-    expect(result.fileNames, ['kalori-export-2026-12-15.json']);
+    expect(result.fileNames, ['kaloriku-export-2026-12-15.json']);
     expect(files, hasLength(1));
-    expect(files.single.name, 'kalori-export-2026-12-15.json');
+    expect(files.single.name, 'kaloriku-export-2026-12-15.json');
     expect(files.single.mimeType, 'application/json');
 
     final decoded =
@@ -242,9 +242,9 @@ void main() {
 
     expect(result.ok, isTrue);
     expect(result.fileNames, <String>[
-      'kalori-entries-2026-12-15.csv',
-      'kalori-weights-2026-12-15.csv',
-      'kalori-profile-2026-12-15.json',
+      'kaloriku-entries-2026-12-15.csv',
+      'kaloriku-weights-2026-12-15.csv',
+      'kaloriku-profile-2026-12-15.json',
     ]);
     expect(files, hasLength(3));
     expect(files.map((file) => file.name).toList(), result.fileNames);
@@ -327,7 +327,7 @@ void main() {
 
     final direct = await downloadExportFile(
       const ExportFile(
-        name: 'kalori-export-2026-12-15.json',
+        name: 'kaloriku-export-2026-12-15.json',
         content: '{}',
         mimeType: 'application/json',
       ),

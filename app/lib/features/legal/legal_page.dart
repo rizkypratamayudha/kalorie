@@ -143,7 +143,7 @@ class LegalPage extends StatelessWidget {
                 ],
                 const SizedBox(height: AppSpacing.xl),
                 Text(
-                  'Dokumen ini tersedia di dalam aplikasi Kalori. Untuk '
+                  'Dokumen ini tersedia di dalam aplikasi Kaloriku. Untuk '
                   'pertanyaan, hubungi $kLegalContactEmail.',
                   style: TextStyle(
                     fontFamily: AppTypography.fontFamily,

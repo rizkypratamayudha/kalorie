@@ -421,7 +421,7 @@ void main() {
       final files = buildExportFiles(snapshot, ExportFormat.json);
 
       expect(files, hasLength(1));
-      expect(files.single.name, 'kalori-export-2026-12-15.json');
+      expect(files.single.name, 'kaloriku-export-2026-12-15.json');
       expect(files.single.mimeType, 'application/json');
       final decoded = jsonDecode(files.single.content);
       expect(decoded, buildExportJsonMap(snapshot));
@@ -432,9 +432,9 @@ void main() {
       final files = buildExportFiles(snapshot, ExportFormat.csv);
 
       expect(files.map((file) => file.name).toList(), <String>[
-        'kalori-entries-2026-12-15.csv',
-        'kalori-weights-2026-12-15.csv',
-        'kalori-profile-2026-12-15.json',
+        'kaloriku-entries-2026-12-15.csv',
+        'kaloriku-weights-2026-12-15.csv',
+        'kaloriku-profile-2026-12-15.json',
       ]);
       expect(files[0].mimeType, 'text/csv');
       expect(files[1].mimeType, 'text/csv');

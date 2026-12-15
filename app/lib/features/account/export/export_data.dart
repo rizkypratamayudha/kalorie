@@ -331,10 +331,10 @@ String exportDateStamp(DateTime exportedAt) => dayKey(exportedAt.toLocal());
 
 /// Builds the files of one export:
 ///
-/// * [ExportFormat.json]: a single `kalori-export-<date>.json` with
+/// * [ExportFormat.json]: a single `kaloriku-export-<date>.json` with
 ///   `{ exported_at, profile, entries, weight_logs, foods_user }`.
-/// * [ExportFormat.csv]: `kalori-entries-<date>.csv`,
-///   `kalori-weights-<date>.csv` and `kalori-profile-<date>.json`
+/// * [ExportFormat.csv]: `kaloriku-entries-<date>.csv`,
+///   `kaloriku-weights-<date>.csv` and `kaloriku-profile-<date>.json`
 ///   (`{ exported_at, profile, foods_user }`, since foods have no CSV of their
 ///   own in this bundle).
 List<ExportFile> buildExportFiles(ExportSnapshot snapshot, ExportFormat format) {
@@ -343,7 +343,7 @@ List<ExportFile> buildExportFiles(ExportSnapshot snapshot, ExportFormat format) 
     case ExportFormat.json:
       return <ExportFile>[
         ExportFile(
-          name: 'kalori-export-$stamp.json',
+          name: 'kaloriku-export-$stamp.json',
           content: encodeExportJson(snapshot),
           mimeType: _jsonMimeType,
         ),
@@ -351,17 +351,17 @@ List<ExportFile> buildExportFiles(ExportSnapshot snapshot, ExportFormat format) 
     case ExportFormat.csv:
       return <ExportFile>[
         ExportFile(
-          name: 'kalori-entries-$stamp.csv',
+          name: 'kaloriku-entries-$stamp.csv',
           content: buildEntriesCsv(snapshot.entries),
           mimeType: _csvMimeType,
         ),
         ExportFile(
-          name: 'kalori-weights-$stamp.csv',
+          name: 'kaloriku-weights-$stamp.csv',
           content: buildWeightsCsv(snapshot.weightLogs),
           mimeType: _csvMimeType,
         ),
         ExportFile(
-          name: 'kalori-profile-$stamp.json',
+          name: 'kaloriku-profile-$stamp.json',
           content: encodeProfileAndFoodsJson(snapshot),
           mimeType: _jsonMimeType,
         ),

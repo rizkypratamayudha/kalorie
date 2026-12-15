@@ -32,7 +32,7 @@ const List<_LegalLinkEntry> _entries = <_LegalLinkEntry>[
     id: 'terms',
     route: '/legal/terms',
     title: 'Ketentuan Layanan',
-    subtitle: 'Aturan penggunaan aplikasi Kalori',
+    subtitle: 'Aturan penggunaan aplikasi Kaloriku',
     icon: Icons.description_outlined,
   ),
   _LegalLinkEntry(

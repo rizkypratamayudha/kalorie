@@ -1,4 +1,4 @@
-# Cloudflare Pages headers for the Kalori landing site (static Astro output).
+# Cloudflare Pages headers for the Kaloriku landing site (static Astro output).
 # No COOP/COEP here: those are only needed by the Flutter app (sqlite3.wasm),
 # not by this marketing site.
 #
@@ -11,7 +11,7 @@
   Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=()
   Strict-Transport-Security: max-age=31536000; includeSubDomains
-  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self'; script-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'none'; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
   Cache-Control: public, max-age=0, must-revalidate
 
 # Fingerprinted build assets (CSS + bundled font files) can be cached forever.

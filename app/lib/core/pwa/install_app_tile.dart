@@ -21,7 +21,7 @@ class InstallAppTile extends ConsumerWidget {
     if (!context.mounted) return;
     if (outcome == InstallPromptOutcome.accepted) {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-        const SnackBar(content: Text('Kalori siap dipasang di layar utama.')),
+        const SnackBar(content: Text('Kaloriku siap dipasang di layar utama.')),
       );
     }
   }
@@ -88,7 +88,7 @@ class InstallAppTile extends ConsumerWidget {
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          'Buka Kalori langsung dari layar utama dan tetap '
+                          'Buka Kaloriku langsung dari layar utama dan tetap '
                           'jalan saat offline.',
                           style: TextStyle(
                             fontFamily: AppTypography.fontFamily,
@@ -192,7 +192,7 @@ class _IosInstallSheet extends StatelessWidget {
             ),
             const SizedBox(height: AppSpacing.sm),
             Text(
-              'Tambahkan Kalori ke layar utama lewat menu Bagikan.',
+              'Tambahkan Kaloriku ke layar utama lewat menu Bagikan.',
               style: TextStyle(
                 fontFamily: AppTypography.fontFamily,
                 fontSize: 13,
@@ -217,7 +217,7 @@ class _IosInstallSheet extends StatelessWidget {
             const _IosStep(
               number: '3',
               icon: Icons.check_circle_outline_rounded,
-              text: 'Ketuk Tambah. Ikon Kalori muncul di layar utama.',
+              text: 'Ketuk Tambah. Ikon Kaloriku muncul di layar utama.',
             ),
             const SizedBox(height: AppSpacing.xl),
             FilledButton(

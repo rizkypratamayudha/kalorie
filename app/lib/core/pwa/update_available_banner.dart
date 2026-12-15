@@ -40,7 +40,7 @@ class UpdateAvailableBanner extends ConsumerWidget {
                   const SizedBox(width: AppSpacing.sm),
                   Expanded(
                     child: Text(
-                      'Versi baru Kalori tersedia.',
+                      'Versi baru Kaloriku tersedia.',
                       style: TextStyle(
                         fontFamily: AppTypography.fontFamily,
                         fontSize: 12,

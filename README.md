@@ -1,6 +1,10 @@
-# Kalori
+# Kaloriku
 
 Calorie counter for Indonesian food. Flutter PWA first, native apps later from the same codebase.
+
+**Live:**
+- Landing: <https://kaloriku.my.id>
+- App (PWA): <https://kaloriku.my.id/app/>
 
 ## Status
 

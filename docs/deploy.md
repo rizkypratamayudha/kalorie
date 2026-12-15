@@ -38,7 +38,7 @@ either host directly.
    cd C:\explore\calories
    npx.cmd --yes supabase@latest login
    npx.cmd --yes supabase@latest link --project-ref <project-ref>
-   npx.cmd --yes supabase@latest db push          # applies both migrations
+   npx.cmd --yes supabase@latest db push          # applies all migrations (schema, image_url, catalog trigger, table grants)
    ```
 
 2. Deploy the Edge Functions and set the Gemini secret:
@@ -52,8 +52,9 @@ either host directly.
 
    Optional kill switch: `AI_PHOTO_ENABLED=false`.
 
-3. Seed the shared catalog (1,146 TKPI + 22 curated dishes) into the cloud `foods_global`, then
-   check it bumped `catalog_state.version`:
+3. Seed the shared catalog (1,146 TKPI + 22 curated dishes) into the cloud `foods_global`. The
+   `foods_global_bump_catalog_state` trigger bumps `catalog_state.version` automatically on every
+   write, so clients pull the updated catalog:
 
    ```powershell
    $env:SUPABASE_URL = 'https://<project-ref>.supabase.co'
@@ -79,104 +80,111 @@ either host directly.
 
 ## 2. Build the app for the cloud
 
-`AppConfig` defaults to the local stack. Point it at the cloud at build time:
+`AppConfig` defaults to the local stack. Point it at the cloud at build time, with the app
+served under `/app/` on the same domain as the landing page:
 
 ```powershell
 cd C:\explore\calories\app
-flutter build web --release --no-wasm-dry-run `
+flutter build web --release --no-wasm-dry-run --base-href /app/ `
   --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co `
-  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key>
+  --dart-define=SUPABASE_PUBLISHABLE_KEY=<publishable-key> `
+  -o C:\explore\calories\app\build\web-app
 ```
 
-Output: `app/build/web` (includes `_headers`, `vercel.json`, `sqlite3.wasm`, `drift_worker.js`,
-`manifest.json`, icons).
+Output: `app/build/web-app` (includes `sqlite3.wasm`, `drift_worker.js`, `manifest.json`,
+icons, and `vercel.json`).
 
-> Rebuild whenever the Supabase URL/key, app code, or web assets change.
+> Rebuild whenever the Supabase URL/key, app code, web assets, or base path change. The
+> current production build uses project `xdzfklzcfqfclbhovmne` and `--base-href /app/`.
 
 ---
 
-## 3. Deploy the app
+## 3. Deploy app + landing together (current production setup)
 
-### Option A — Cloudflare Pages (recommended for the app)
+The live site is a single Vercel static project (`kalori-landing`) serving:
 
-`_headers` works natively and the free plan allows commercial use.
+- **Landing** at <https://kaloriku.my.id> (root)
+- **Flutter PWA** at <https://kaloriku.my.id/app/> (static files copied to `landing/dist/app`)
+- `www.kaloriku.my.id` → 308 redirect to `https://kaloriku.my.id`
 
-```powershell
-cd C:\explore\calories
-npx.cmd wrangler pages project create kalori-app --production-branch main
-npx.cmd wrangler pages deploy app\build\web --project-name kalori-app --branch main
-```
-
-Then add the custom domain (`app.<your-domain>`) in Pages → Custom domains. Cloudflare serves
-`_headers` automatically: COOP/COEP/CORP, no-cache for `index.html` / `flutter_bootstrap.js` /
-`flutter_service_worker.js`, `application/wasm` for `sqlite3.wasm`.
-
-### Option B — Vercel
-
-`app/web/vercel.json` (copied into `app/build/web`) carries the same headers for Vercel.
+`landing/vercel.json` holds the unified headers: landing CSP/Permissions-Policy (root only) and
+COOP/COEP/CORP + wasm content-type + no-cache for `/app/*`.
 
 ```powershell
 cd C:\explore\calories
-npx.cmd vercel login
-npx.cmd vercel deploy app\build\web --prod
+cd landing; npm.cmd run build; cd ..
+Remove-Item landing\dist\app -Recurse -Force -ErrorAction SilentlyContinue
+Copy-Item app\build\web-app landing\dist\app -Recurse
+Remove-Item landing\dist\app\vercel.json -Force -ErrorAction SilentlyContinue
+npx.cmd vercel deploy landing\dist --project kalori-landing --prod --yes
 ```
 
-- Deploy the **prebuilt folder** (`app/build/web`); do not ask Vercel to build Flutter (its image
-  has no Flutter SDK; installing it per build is slow and fragile).
-- Add the custom domain in the Vercel project settings.
-- Vercel **Hobby is non-commercial**; a paid product needs a Pro plan. Cloudflare Pages avoids
-  this restriction.
+Build-time public variables for the landing:
 
-### CI alternative (GitHub Actions)
+- `PUBLIC_SITE_URL=https://kaloriku.my.id`
+- `PUBLIC_APP_URL=https://kaloriku.my.id/app`
+- `PUBLIC_CONTACT_EMAIL=masrizki87@gmail.com`
 
-Build Flutter in Actions, then either:
-- `npx wrangler pages deploy app/build/web --project-name kalori-app` with `CLOUDFLARE_API_TOKEN`, or
-- `npx vercel deploy app/build/web --prod --token $VERCEL_TOKEN`.
-
-Keep the Supabase publishable key (public by design) in build args; never expose the service_role
-key to the frontend.
+DNS at the registrar (DomaiNesia): apex `A` records `216.198.79.1` and `64.29.17.1`, `www`
+`CNAME` to the Vercel target shown for the project. Add custom domains `kaloriku.my.id` and
+`www.kaloriku.my.id` (redirect to apex) to the Vercel project. Vercel **Hobby is non-commercial**;
+a paid product needs Pro, or move static hosting to Cloudflare Pages (keep the `/app` header
+rules in mind).
 
 ---
 
-## 4. Deploy the landing site
+## 4. Supabase Auth URLs and email
 
-Set the three public variables first (`PUBLIC_APP_URL` = deployed app URL,
-`PUBLIC_SITE_URL` = landing domain, `PUBLIC_CONTACT_EMAIL` = monitored mailbox). They are inlined
-at build time, so changing one requires a rebuild/redeploy.
+In Supabase Dashboard → Authentication → URL Configuration:
 
-### Cloudflare Pages
+- **Site URL:** `https://kaloriku.my.id/app/`
+- **Redirect URLs:** `https://kaloriku.my.id/app/**`, `https://kaloriku.my.id/**`
 
-- Root directory: `landing`
-- Build command: `npm run build`
-- Output directory: `dist`
-- Environment variables: `PUBLIC_APP_URL`, `PUBLIC_SITE_URL`, `PUBLIC_CONTACT_EMAIL`,
-  `NODE_VERSION=22` (needs Node ≥ 22.23.4).
-- Or upload the local build: `cd landing; npm.cmd run build; cd ..; npx.cmd wrangler pages deploy landing\dist --project-name kalori-landing`.
-- `landing/public/_headers` is copied into `dist/_headers` and applied by Cloudflare.
+Email confirmation is currently disabled (`mailer_autoconfirm = true`) so users can sign up
+immediately while no SMTP provider is configured. Re-enable it once custom SMTP is set up
+(Resend/Brevo/etc.) and keep the Site URL pointing at `/app/`.
 
-### Vercel
+### Google OAuth
 
-- Import the repo, **Root Directory** `landing`, Framework Preset **Astro**; build `npm run build`,
-  output `dist`.
-- Add the same three `PUBLIC_*` environment variables for Production (and Preview if wanted).
-- `landing/vercel.json` mirrors the security/CSP and cache headers from `_headers`.
+The app already ships the "Lanjut dengan Google" button and the
+`signInWithOAuth(OAuthProvider.google, redirectTo: https://kaloriku.my.id/app/)` flow. It stays
+hidden until built with `--dart-define=GOOGLE_OAUTH_ENABLED=true` (after the provider is enabled).
+
+1. Google Cloud Console → APIs & Services → Credentials → OAuth client ID (Web application):
+   - Authorized redirect URI: `https://xdzfklzcfqfclbhovmne.supabase.co/auth/v1/callback`
+   - Authorized JavaScript origin (optional): `https://kaloriku.my.id`
+2. Supabase Dashboard → Authentication → Providers → Google: enable and paste Client ID + Secret
+   (or set `external_google_enabled` / `external_google_client_id` / `external_google_secret` via
+   the Management API).
+3. Rebuild and deploy the app with `--dart-define=GOOGLE_OAUTH_ENABLED=true`. Returning users land
+   on `https://kaloriku.my.id/app/`; new Google users go through onboarding automatically.
+
+### Password reset
+
+The login screen has "Lupa password?" (sends `resetPasswordForEmail` with redirect
+`https://kaloriku.my.id/app/`). Opening the recovery link lands on the app's
+`/reset-password` route, where the user sets a new password (`updateUser`). This flow was verified
+end-to-end on the live domain; actual email delivery requires custom SMTP (otherwise the built-in
+mailer is heavily rate-limited).
 
 ---
 
 ## 5. Post-deploy verification
 
-1. **Headers** (app):
+1. **Headers** (app at `/app/`):
 
    ```powershell
-   curl.exe -sI https://app.<your-domain>/ | Select-String "cross-origin|x-content|referrer"
-   curl.exe -sI https://app.<your-domain>/sqlite3.wasm | Select-String "content-type|content-length"
+   curl.exe -sI https://kaloriku.my.id/app/ | Select-String "cross-origin|x-content|referrer|content-security"
+   curl.exe -sI https://kaloriku.my.id/app/sqlite3.wasm | Select-String "content-type|cross-origin"
+   curl.exe -sI https://kaloriku.my.id/ | Select-String "content-security|permissions-policy"
    ```
 
    Expect `Cross-Origin-Opener-Policy: same-origin`, `Cross-Origin-Embedder-Policy: require-corp`,
-   `Content-Type: application/wasm`, and `Cache-Control: no-cache` on `index.html`.
+   `Content-Type: application/wasm` on `/app/sqlite3.wasm`; landing CSP on `/` and none on `/app/`.
 
-2. **Auth**: sign up on the deployed domain (cloud confirmation email arrives; confirm, then sign
-   in), complete onboarding, add an entry, reload → session and data persist.
+2. **Auth**: with `mailer_autoconfirm` currently on, sign up on `https://kaloriku.my.id/app/` and
+   check you get a session immediately; complete onboarding, add an entry, reload → session and
+   data persist. Once SMTP is configured and confirmations re-enabled, verify the email link.
 3. **Sync**: second browser/device with the same account → data converges.
 4. **Edge Functions**: barcode `5449000000996` returns the product (and its OFF photo under COEP —
    if the image is blocked by `require-corp`, see Troubleshooting); photo AI returns candidates.
@@ -191,16 +199,20 @@ at build time, so changing one requires a rebuild/redeploy.
 
 ## 6. Security, legal and data checklist (must be done before public launch)
 
-- [ ] Rotate the Gemini API key that was shared in chat; update Supabase secret and local `.env`.
+- [ ] Rotate the Gemini API key again (the latest key was also shared in chat); update Supabase secret and local `.env`.
 - [ ] Tighten Edge Function CORS to the app origin(s); redeploy.
 - [ ] TKPI data: obtain written permission from Kemenkes **or** replace the dataset
       (`THIRD_PARTY_NOTICES.md`); do not publish commercially with the working copy until resolved.
 - [ ] Nutritionist review of the 37 household-serving estimates and the 22 curated dishes.
-- [ ] Legal review of the four legal documents; replace `privasi@kalori.app` with a monitored email.
+- [ ] Legal review of the four legal documents; contact email is currently `masrizki87@gmail.com`.
 - [ ] Add Open Food Facts photo attribution (CC-BY-SA) in the UI/legal page.
 - [ ] Confirm `PRD` claims ("gratis untuk fitur inti", "tanpa iklan", quota) still match the product.
-- [ ] Commit and push the repository (there are still no commits on `main`).
+- [ ] Configure SMTP and re-enable email confirmation (currently `mailer_autoconfirm = true`).
+- [ ] Delete the cloud test account `tes.cloud@example.com` before public launch.
+- [ ] Commit and push repository changes.
 - [ ] Optional: analytics/crash reporting (PostHog/Sentry) — not wired yet.
+- [ ] Optional: custom service worker if full offline app-shell caching is needed (Flutter 3.50's
+      generated `flutter_service_worker.js` unregisters itself).
 
 ---
 

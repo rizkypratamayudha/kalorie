@@ -43,13 +43,13 @@ void main() {
   });
 
   test('manifest carries the Fuel PWA metadata', () {
-    expect(manifest['name'], contains('Kalori'));
-    expect(manifest['short_name'], 'Kalori');
+    expect(manifest['name'], contains('Kaloriku'));
+    expect(manifest['short_name'], 'Kaloriku');
     expect(manifest['description'], isA<String>());
     expect((manifest['description']! as String).trim(), isNotEmpty);
     expect(manifest['lang'], 'id-ID');
-    expect(manifest['start_url'], '/');
-    expect(manifest['scope'], '/');
+    expect(manifest['start_url'], './');
+    expect(manifest['scope'], './');
     expect(manifest['display'], 'standalone');
     expect(manifest['orientation'], 'portrait');
     expect(manifest['background_color'], '#F3F0E8');
@@ -149,7 +149,7 @@ void main() {
   });
 
   test('index.html wires the Fuel theme, title, icons and viewport', () {
-    expect(indexHtml, contains('Kalori — Penghitung Kalori Indonesia'));
+    expect(indexHtml, contains('Kaloriku — Penghitung Kalori Indonesia'));
     expect(indexHtml, contains('name="theme-color" content="#C6F24E"'));
     expect(indexHtml, contains('name="description"'));
     expect(indexHtml, contains('name="apple-mobile-web-app-capable"'));
