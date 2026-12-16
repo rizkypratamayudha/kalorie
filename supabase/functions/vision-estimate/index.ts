@@ -134,6 +134,8 @@ async function handle(req: Request): Promise<Response> {
     generationConfig: {
       responseMimeType: 'application/json',
       responseSchema: RESPONSE_SCHEMA,
+      temperature: 0.2,
+      topP: 0.8,
     },
   });
 

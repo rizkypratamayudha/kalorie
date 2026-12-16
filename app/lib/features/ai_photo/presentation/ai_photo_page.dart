@@ -747,6 +747,19 @@ class _AiPhotoPageState extends ConsumerState<AiPhotoPage> {
           color: palette.textSecondary,
         ),
       ),
+      const SizedBox(height: AppSpacing.sm),
+      Text(
+        'Tips: foto dari atas, seluruh piring terlihat, dan cahaya cukup agar '
+        'estimasi lebih akurat.',
+        key: const Key('ai-photo-tips'),
+        style: TextStyle(
+          fontFamily: AppTypography.fontFamily,
+          fontSize: 13,
+          height: 18 / 13,
+          fontWeight: FontWeight.w500,
+          color: palette.textSecondary,
+        ),
+      ),
       const SizedBox(height: AppSpacing.lg),
       PrimaryButton(
         key: const Key('ai-photo-camera'),

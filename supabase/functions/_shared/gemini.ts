@@ -6,15 +6,18 @@
 // logged here.
 
 export const GEMINI_TIMEOUT_MS = 20_000;
-export const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash';
 const MAX_CANDIDATES = 3;
 
-export const PROMPT = `Kamu ahli gizi Indonesia. Identifikasi makanan dalam foto.
-- Gunakan nama masakan Indonesia apa adanya ("nasi putih", "tempe orek", "ayam geprek").
-- Estimasi porsi dalam gram untuk porsi yang terlihat.
-- Beri confidence 0 sampai 1.
-- Maksimal 3 item, urutkan dari paling yakin.
-- Untuk setiap item, berikan perkiraan kasar komposisi gizi per 100 g (kkal, protein, karbohidrat, lemak) khas masakan Indonesia. Nilai ini hanya dipakai sebagai cadangan jika makanan tidak ada di database aplikasi.
+export const PROMPT = `Kamu ahli gizi Indonesia yang menganalisis foto makanan sehari-hari.
+Analisis foto secara bertahap sebelum menjawab:
+1. Kenali wadah dan alat makan yang terlihat (piring, mangkuk, sendok, garpu, gelas) sebagai acuan ukuran porsi.
+2. Identifikasi semua komponen makanan yang terlihat. Jika makanan campur (mis. nasi campur, nasi padang, nasi goreng spesial), pecah menjadi komponen utama yang paling dominan kalorinya, jangan digabung menjadi satu nama umum. Jangan mengarang makanan yang tidak terlihat.
+3. Gunakan nama masakan Indonesia yang spesifik dan umum dipakai ("nasi putih", "tempe orek", "ayam geprek", "telur mata sapi").
+4. Estimasi porsi dalam gram untuk porsi yang terlihat. Gram adalah berat bagian yang dapat dimakan setelah dimasak (bukan berat mentah); pertimbangkan tinggi/tumpukan, kepadatan, dan minyak/kuah yang terlihat.
+5. Beri confidence 0 sampai 1. Turunkan confidence jika foto gelap, buram, terpotong, tertutup, atau porsi sulit diperkirakan.
+6. Maksimal 3 item, urutkan dari paling yakin.
+7. Untuk setiap item, berikan perkiraan kasar komposisi gizi per 100 g (kkal, protein, karbohidrat, lemak) khas masakan Indonesia. Nilai ini hanya dipakai sebagai cadangan jika makanan tidak ada di database aplikasi. Angka harus konsisten: 4*protein + 4*karbohidrat + 9*lemak mendekati estimate_kcal_100g (selisih wajar sekitar 15%). Jangan mengisi semua makro 0 jika kkal > 0.
 Kembalikan hanya JSON sesuai skema: {"items":[{"name":"nama makanan","portion_g":150,"confidence":0.9,"estimate_kcal_100g":180,"estimate_protein_100g":5,"estimate_carb_100g":25,"estimate_fat_100g":7}]}.`;
 
 export const RESPONSE_SCHEMA = {
@@ -92,10 +95,16 @@ function parseEstimateValue(value: unknown): number | null {
   return Math.max(0, parsed);
 }
 
+const MAX_ESTIMATE_KCAL_PER_100G = 900;
+const MAX_ESTIMATE_MACRO_G_PER_100G = 100;
+const MAX_PORTION_G = 2000;
+
 /**
  * Parses the model's per-100g fallback estimate. Missing/invalid individual
  * fields fall back to 0; when all four are missing/invalid the estimate is
- * null so the candidate stays a non-addable unmatched item.
+ * null so the candidate stays a non-addable unmatched item. Values are clamped
+ * to sane per-100g ranges and an estimate whose calories contradict its macros
+ * is corrected to the macro-derived energy (Atwater factors 4/4/9).
  */
 export function parseNutritionEstimate(
   record: Record<string, unknown>,
@@ -107,11 +116,27 @@ export function parseNutritionEstimate(
   if (kcal === null && protein === null && carb === null && fat === null) {
     return null;
   }
+  const proteinG = Math.min(protein ?? 0, MAX_ESTIMATE_MACRO_G_PER_100G);
+  const carbG = Math.min(carb ?? 0, MAX_ESTIMATE_MACRO_G_PER_100G);
+  const fatG = Math.min(fat ?? 0, MAX_ESTIMATE_MACRO_G_PER_100G);
+  let kcalValue = Math.min(kcal ?? 0, MAX_ESTIMATE_KCAL_PER_100G);
+
+  const macroKcal = 4 * proteinG + 4 * carbG + 9 * fatG;
+  if (macroKcal > 0 && kcalValue > 0) {
+    const tolerance = Math.max(30, kcalValue * 0.25);
+    if (Math.abs(macroKcal - kcalValue) > tolerance) {
+      kcalValue = Math.min(
+        Math.round(macroKcal),
+        MAX_ESTIMATE_KCAL_PER_100G,
+      );
+    }
+  }
+
   return {
-    kcal_100g: kcal ?? 0,
-    protein_100g: protein ?? 0,
-    carb_100g: carb ?? 0,
-    fat_100g: fat ?? 0,
+    kcal_100g: kcalValue,
+    protein_100g: proteinG,
+    carb_100g: carbG,
+    fat_100g: fatG,
   };
 }
 
@@ -184,6 +209,7 @@ export function parseModelCandidates(text: string): CandidateItem[] | null {
 
     const portionG = toFiniteNumber(record.portion_g);
     if (portionG === null || portionG <= 0) continue;
+    const portionClamped = Math.min(MAX_PORTION_G, Math.max(1, portionG));
 
     const confidenceRaw = toFiniteNumber(record.confidence);
     if (confidenceRaw === null) continue;
@@ -191,7 +217,7 @@ export function parseModelCandidates(text: string): CandidateItem[] | null {
 
     items.push({
       name: name.slice(0, 200),
-      portion_g: portionG,
+      portion_g: portionClamped,
       confidence,
       estimate: parseNutritionEstimate(record),
     });

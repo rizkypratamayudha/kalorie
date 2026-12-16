@@ -47,7 +47,7 @@ either host directly.
    npx.cmd --yes supabase@latest functions deploy barcode-lookup
    npx.cmd --yes supabase@latest functions deploy vision-estimate
    npx.cmd --yes supabase@latest functions deploy delete-account
-   npx.cmd --yes supabase@latest secrets set GEMINI_API_KEY=<new-rotated-key> GEMINI_MODEL=gemini-2.5-flash
+   npx.cmd --yes supabase@latest secrets set GEMINI_API_KEY=<new-rotated-key> GEMINI_MODEL=gemini-3.5-flash
    ```
 
    Optional kill switch: `AI_PHOTO_ENABLED=false`.

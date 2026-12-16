@@ -2,6 +2,7 @@ import { assertAlmostEquals, assertEquals } from 'jsr:@std/assert@1';
 import {
   diceBigramSimilarity,
   escapeLikePattern,
+  isAcceptableNameMatch,
   MATCH_THRESHOLD,
   normalizeName,
   searchTokens,
@@ -37,5 +38,19 @@ Deno.test('diceBigramSimilarity scores normalized Indonesian dish names', () => 
   assertAlmostEquals(diceBigramSimilarity('nasi goreng', 'Nasi goreng spesial'), 20 / 28, 1e-9);
   // A modifier word must not prevent matching the base dish.
   assertAlmostEquals(diceBigramSimilarity('nasi goreng kampung', 'Nasi goreng'), 20 / 28, 1e-9);
-  assertAlmostEquals(MATCH_THRESHOLD, 0.45, 1e-9);
+  assertAlmostEquals(MATCH_THRESHOLD, 0.78, 1e-9);
+});
+
+Deno.test('isAcceptableNameMatch accepts modifier variants and spelling variants', () => {
+  assertEquals(isAcceptableNameMatch('nasi goreng kampung', 'Nasi goreng'), true);
+  assertEquals(isAcceptableNameMatch('nasi putih', 'Nasi putih (beras)'), true);
+  assertEquals(isAcceptableNameMatch('mie goreng', 'Mi goreng'), true);
+  assertEquals(isAcceptableNameMatch('Nasi Goreng', 'nasi   goreng!!'), true);
+  assertEquals(isAcceptableNameMatch('', 'nasi'), false);
+});
+
+Deno.test('isAcceptableNameMatch rejects similar but different dishes', () => {
+  assertEquals(isAcceptableNameMatch('ayam geprek', 'Ayam goreng'), false);
+  assertEquals(isAcceptableNameMatch('nasi putih', 'nasi merah'), false);
+  assertEquals(isAcceptableNameMatch('ikan bakar', 'ikan goreng'), false);
 });

@@ -68,7 +68,7 @@ npx.cmd --yes supabase@latest functions serve --env-file supabase/functions/.env
 ```
 
 Leave this terminal open. `supabase/functions/.env` is gitignored and holds
-`GEMINI_API_KEY` + `GEMINI_MODEL=gemini-2.5-flash`. Barcode uses Open Food Facts
+`GEMINI_API_KEY` + `GEMINI_MODEL=gemini-3.5-flash`. Barcode uses Open Food Facts
 (internet); AI photo calls Gemini (internet + key).
 
 ## 3. Run the app

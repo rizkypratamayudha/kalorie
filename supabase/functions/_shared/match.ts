@@ -9,14 +9,14 @@
 // Similarity metric: Sørensen–Dice coefficient over the multiset of character
 // bigrams of the normalized name (lowercase, diacritics stripped, punctuation
 // and repeated whitespace collapsed). 1.0 = identical normalized strings,
-// 0 = no shared bigrams. A candidate is accepted when the best score is
-// >= 0.45, mirroring the pg_trgm `similarity() > 0.45` rule from the spec.
+// 0 = no shared bigrams. Fuzzy matches are additionally gated by
+// isAcceptableNameMatch (token containment or a strong Dice score >= 0.78).
 
 import type { SupabaseClient } from 'jsr:@supabase/supabase-js@2';
 import { FOOD_COLUMNS, toFoodRow, type FoodRow } from './foods.ts';
 
-export const MATCH_THRESHOLD = 0.45;
-export const MAX_FUZZY_CANDIDATES = 50;
+export const MATCH_THRESHOLD = 0.78;
+export const MAX_FUZZY_CANDIDATES = 120;
 
 export function normalizeName(name: string): string {
   return name
@@ -59,6 +59,31 @@ export function diceBigramSimilarity(a: string, b: string): number {
     overlap += Math.min(aCount, bCounts.get(gram) ?? 0);
   }
   return (2 * overlap) / (aTotal + bTotal);
+}
+
+/**
+ * Whether a fuzzy database name is a trustworthy match for [query].
+ *
+ * * Identical normalized names always match.
+ * * Token containment matches base dishes with extra modifiers
+ *   ("nasi goreng kampung" <-> "nasi goreng") and parenthetical variants.
+ * * Otherwise require a strong bigram Dice score (small spelling variants).
+ *   This rejects different dishes that merely share a word, e.g.
+ *   "ayam geprek" vs "ayam goreng".
+ */
+export function isAcceptableNameMatch(query: string, candidate: string): boolean {
+  const q = normalizeName(query);
+  const c = normalizeName(candidate);
+  if (q.length === 0 || c.length === 0) return false;
+  if (q === c) return true;
+
+  const qTokens = new Set(q.split(' '));
+  const cTokens = new Set(c.split(' '));
+  const qContained = [...qTokens].every((token) => cTokens.has(token));
+  const cContained = [...cTokens].every((token) => qTokens.has(token));
+  if (qContained || cContained) return true;
+
+  return diceBigramSimilarity(query, candidate) >= MATCH_THRESHOLD;
 }
 
 /**
@@ -134,13 +159,15 @@ export async function findFoodMatch(
     let bestRow: Record<string, unknown> | null = null;
     let bestScore = -1;
     for (const row of candidates) {
-      const score = diceBigramSimilarity(name, row.name as string);
+      const candidateName = row.name as string;
+      if (!isAcceptableNameMatch(name, candidateName)) continue;
+      const score = diceBigramSimilarity(name, candidateName);
       if (score > bestScore) {
         bestScore = score;
         bestRow = row;
       }
     }
-    if (!bestRow || bestScore < MATCH_THRESHOLD) return null;
+    if (!bestRow) return null;
     return toFoodRow(bestRow);
   } catch {
     console.error('match: food lookup threw');

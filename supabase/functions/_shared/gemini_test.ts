@@ -3,6 +3,7 @@ import {
   callGemini,
   extractCandidateText,
   parseModelCandidates,
+  parseNutritionEstimate,
   PROMPT,
   RESPONSE_SCHEMA,
 } from './gemini.ts';
@@ -161,6 +162,41 @@ Deno.test('parseModelCandidates returns null estimate when all estimate fields a
       confidence: 0.7,
       estimate: { kcal_100g: 0, protein_100g: 0, carb_100g: 0, fat_100g: 0 },
     },
+  ]);
+});
+
+Deno.test('parseNutritionEstimate clamps ranges and fixes macro-inconsistent calories', () => {
+  assertEquals(
+    parseNutritionEstimate({
+      estimate_kcal_100g: 500,
+      estimate_protein_100g: 20,
+      estimate_carb_100g: 10,
+      estimate_fat_100g: 5,
+    }),
+    { kcal_100g: 165, protein_100g: 20, carb_100g: 10, fat_100g: 5 },
+  );
+  assertEquals(
+    parseNutritionEstimate({
+      estimate_kcal_100g: 1500,
+      estimate_protein_100g: 150,
+      estimate_carb_100g: 120,
+      estimate_fat_100g: 300,
+    }),
+    { kcal_100g: 900, protein_100g: 100, carb_100g: 100, fat_100g: 100 },
+  );
+  // A kcal-only estimate is preserved (no macro data to correct it with).
+  assertEquals(
+    parseNutritionEstimate({ estimate_kcal_100g: 180 }),
+    { kcal_100g: 180, protein_100g: 0, carb_100g: 0, fat_100g: 0 },
+  );
+});
+
+Deno.test('parseModelCandidates clamps portions above 2000 g', () => {
+  const text = JSON.stringify({
+    items: [{ name: 'nasi putih', portion_g: 3500, confidence: 0.8 }],
+  });
+  assertEquals(parseModelCandidates(text), [
+    { name: 'nasi putih', portion_g: 2000, confidence: 0.8, estimate: null },
   ]);
 });
 
