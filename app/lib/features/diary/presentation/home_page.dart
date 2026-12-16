@@ -83,6 +83,7 @@ class _DiaryView extends ConsumerStatefulWidget {
 
 class _DiaryViewState extends ConsumerState<_DiaryView> {
   DateTime _day = dayOnly(DateTime.now());
+  double _horizontalDragDx = 0;
 
   DateTime get _today => dayOnly(DateTime.now());
 
@@ -92,6 +93,19 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     final next = DateTime(_day.year, _day.month, _day.day + delta);
     if (next.isAfter(_today)) return;
     setState(() => _day = next);
+  }
+
+  void _onHorizontalDragEnd(DragEndDetails details) {
+    final dx = _horizontalDragDx;
+    final velocity = details.primaryVelocity ?? 0;
+    _horizontalDragDx = 0;
+    final goNext = dx <= -48 || velocity <= -300;
+    final goPrevious = dx >= 48 || velocity >= 300;
+    if (goNext) {
+      _shiftDay(1);
+    } else if (goPrevious) {
+      _shiftDay(-1);
+    }
   }
 
   String _dateContext() {
@@ -318,125 +332,134 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
         if (yesterdayByMeal[meal]!.isNotEmpty) meal,
     ];
 
-    return RefreshIndicator(
-      key: const Key('diary-home-refresh'),
-      onRefresh: _handleRefresh,
-      color: palette.textPrimary,
-      backgroundColor: palette.surface,
-      child: SingleChildScrollView(
-        key: const Key('diary-home-scroll'),
-        physics: const AlwaysScrollableScrollPhysics(),
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            const SyncStatusHeader(),
-            _DayNavigation(
-              label: dayLabel,
-              contextLabel: _dateContext(),
-              streak: activity?.streak ?? 0,
-              onPrevious: () => _shiftDay(-1),
-              onNext: _isToday ? null : () => _shiftDay(1),
-            ),
-            const SizedBox(height: 4),
-            // Perf note: scroll smoothness was not profiled with DevTools here.
-            // Structural measures: RepaintBoundary around the hero, bento and
-            // every meal section; const spacers; lazy search results elsewhere.
-            RepaintBoundary(
-              child: _HeroSection(
-                label: overTarget ? 'LEBIH HARI INI' : 'SISA HARI INI',
-                value: remaining.abs(),
-                consumed: consumed,
-                targetKcal: targetKcal,
-                remainingCopy: remainingCopy,
+    return GestureDetector(
+      key: const Key('diary-swipe-area'),
+      behavior: HitTestBehavior.opaque,
+      onHorizontalDragStart: (_) => _horizontalDragDx = 0,
+      onHorizontalDragUpdate: (details) =>
+          _horizontalDragDx += details.delta.dx,
+      onHorizontalDragEnd: _onHorizontalDragEnd,
+      child: RefreshIndicator(
+        key: const Key('diary-home-refresh'),
+        onRefresh: _handleRefresh,
+        color: palette.textPrimary,
+        backgroundColor: palette.surface,
+        child: SingleChildScrollView(
+          key: const Key('diary-home-scroll'),
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const SyncStatusHeader(),
+              _DayNavigation(
+                label: dayLabel,
+                contextLabel: _dateContext(),
+                streak: activity?.streak ?? 0,
+                onPrevious: () => _shiftDay(-1),
+                onNext: _isToday ? null : () => _shiftDay(1),
               ),
-            ),
-            const SizedBox(height: 12),
-            FuelGauge(
-              key: const Key('diary-fuel-gauge'),
-              fraction: dayFraction,
-              leftCaption: '$dayPct% dari target',
-              leftValue: dayPct.toDouble(),
-              leftFormatter: (v) => '${v.round()}% dari target',
-              rightCaption: 'Target ${formatKcal(targetKcal)}',
-            ),
-            const SizedBox(height: 16),
-            const _SectionLabel('MAKRO'),
-            const SizedBox(height: 8),
-            RepaintBoundary(
-              child: _MacroBento(
-                protein: protein,
-                proteinTarget: proteinTarget,
-                carb: carb,
-                carbTarget: carbTarget,
-                fat: fat,
-                fatTarget: fatTarget,
-                targetKcal: targetKcal,
-                dayPct: dayPct,
-                dayFraction: dayFraction,
+              const SizedBox(height: 4),
+              // Perf note: scroll smoothness was not profiled with DevTools here.
+              // Structural measures: RepaintBoundary around the hero, bento and
+              // every meal section; const spacers; lazy search results elsewhere.
+              RepaintBoundary(
+                child: _HeroSection(
+                  label: overTarget ? 'LEBIH HARI INI' : 'SISA HARI INI',
+                  value: remaining.abs(),
+                  consumed: consumed,
+                  targetKcal: targetKcal,
+                  remainingCopy: remainingCopy,
+                ),
               ),
-            ),
-            if (activity != null) ...[
               const SizedBox(height: 12),
-              _WeeklySummaryStrip(summary: activity.weekly),
-            ],
-            if (caloriesOut != null) ...[
-              const SizedBox(height: 12),
-              _CaloriesOutCard(
-                summary: caloriesOut,
-                consumed: consumed,
-                onAddActivity: () => unawaited(_openActivities()),
+              FuelGauge(
+                key: const Key('diary-fuel-gauge'),
+                fraction: dayFraction,
+                leftCaption: '$dayPct% dari target',
+                leftValue: dayPct.toDouble(),
+                leftFormatter: (v) => '${v.round()}% dari target',
+                rightCaption: 'Target ${formatKcal(targetKcal)}',
               ),
-            ],
-            const SizedBox(height: 20),
-            if (summary.isEmpty) ...[
-              _EmptyDayCard(
-                onLogBreakfast: () => unawaited(_openSearch(Meal.breakfast)),
+              const SizedBox(height: 16),
+              const _SectionLabel('MAKRO'),
+              const SizedBox(height: 8),
+              RepaintBoundary(
+                child: _MacroBento(
+                  protein: protein,
+                  proteinTarget: proteinTarget,
+                  carb: carb,
+                  carbTarget: carbTarget,
+                  fat: fat,
+                  fatTarget: fatTarget,
+                  targetKcal: targetKcal,
+                  dayPct: dayPct,
+                  dayFraction: dayFraction,
+                ),
               ),
-              if (copyableMeals.isNotEmpty) ...[
-                const SizedBox(height: 16),
-                RepaintBoundary(
-                  child: _YesterdayCopyList(
-                    children: [
-                      for (final meal in copyableMeals)
-                        _CopyYesterdayRow(
-                          meal: meal,
-                          count: yesterdayByMeal[meal]!.length,
-                          showMealLabel: true,
-                          onCopy: () => unawaited(
-                            _copyYesterday(meal, yesterdayByMeal[meal]!),
-                          ),
-                        ),
-                    ],
-                  ),
+              if (activity != null) ...[
+                const SizedBox(height: 12),
+                _WeeklySummaryStrip(summary: activity.weekly),
+              ],
+              if (caloriesOut != null) ...[
+                const SizedBox(height: 12),
+                _CaloriesOutCard(
+                  summary: caloriesOut,
+                  consumed: consumed,
+                  onAddActivity: () => unawaited(_openActivities()),
                 ),
               ],
-            ] else
-              for (var i = 0; i < Meal.values.length; i++) ...[
-                if (i > 0) const SizedBox(height: 16),
-                RepaintBoundary(
-                  child: FadeSlideIn(
-                    delay: Duration(milliseconds: i * 40),
-                    child: _MealSection(
-                      meal: Meal.values[i],
-                      entries: summary.entriesFor(Meal.values[i]),
-                      subtotalKcal: summary.subtotalKcal(Meal.values[i]),
-                      yesterdayCount: yesterdayByMeal[Meal.values[i]]!.length,
-                      onCopyYesterday: yesterdayByMeal[Meal.values[i]]!.isEmpty
-                          ? null
-                          : () => unawaited(
-                              _copyYesterday(
-                                Meal.values[i],
-                                yesterdayByMeal[Meal.values[i]]!,
-                              ),
+              const SizedBox(height: 20),
+              if (summary.isEmpty) ...[
+                _EmptyDayCard(
+                  onLogBreakfast: () => unawaited(_openSearch(Meal.breakfast)),
+                ),
+                if (copyableMeals.isNotEmpty) ...[
+                  const SizedBox(height: 16),
+                  RepaintBoundary(
+                    child: _YesterdayCopyList(
+                      children: [
+                        for (final meal in copyableMeals)
+                          _CopyYesterdayRow(
+                            meal: meal,
+                            count: yesterdayByMeal[meal]!.length,
+                            showMealLabel: true,
+                            onCopy: () => unawaited(
+                              _copyYesterday(meal, yesterdayByMeal[meal]!),
                             ),
-                      onAdd: () => unawaited(_openSearch(Meal.values[i])),
-                      onTapEntry: (entry) => unawaited(_editEntry(entry)),
+                          ),
+                      ],
                     ),
                   ),
-                ),
-              ],
-          ],
+                ],
+              ] else
+                for (var i = 0; i < Meal.values.length; i++) ...[
+                  if (i > 0) const SizedBox(height: 16),
+                  RepaintBoundary(
+                    child: FadeSlideIn(
+                      delay: Duration(milliseconds: i * 40),
+                      child: _MealSection(
+                        meal: Meal.values[i],
+                        entries: summary.entriesFor(Meal.values[i]),
+                        subtotalKcal: summary.subtotalKcal(Meal.values[i]),
+                        yesterdayCount: yesterdayByMeal[Meal.values[i]]!.length,
+                        onCopyYesterday:
+                            yesterdayByMeal[Meal.values[i]]!.isEmpty
+                            ? null
+                            : () => unawaited(
+                                _copyYesterday(
+                                  Meal.values[i],
+                                  yesterdayByMeal[Meal.values[i]]!,
+                                ),
+                              ),
+                        onAdd: () => unawaited(_openSearch(Meal.values[i])),
+                        onTapEntry: (entry) => unawaited(_editEntry(entry)),
+                      ),
+                    ),
+                  ),
+                ],
+            ],
+          ),
         ),
       ),
     );
@@ -716,9 +739,7 @@ class _CaloriesOutCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'KALORI KELUAR',
-                  style: AppTypography.sectionLabelStyle(
-                    palette.textSecondary,
-                  ),
+                  style: AppTypography.sectionLabelStyle(palette.textSecondary),
                 ),
               ),
               TextButton.icon(
