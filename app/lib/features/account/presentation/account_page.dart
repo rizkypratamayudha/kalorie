@@ -221,17 +221,6 @@ class _AccountPageState extends ConsumerState<AccountPage> {
                                           color: palette.textPrimary,
                                         ),
                                       ),
-                                      const SizedBox(height: 2),
-                                      Text(
-                                        'Tersinkron ke Supabase Cloud',
-                                        style: TextStyle(
-                                          fontFamily: AppTypography.fontFamily,
-                                          fontSize: 13,
-                                          height: 18 / 13,
-                                          fontWeight: FontWeight.w500,
-                                          color: palette.textSecondary,
-                                        ),
-                                      ),
                                     ],
                                   ),
                                 ),

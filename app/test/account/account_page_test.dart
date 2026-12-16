@@ -29,7 +29,7 @@ void main() {
     expect(find.text('Akun'), findsOneWidget);
     expect(find.text('Masuk sebagai'), findsOneWidget);
     expect(find.text('rina@example.com'), findsOneWidget);
-    expect(find.text('Tersinkron ke Supabase Cloud'), findsOneWidget);
+    expect(find.textContaining('Supabase'), findsNothing);
     expect(find.text('Data & privasi'), findsOneWidget);
     expect(find.byKey(const Key('account-data-section')), findsOneWidget);
     expect(find.text('Ekspor data'), findsOneWidget);

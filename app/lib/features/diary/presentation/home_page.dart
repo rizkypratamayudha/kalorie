@@ -1450,6 +1450,33 @@ class _DiarySkeleton extends StatelessWidget {
       key: const Key('diary-skeleton'),
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
       children: [
+        Center(
+          child: Column(
+            children: [
+              SizedBox(
+                width: 22,
+                height: 22,
+                child: CircularProgressIndicator(
+                  strokeWidth: 2.5,
+                  color: palette.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                'Memuat catatanmu…',
+                key: const Key('diary-loading-label'),
+                style: TextStyle(
+                  fontFamily: AppTypography.fontFamily,
+                  fontSize: 13,
+                  height: 18 / 13,
+                  fontWeight: FontWeight.w600,
+                  color: palette.textSecondary,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 24),
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [

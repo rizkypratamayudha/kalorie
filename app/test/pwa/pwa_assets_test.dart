@@ -150,6 +150,8 @@ void main() {
 
   test('index.html wires the Fuel theme, title, icons and viewport', () {
     expect(indexHtml, contains('Kaloriku — Penghitung Kalori Indonesia'));
+    expect(indexHtml, contains('id="app-loading"'));
+    expect(indexHtml, contains('Memuat Kaloriku'));
     expect(indexHtml, contains('name="theme-color" content="#C6F24E"'));
     expect(indexHtml, contains('name="description"'));
     expect(indexHtml, contains('name="apple-mobile-web-app-capable"'));

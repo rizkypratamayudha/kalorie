@@ -26,6 +26,76 @@
       margin: 0;
       background-color: #F3F0E8;
     }
+
+    #app-loading {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      background: #F3F0E8;
+      color: #12110D;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      transition: opacity 0.25s ease;
+    }
+
+    #app-loading.app-loading--hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #app-loading .app-loading__logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 18px;
+      display: block;
+      box-shadow: 0 10px 24px -12px rgba(18, 17, 13, 0.35);
+    }
+
+    #app-loading .app-loading__spinner {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 4px solid rgba(18, 17, 13, 0.14);
+      border-top-color: #12110D;
+      animation: app-loading-spin 0.8s linear infinite;
+    }
+
+    #app-loading .app-loading__label {
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #6B675C;
+    }
+
+    @keyframes app-loading-spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-color-scheme: dark) {
+      html, body {
+        background-color: #0D0C0A;
+      }
+
+      #app-loading {
+        background: #0D0C0A;
+        color: #F5F1E6;
+      }
+
+      #app-loading .app-loading__spinner {
+        border-color: rgba(245, 241, 230, 0.18);
+        border-top-color: #C6F24E;
+      }
+
+      #app-loading .app-loading__label {
+        color: #B8B2A3;
+      }
+    }
   </style>
 
   <!--
@@ -54,6 +124,34 @@
   <link rel="manifest" href="manifest.json">
 </head>
 <body>
+  <div id="app-loading" role="status" aria-live="polite">
+    <img class="app-loading__logo" src="favicon.png" alt="" width="64" height="64">
+    <div class="app-loading__spinner" aria-hidden="true"></div>
+    <div class="app-loading__label">Memuat Kaloriku…</div>
+  </div>
+  <script>
+    (function () {
+      var loading = document.getElementById('app-loading');
+      if (!loading) return;
+      var hidden = false;
+      function hideLoading() {
+        if (hidden) return;
+        hidden = true;
+        loading.classList.add('app-loading--hidden');
+        window.setTimeout(function () {
+          if (loading && loading.parentNode) loading.parentNode.removeChild(loading);
+        }, 300);
+      }
+      window.addEventListener('flutter-first-frame', hideLoading);
+      var observer = new MutationObserver(function () {
+        if (document.querySelector('flutter-view, flt-glass-pane, flt-scene-host')) {
+          hideLoading();
+          observer.disconnect();
+        }
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    })();
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader
