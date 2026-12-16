@@ -174,6 +174,45 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     }
   }
 
+  Future<void> _deleteEntryWithUndo(Entry entry) async {
+    final writer = ref.read(syncWriterProvider);
+    final trigger = ref.read(postWriteSyncTriggerProvider);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final changed = await writer.softDeleteEntry(entry.id);
+      if (!changed) return;
+      trigger();
+      if (!mounted) return;
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text('${entry.nameSnapshot} dihapus'),
+          action: SnackBarAction(
+            key: const Key('snackbar-undo'),
+            label: 'Undo',
+            onPressed: () => unawaited(_restoreEntry(entry.id)),
+          ),
+        ),
+      );
+    } catch (error) {
+      debugPrint('Diary: swipe delete failed: $error');
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('Gagal menghapus catatan. Coba lagi.')),
+      );
+    }
+  }
+
+  Future<void> _restoreEntry(String id) async {
+    try {
+      final writer = ref.read(syncWriterProvider);
+      final trigger = ref.read(postWriteSyncTriggerProvider);
+      final restored = await writer.restoreEntry(id);
+      if (restored != null) trigger();
+    } catch (error) {
+      debugPrint('Diary: restore entry failed: $error');
+    }
+  }
+
   /// Copies every live previous-day entry of [meal] to the selected day as new
   /// entries (fresh UUIDs, same portions and snapshot ratios), then offers an
   /// Undo snackbar that soft deletes the copies.
@@ -454,6 +493,7 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
                               ),
                         onAdd: () => unawaited(_openSearch(Meal.values[i])),
                         onTapEntry: (entry) => unawaited(_editEntry(entry)),
+                        onDeleteEntry: _deleteEntryWithUndo,
                       ),
                     ),
                   ),
@@ -1275,6 +1315,7 @@ class _MealSection extends StatelessWidget {
     required this.subtotalKcal,
     required this.onAdd,
     required this.onTapEntry,
+    required this.onDeleteEntry,
     this.yesterdayCount = 0,
     this.onCopyYesterday,
   });
@@ -1284,6 +1325,7 @@ class _MealSection extends StatelessWidget {
   final double subtotalKcal;
   final VoidCallback onAdd;
   final ValueChanged<Entry> onTapEntry;
+  final Future<void> Function(Entry entry) onDeleteEntry;
   final int yesterdayCount;
   final VoidCallback? onCopyYesterday;
 
@@ -1353,9 +1395,26 @@ class _MealSection extends StatelessWidget {
                   children: [
                     for (var i = 0; i < entries.length; i++) ...[
                       if (i > 0) Container(height: 1, color: palette.outline),
-                      _FoodRow(
-                        entry: entries[i],
-                        onTap: () => onTapEntry(entries[i]),
+                      Dismissible(
+                        key: ValueKey('diary-dismiss-${entries[i].id}'),
+                        direction: DismissDirection.endToStart,
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          color: palette.danger.withValues(alpha: 0.12),
+                          child: Icon(
+                            Icons.delete_outline_rounded,
+                            color: palette.danger,
+                          ),
+                        ),
+                        confirmDismiss: (_) async {
+                          await onDeleteEntry(entries[i]);
+                          return false;
+                        },
+                        child: _FoodRow(
+                          entry: entries[i],
+                          onTap: () => onTapEntry(entries[i]),
+                        ),
                       ),
                     ],
                   ],

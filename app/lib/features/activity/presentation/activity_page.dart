@@ -77,6 +77,47 @@ Future<void> _openAddSheet(
   )?.showSnackBar(const SnackBar(content: Text('Aktivitas tersimpan')));
 }
 
+Future<void> _swipeDeleteActivity(
+  BuildContext context,
+  WidgetRef ref,
+  Activity activity,
+) async {
+  final writer = ref.read(syncWriterProvider);
+  final trigger = ref.read(postWriteSyncTriggerProvider);
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  try {
+    final changed = await writer.softDeleteActivity(activity.id);
+    if (!changed) return;
+    trigger();
+    if (!context.mounted) return;
+    messenger?.hideCurrentSnackBar();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text('${activity.activityName} dihapus'),
+        action: SnackBarAction(
+          key: const Key('snackbar-undo'),
+          label: 'Undo',
+          onPressed: () => unawaited(() async {
+            try {
+              final restored = await writer.restoreActivity(activity.id);
+              if (restored != null) trigger();
+            } catch (error) {
+              debugPrint('ActivityPage: restore failed: $error');
+            }
+          }()),
+        ),
+      ),
+    );
+  } catch (error) {
+    debugPrint('ActivityPage: swipe delete failed: $error');
+    if (context.mounted) {
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('Gagal menghapus aktivitas. Coba lagi.')),
+      );
+    }
+  }
+}
+
 Future<void> _deleteActivity(
   BuildContext context,
   WidgetRef ref,
@@ -251,13 +292,40 @@ class _ActivityView extends ConsumerWidget {
                                   delay: Duration(
                                     milliseconds: (i * 35).clamp(0, 175),
                                   ),
-                                  child: _ActivityRow(
-                                    activity: activities[i],
-                                    onDelete: () => unawaited(
-                                      _deleteActivity(
+                                  child: Dismissible(
+                                    key: ValueKey(
+                                      'activity-dismiss-${activities[i].id}',
+                                    ),
+                                    direction: DismissDirection.endToStart,
+                                    background: Container(
+                                      alignment: Alignment.centerRight,
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 20,
+                                      ),
+                                      color: palette.danger.withValues(
+                                        alpha: 0.12,
+                                      ),
+                                      child: Icon(
+                                        Icons.delete_outline_rounded,
+                                        color: palette.danger,
+                                      ),
+                                    ),
+                                    confirmDismiss: (_) async {
+                                      await _swipeDeleteActivity(
                                         context,
                                         ref,
                                         activities[i],
+                                      );
+                                      return false;
+                                    },
+                                    child: _ActivityRow(
+                                      activity: activities[i],
+                                      onDelete: () => unawaited(
+                                        _deleteActivity(
+                                          context,
+                                          ref,
+                                          activities[i],
+                                        ),
                                       ),
                                     ),
                                   ),

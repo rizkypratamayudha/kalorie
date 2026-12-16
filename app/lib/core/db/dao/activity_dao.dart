@@ -54,6 +54,12 @@ class ActivityDao extends DatabaseAccessor<AppDatabase>
     return (select(activities)..where((row) => row.id.equals(id))).getSingle();
   }
 
+  Future<Activity?> activityByIdOrNull(String id) {
+    return (select(
+      activities,
+    )..where((row) => row.id.equals(id))).getSingleOrNull();
+  }
+
   /// Live activities of [userId] on [loggedDate], oldest first.
   Future<List<Activity>> activitiesForDate(
     String userId,

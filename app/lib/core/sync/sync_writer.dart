@@ -213,6 +213,15 @@ class SyncWriter {
     });
   }
 
+  /// Restores a soft-deleted entry (used by Undo after swipe-to-delete).
+  Future<Entry?> restoreEntry(String id) async {
+    final existing = await _findEntry(id);
+    if (existing == null || existing.deletedAt == null) return existing;
+    return upsertEntry(
+      existing.toCompanion(false).copyWith(deletedAt: const Value(null)),
+    );
+  }
+
   /// Soft deletes an entry (keeping its snapshot) and queues the tombstone.
   ///
   /// Returns `false` when nothing changed (unknown or already deleted).
@@ -341,6 +350,29 @@ class SyncWriter {
         activityToRemoteJson(row),
       );
       return true;
+    });
+  }
+
+  /// Restores a soft-deleted activity (Undo after swipe-to-delete).
+  Future<Activity?> restoreActivity(String id) {
+    return _db.transaction(() async {
+      final existing = await _db.activityDao.activityByIdOrNull(id);
+      if (existing == null || existing.deletedAt == null) return existing;
+
+      final now = DateTime.now().toUtc();
+      await (_db.update(
+        _db.activities,
+      )..where((row) => row.id.equals(id))).write(
+        ActivitiesCompanion(deletedAt: const Value(null), updatedAt: Value(now)),
+      );
+      final row = await _db.activityDao.activityById(id);
+      await _enqueueRow(
+        SyncTables.activities,
+        row.id,
+        OutboxOp.update,
+        activityToRemoteJson(row),
+      );
+      return row;
     });
   }
 

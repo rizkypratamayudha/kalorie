@@ -81,6 +81,34 @@ void main() {
     expect(payload['deleted_at'], isNotNull);
   });
 
+  test('restoreActivity clears deleted_at and queues an update payload', () async {
+    final db = AppDatabase.forTesting(NativeDatabase.memory());
+    addTearDown(db.close);
+    final writer = SyncWriter(db);
+
+    final row = await writer.addActivity(
+      userId: _user,
+      activityName: 'Yoga',
+      met: 2.5,
+      durationMin: 60,
+      weightKg: 60,
+      loggedDate: DateTime(2026, 12, 16),
+    );
+    await writer.softDeleteActivity(row.id);
+    await db.delete(db.outbox).go();
+
+    final restored = await writer.restoreActivity(row.id);
+    expect(restored, isNotNull);
+    expect(restored!.deletedAt, isNull);
+    expect(await writer.restoreActivity('missing-id'), isNull);
+
+    final outbox = await db.select(db.outbox).get();
+    expect(outbox, hasLength(1));
+    expect(outbox.single.op, OutboxOp.update);
+    final payload = jsonDecode(outbox.single.payload) as Map<String, dynamic>;
+    expect(payload['deleted_at'], isNull);
+  });
+
   test('activitiesForDate returns live rows for one user and day only', () async {
     final db = AppDatabase.forTesting(NativeDatabase.memory());
     addTearDown(db.close);

@@ -159,6 +159,36 @@ void main() {
     );
   });
 
+  testWidgets('swipe left deletes an activity with undo', (tester) async {
+    useTallActivitySurface(tester);
+    final harness = ActivityHarness();
+    addTearDown(harness.dispose);
+    await harness.seedProfile();
+    await harness.seedWeight(kg: 70);
+    final activity = await harness.addActivity();
+
+    await tester.pumpWidget(harness.buildActivity());
+    await tester.pumpAndSettle();
+
+    await tester.drag(
+      find.byKey(Key('activity-item-${activity.id}')),
+      const Offset(-220, 0),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('activity-item-${activity.id}')), findsNothing);
+    expect(find.text('Jalan santai dihapus'), findsOneWidget);
+    expect(harness.syncTriggers, 1);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(Key('activity-item-${activity.id}')), findsOneWidget);
+    expect(harness.syncTriggers, 2);
+    final rows = await harness.db.select(harness.db.activities).get();
+    expect(rows.single.deletedAt, isNull);
+  });
+
   testWidgets('deletes an activity after confirmation', (tester) async {
     useTallActivitySurface(tester);
     final harness = ActivityHarness();
