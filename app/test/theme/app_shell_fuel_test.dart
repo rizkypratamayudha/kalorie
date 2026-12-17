@@ -143,6 +143,8 @@ void main() {
     expect(find.byKey(const Key('food-search-page')), findsOneWidget);
     // The chooser sheet opens over search and the shell nav is covered.
     expect(find.text('Cari makanan'), findsOneWidget);
+    expect(find.byKey(const Key('catat-option-activity')), findsOneWidget);
+    expect(find.byKey(const Key('catat-chooser-close')), findsOneWidget);
     expect(find.byKey(const Key('app-shell-catat-fab')), findsNothing);
     expect(find.text('Hari Ini'), findsNothing);
 
@@ -150,5 +152,25 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('home-page')), findsOneWidget);
     expect(find.text('Hari Ini'), findsOneWidget);
+  });
+
+  testWidgets('desktop width (>= 900px) renders left navigation rail cleanly', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(1024, 768);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(_guardOffApp());
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const Key('app-shell-rail')), findsOneWidget);
+    expect(find.byKey(const Key('app-shell-catat-fab')), findsOneWidget);
+    expect(find.text('Kaloriku'), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('app-shell-nav-weight')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('weight-page')), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }

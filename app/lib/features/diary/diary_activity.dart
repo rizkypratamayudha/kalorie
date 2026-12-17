@@ -52,7 +52,11 @@ class WeeklySummary {
 
 /// Streak plus weekly summary derived from the user's live entries.
 class DiaryActivity {
-  const DiaryActivity({required this.streak, required this.weekly});
+  const DiaryActivity({
+    required this.streak,
+    required this.weekly,
+    this.loggedDays = const <String>{},
+  });
 
   static const DiaryActivity empty = DiaryActivity(
     streak: 0,
@@ -64,6 +68,10 @@ class DiaryActivity {
   final int streak;
 
   final WeeklySummary weekly;
+
+  /// `yyyy-MM-dd` keys inside the lookback window that have at least one live
+  /// entry, used by the dashboard 7-day calendar strip.
+  final Set<String> loggedDays;
 }
 
 /// Pure aggregation used by the diary activity provider.
@@ -136,5 +144,6 @@ DiaryActivity computeDiaryActivity({
       totalEntries: weeklyEntries,
       onTargetDays: onTargetDays,
     ),
+    loggedDays: Set<String>.unmodifiable(logged),
   );
 }

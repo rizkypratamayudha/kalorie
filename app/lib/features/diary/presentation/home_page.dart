@@ -12,20 +12,26 @@ import '../../../core/sync/sync_providers.dart';
 import '../../../core/sync/sync_status_header.dart';
 import '../../../core/sync/sync_ui_providers.dart';
 import '../../../core/theme/app_tokens.dart';
-import '../../../core/theme/app_typography.dart';
-import '../../../core/ui/food_thumbnail.dart';
-import '../../../core/ui/fuel_gauge.dart';
 import '../../../core/ui/motion.dart';
-import '../../../core/ui/primary_button.dart';
+import '../../../core/ui/neo_widgets.dart';
 import '../../activity/activity_providers.dart';
 import '../../foods/food_format.dart';
 import '../../foods/food_models.dart';
 import '../../foods/food_providers.dart';
 import '../../foods/presentation/portion_sheet.dart';
 import '../../onboarding/onboarding_providers.dart';
+import '../../saved_meals/saved_meals_providers.dart';
+import '../../water/presentation/water_card.dart';
+import '../../water/water_providers.dart';
 import '../diary_activity.dart';
+import '../diary_notes_providers.dart';
 import '../diary_providers.dart';
 import '../diary_summary.dart';
+import 'daily_share_sheet.dart';
+import 'widgets/diary_day_header.dart';
+import 'widgets/diary_meals_panel.dart';
+import 'widgets/diary_summary_panel.dart';
+import 'widgets/diary_support_widgets.dart';
 
 /// Daily dashboard (`/`, "Hari Ini").
 ///
@@ -60,11 +66,16 @@ class _HomePlaceholder extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.xl),
-          child: Text(
-            'Belum ada catatan hari ini.',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.bodyMedium
-                ?.copyWith(color: palette.textSecondary),
+          child: NeoSurface(
+            padding: const EdgeInsets.all(AppSpacing.xl),
+            radius: AppRadius.lg,
+            child: Text(
+              'Belum ada catatan hari ini.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                color: palette.textSecondary,
+              ),
+            ),
           ),
         ),
       ),
@@ -84,15 +95,23 @@ class _DiaryView extends ConsumerStatefulWidget {
 class _DiaryViewState extends ConsumerState<_DiaryView> {
   DateTime _day = dayOnly(DateTime.now());
   double _horizontalDragDx = 0;
+  int _daySlideDirection = 0;
 
   DateTime get _today => dayOnly(DateTime.now());
 
   bool get _isToday => _day == _today;
 
+  void _selectDay(DateTime target) {
+    final next = dayOnly(target);
+    if (next.isAfter(_today) || next == _day) return;
+    setState(() {
+      _daySlideDirection = next.isAfter(_day) ? 1 : -1;
+      _day = next;
+    });
+  }
+
   void _shiftDay(int delta) {
-    final next = DateTime(_day.year, _day.month, _day.day + delta);
-    if (next.isAfter(_today)) return;
-    setState(() => _day = next);
+    _selectDay(DateTime(_day.year, _day.month, _day.day + delta));
   }
 
   void _onHorizontalDragEnd(DragEndDetails details) {
@@ -280,6 +299,52 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     }
   }
 
+  Future<void> _saveMealPreset(Meal meal, List<Entry> entries) async {
+    if (entries.isEmpty) return;
+    final totalKcal = entries.fold<double>(0, (sum, e) => sum + e.kcal);
+    final name = await showDialog<String>(
+      context: context,
+      builder: (_) => SaveMealPresetDialog(
+        initialName: '${mealLabel(meal)} rutin',
+        itemCount: entries.length,
+        totalKcal: totalKcal,
+      ),
+    );
+    if (name == null || !mounted) return;
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final saved = await ref
+          .read(savedMealsRepositoryProvider)
+          .saveFromEntries(
+            userId: widget.userId,
+            name: name,
+            entries: entries,
+          );
+      if (!mounted) return;
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(content: Text('Paket "${saved.name}" tersimpan')),
+      );
+    } catch (error) {
+      debugPrint('Diary: save meal preset failed: $error');
+      if (!mounted) return;
+      messenger?.showSnackBar(
+        const SnackBar(content: Text('Gagal menyimpan paket. Coba lagi.')),
+      );
+    }
+  }
+
+  Future<void> _editDailyNote(String? currentNote) async {
+    final result = await showDialog<String>(
+      context: context,
+      builder: (_) => DiaryNoteDialog(initialText: currentNote),
+    );
+    if (result == null || !mounted) return;
+    await ref
+        .read(diaryNoteRepositoryProvider)
+        .saveNote(userId: widget.userId, day: dayKey(_day), text: result);
+  }
+
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
@@ -291,6 +356,9 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
       diaryActivityProvider(dayOnly(DateTime.now())),
     );
     final caloriesOutAsync = ref.watch(caloriesOutProvider(dayKey(_day)));
+    final fiberAsync = ref.watch(dayFiberProvider(dayKey(_day)));
+    final waterAsync = ref.watch(waterDayProvider(dayKey(_day)));
+    final noteAsync = ref.watch(diaryNoteProvider(dayKey(_day)));
     final profile = profileAsync.value;
     final entries = entriesAsync.value;
 
@@ -303,21 +371,24 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
       backgroundColor: palette.background,
       body: SafeArea(
         bottom: false,
-        child: Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: loading || entries == null
-                ? const _DiarySkeleton()
-                : _buildContent(
-                    context,
-                    profile: profile,
-                    summary: DiarySummary.fromEntries(entries),
-                    yesterdayEntries: yesterdayAsync.value ?? const <Entry>[],
-                    activity: activityAsync.value,
-                    caloriesOut: caloriesOutAsync.value,
-                  ),
-          ),
-        ),
+        child: loading || entries == null
+            ? Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: const DiarySkeleton(),
+                ),
+              )
+            : _buildContent(
+                context,
+                profile: profile,
+                summary: DiarySummary.fromEntries(entries),
+                yesterdayEntries: yesterdayAsync.value ?? const <Entry>[],
+                activity: activityAsync.value,
+                caloriesOut: caloriesOutAsync.value,
+                fiberG: fiberAsync.value ?? 0,
+                water: waterAsync.value ?? WaterDayState.empty,
+                note: noteAsync.value,
+              ),
       ),
     );
   }
@@ -329,6 +400,9 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
     required List<Entry> yesterdayEntries,
     DiaryActivity? activity,
     CaloriesOutSummary? caloriesOut,
+    double fiberG = 0,
+    WaterDayState water = WaterDayState.empty,
+    String? note,
   }) {
     final palette = context.palette;
     final targetKcal = (profile?.targetKcal ?? 0).toDouble();
@@ -371,6 +445,124 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
         if (yesterdayByMeal[meal]!.isNotEmpty) meal,
     ];
 
+    final heroCard = RepaintBoundary(
+      child: DiaryHeroCard(
+        label: overTarget ? 'LEBIH HARI INI' : 'SISA HARI INI',
+        value: remaining.abs(),
+        consumed: consumed,
+        targetKcal: targetKcal,
+        remainingCopy: remainingCopy,
+        dayPct: dayPct,
+        dayFraction: dayFraction,
+        overTarget: overTarget,
+        onShare: () => unawaited(
+          showDailyShareSheet(
+            context,
+            dateLabel: formatDiaryDate(_day),
+            consumedKcal: consumed,
+            targetKcal: targetKcal,
+            proteinG: protein,
+            carbG: carb,
+            fatG: fat,
+            fiberG: fiberG,
+            water: water,
+            activityKcal: caloriesOut?.activityKcal.round() ?? 0,
+            streak: activity?.streak ?? 0,
+          ),
+        ),
+      ),
+    );
+
+    final macroSection = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        NeoSectionHeader(
+          title: 'MAKRO',
+          markerColor: palette.primary,
+          textColor: palette.textSecondary,
+        ),
+        const SizedBox(height: 8),
+        RepaintBoundary(
+          child: DiaryMacroBento(
+            protein: protein,
+            proteinTarget: proteinTarget,
+            carb: carb,
+            carbTarget: carbTarget,
+            fat: fat,
+            fatTarget: fatTarget,
+            targetKcal: targetKcal,
+            dayPct: dayPct,
+            dayFraction: dayFraction,
+          ),
+        ),
+      ],
+    );
+
+    final mealsWidgets = <Widget>[
+      if (summary.isEmpty) ...[
+        DiaryEmptyDayCard(
+          onLogBreakfast: () => unawaited(_openSearch(Meal.breakfast)),
+        ),
+        if (copyableMeals.isNotEmpty) ...[
+          const SizedBox(height: 14),
+          RepaintBoundary(
+            child: DiaryYesterdayCopyList(
+              children: [
+                for (final meal in copyableMeals)
+                  DiaryCopyYesterdayRow(
+                    meal: meal,
+                    count: yesterdayByMeal[meal]!.length,
+                    showMealLabel: true,
+                    onCopy: () => unawaited(
+                      _copyYesterday(meal, yesterdayByMeal[meal]!),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
+      ] else
+        for (var i = 0; i < Meal.values.length; i++) ...[
+          if (i > 0) const SizedBox(height: 14),
+          RepaintBoundary(
+            child: FadeSlideIn(
+              delay: Duration(milliseconds: i * 40),
+              child: DiaryMealSection(
+                meal: Meal.values[i],
+                entries: summary.entriesFor(Meal.values[i]),
+                subtotalKcal: summary.subtotalKcal(Meal.values[i]),
+                yesterdayCount: yesterdayByMeal[Meal.values[i]]!.length,
+                onCopyYesterday: yesterdayByMeal[Meal.values[i]]!.isEmpty
+                    ? null
+                    : () => unawaited(
+                        _copyYesterday(
+                          Meal.values[i],
+                          yesterdayByMeal[Meal.values[i]]!,
+                        ),
+                      ),
+                onAdd: () => unawaited(_openSearch(Meal.values[i])),
+                onSavePreset: summary.entriesFor(Meal.values[i]).isEmpty
+                    ? null
+                    : () => unawaited(
+                        _saveMealPreset(
+                          Meal.values[i],
+                          summary.entriesFor(Meal.values[i]),
+                        ),
+                      ),
+                onTapEntry: (entry) => unawaited(_editEntry(entry)),
+                onDeleteEntry: _deleteEntryWithUndo,
+              ),
+            ),
+          ),
+        ],
+    ];
+
+    final waterCard = WaterTrackerCard(day: dayKey(_day));
+    final noteCard = DiaryNoteCard(
+      note: note,
+      onEdit: () => unawaited(_editDailyNote(note)),
+    );
+
     return GestureDetector(
       key: const Key('diary-swipe-area'),
       behavior: HitTestBehavior.opaque,
@@ -387,1209 +579,119 @@ class _DiaryViewState extends ConsumerState<_DiaryView> {
           key: const Key('diary-home-scroll'),
           physics: const AlwaysScrollableScrollPhysics(),
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 110),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const SyncStatusHeader(),
-              _DayNavigation(
-                label: dayLabel,
-                contextLabel: _dateContext(),
-                streak: activity?.streak ?? 0,
-                onPrevious: () => _shiftDay(-1),
-                onNext: _isToday ? null : () => _shiftDay(1),
-              ),
-              const SizedBox(height: 4),
-              // Perf note: scroll smoothness was not profiled with DevTools here.
-              // Structural measures: RepaintBoundary around the hero, bento and
-              // every meal section; const spacers; lazy search results elsewhere.
-              RepaintBoundary(
-                child: _HeroSection(
-                  label: overTarget ? 'LEBIH HARI INI' : 'SISA HARI INI',
-                  value: remaining.abs(),
-                  consumed: consumed,
-                  targetKcal: targetKcal,
-                  remainingCopy: remainingCopy,
-                ),
-              ),
-              const SizedBox(height: 12),
-              FuelGauge(
-                key: const Key('diary-fuel-gauge'),
-                fraction: dayFraction,
-                leftCaption: '$dayPct% dari target',
-                leftValue: dayPct.toDouble(),
-                leftFormatter: (v) => '${v.round()}% dari target',
-                rightCaption: 'Target ${formatKcal(targetKcal)}',
-              ),
-              const SizedBox(height: 16),
-              const _SectionLabel('MAKRO'),
-              const SizedBox(height: 8),
-              RepaintBoundary(
-                child: _MacroBento(
-                  protein: protein,
-                  proteinTarget: proteinTarget,
-                  carb: carb,
-                  carbTarget: carbTarget,
-                  fat: fat,
-                  fatTarget: fatTarget,
-                  targetKcal: targetKcal,
-                  dayPct: dayPct,
-                  dayFraction: dayFraction,
-                ),
-              ),
-              if (activity != null) ...[
-                const SizedBox(height: 12),
-                _WeeklySummaryStrip(summary: activity.weekly),
-              ],
-              if (caloriesOut != null) ...[
-                const SizedBox(height: 12),
-                _CaloriesOutCard(
-                  summary: caloriesOut,
-                  consumed: consumed,
-                  onAddActivity: () => unawaited(_openActivities()),
-                ),
-              ],
-              const SizedBox(height: 20),
-              if (summary.isEmpty) ...[
-                _EmptyDayCard(
-                  onLogBreakfast: () => unawaited(_openSearch(Meal.breakfast)),
-                ),
-                if (copyableMeals.isNotEmpty) ...[
-                  const SizedBox(height: 16),
-                  RepaintBoundary(
-                    child: _YesterdayCopyList(
-                      children: [
-                        for (final meal in copyableMeals)
-                          _CopyYesterdayRow(
-                            meal: meal,
-                            count: yesterdayByMeal[meal]!.length,
-                            showMealLabel: true,
-                            onCopy: () => unawaited(
-                              _copyYesterday(meal, yesterdayByMeal[meal]!),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                ],
-              ] else
-                for (var i = 0; i < Meal.values.length; i++) ...[
-                  if (i > 0) const SizedBox(height: 16),
-                  RepaintBoundary(
-                    child: FadeSlideIn(
-                      delay: Duration(milliseconds: i * 40),
-                      child: _MealSection(
-                        meal: Meal.values[i],
-                        entries: summary.entriesFor(Meal.values[i]),
-                        subtotalKcal: summary.subtotalKcal(Meal.values[i]),
-                        yesterdayCount: yesterdayByMeal[Meal.values[i]]!.length,
-                        onCopyYesterday:
-                            yesterdayByMeal[Meal.values[i]]!.isEmpty
-                            ? null
-                            : () => unawaited(
-                                _copyYesterday(
-                                  Meal.values[i],
-                                  yesterdayByMeal[Meal.values[i]]!,
-                                ),
-                              ),
-                        onAdd: () => unawaited(_openSearch(Meal.values[i])),
-                        onTapEntry: (entry) => unawaited(_editEntry(entry)),
-                        onDeleteEntry: _deleteEntryWithUndo,
-                      ),
-                    ),
-                  ),
-                ],
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _SectionLabel extends StatelessWidget {
-  const _SectionLabel(this.text, {this.color});
-
-  final String text;
-  final Color? color;
-
-  @override
-  Widget build(BuildContext context) {
-    return Text(
-      text,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: AppTypography.sectionLabelStyle(
-        color ?? context.palette.textSecondary,
-      ),
-    );
-  }
-}
-
-class _DayNavigation extends StatelessWidget {
-  const _DayNavigation({
-    required this.label,
-    required this.contextLabel,
-    required this.onPrevious,
-    required this.onNext,
-    this.streak = 0,
-  });
-
-  final String label;
-  final String contextLabel;
-  final VoidCallback onPrevious;
-  final VoidCallback? onNext;
-  final int streak;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Row(
-      children: [
-        IconButton(
-          key: const Key('diary-prev-day'),
-          tooltip: 'Hari sebelumnya',
-          onPressed: onPrevious,
-          iconSize: 22,
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          visualDensity: VisualDensity.compact,
-          style: IconButton.styleFrom(
-            foregroundColor: palette.textPrimary,
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          icon: const Icon(Icons.chevron_left_rounded),
-        ),
-        Expanded(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                label,
-                key: const Key('diary-day-label'),
-                style: TextStyle(
-                  fontFamily: AppTypography.displayFontFamily,
-                  fontSize: 16,
-                  height: 20 / 16,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: -0.3,
-                  color: palette.textPrimary,
-                ),
-                textAlign: TextAlign.center,
-              ),
-              Text(
-                contextLabel,
-                style: TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 12,
-                  height: 16 / 12,
-                  fontWeight: FontWeight.w500,
-                  color: palette.textSecondary,
-                ),
-                textAlign: TextAlign.center,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              if (streak >= 1) ...[
-                const SizedBox(height: 4),
-                _StreakChip(streak: streak),
-              ],
-            ],
-          ),
-        ),
-        IconButton(
-          key: const Key('diary-next-day'),
-          tooltip: 'Hari berikutnya',
-          onPressed: onNext,
-          iconSize: 22,
-          padding: const EdgeInsets.all(6),
-          constraints: const BoxConstraints(minWidth: 40, minHeight: 40),
-          visualDensity: VisualDensity.compact,
-          style: IconButton.styleFrom(
-            foregroundColor: palette.textPrimary,
-            disabledForegroundColor: palette.textSecondary.withValues(
-              alpha: 0.35,
-            ),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          icon: const Icon(Icons.chevron_right_rounded),
-        ),
-      ],
-    );
-  }
-}
-
-/// Small streak pill shown next to the day label: orange dot + "N hari beruntun".
-class _StreakChip extends StatelessWidget {
-  const _StreakChip({required this.streak});
-
-  final int streak;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Semantics(
-      container: true,
-      label: 'Rangkaian $streak hari mencatat',
-      child: Container(
-        key: const Key('diary-streak'),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: palette.outline),
-          color: palette.surface,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 6,
-              height: 6,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: palette.accent,
-              ),
-            ),
-            const SizedBox(width: 6),
-            Text(
-              '$streak hari beruntun',
-              style: TextStyle(
-                fontFamily: AppTypography.fontFamily,
-                fontSize: 11,
-                height: 14 / 11,
-                fontWeight: FontWeight.w700,
-                color: palette.textPrimary,
-                fontFeatures: AppTypography.tabularFigures,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact hairline surface under the macro bento with the rolling 7-day recap.
-class _WeeklySummaryStrip extends StatelessWidget {
-  const _WeeklySummaryStrip({required this.summary});
-
-  final WeeklySummary summary;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final copy = summary.isEmpty
-        ? 'Belum ada catatan minggu ini'
-        : '7 hari terakhir · rata-rata ${formatKcal(summary.averageKcal)} · '
-              '${summary.daysLogged} hari tercatat';
-    return Container(
-      key: const Key('diary-weekly-summary'),
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: palette.outline),
-      ),
-      child: Text(
-        copy,
-        style: TextStyle(
-          fontFamily: AppTypography.fontFamily,
-          fontSize: 12,
-          height: 16 / 12,
-          fontWeight: FontWeight.w500,
-          color: palette.textSecondary,
-          fontFeatures: AppTypography.tabularFigures,
-        ),
-      ),
-    );
-  }
-}
-
-/// Compact hairline surface under the macro bento with today's estimated
-/// calories out (TDEE + logged activities) and the energy balance.
-class _CaloriesOutCard extends StatelessWidget {
-  const _CaloriesOutCard({
-    required this.summary,
-    required this.consumed,
-    required this.onAddActivity,
-  });
-
-  final CaloriesOutSummary summary;
-  final double consumed;
-  final VoidCallback onAddActivity;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final totalOut = summary.totalOutKcal;
-    final hasOut = totalOut != null;
-
-    final valueText = hasOut
-        ? formatKcal(totalOut)
-        : summary.activityKcal > 0
-        ? formatKcal(summary.activityKcal)
-        : '—';
-    final breakdown = hasOut
-        ? 'TDEE ${formatKcal(summary.tdee!)} + aktivitas '
-              '${formatKcal(summary.activityKcal)}'
-        : summary.activityKcal > 0
-        ? 'Aktivitas ${formatKcal(summary.activityKcal)} · TDEE belum '
-              'tersedia'
-        : 'TDEE belum tersedia — catat berat badan';
-
-    String? balance;
-    if (hasOut) {
-      if (consumed <= 0) {
-        balance = 'Belum ada makanan tercatat';
-      } else {
-        final net = consumed - totalOut;
-        if (net.abs() < 1) {
-          balance = 'Energi masuk dan keluar seimbang';
-        } else if (net < 0) {
-          balance = 'Defisit ${formatKcal(net.abs())} hari ini';
-        } else {
-          balance = 'Surplus ${formatKcal(net)} hari ini';
-        }
-      }
-    }
-
-    final labelStyle = TextStyle(
-      fontFamily: AppTypography.fontFamily,
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: FontWeight.w500,
-      color: palette.textSecondary,
-      fontFeatures: AppTypography.tabularFigures,
-    );
-
-    return Container(
-      key: const Key('diary-calories-out'),
-      width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(color: palette.outline),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  'KALORI KELUAR',
-                  style: AppTypography.sectionLabelStyle(palette.textSecondary),
-                ),
-              ),
-              TextButton.icon(
-                key: const Key('diary-activity-add'),
-                onPressed: onAddActivity,
-                style: TextButton.styleFrom(
-                  visualDensity: VisualDensity.compact,
-                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  foregroundColor: palette.textPrimary,
-                ),
-                icon: const Icon(Icons.add_rounded, size: 16),
-                label: const Text('Catat aktivitas'),
-              ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          Text(
-            valueText,
-            key: const Key('diary-calories-out-total'),
-            style: TextStyle(
-              fontFamily: AppTypography.displayFontFamily,
-              fontSize: 22,
-              height: 26 / 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: palette.textPrimary,
-              fontFeatures: AppTypography.tabularFigures,
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            breakdown,
-            key: const Key('diary-calories-out-breakdown'),
-            style: labelStyle,
-          ),
-          if (balance != null) ...[
-            const SizedBox(height: 6),
-            Text(
-              balance,
-              key: const Key('diary-energy-balance'),
-              style: labelStyle.copyWith(
-                fontWeight: FontWeight.w700,
-                color: palette.textPrimary,
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _HeroSection extends StatelessWidget {
-  const _HeroSection({
-    required this.label,
-    required this.value,
-    required this.consumed,
-    required this.targetKcal,
-    required this.remainingCopy,
-  });
-
-  final String label;
-  final double value;
-  final double consumed;
-  final double targetKcal;
-  final String remainingCopy;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final sublineStyle = TextStyle(
-      fontFamily: AppTypography.fontFamily,
-      fontSize: 14,
-      height: 20 / 14,
-      fontWeight: FontWeight.w600,
-      color: palette.textSecondary,
-      fontFeatures: AppTypography.tabularFigures,
-    );
-    final unitStyle = TextStyle(
-      fontFamily: AppTypography.fontFamily,
-      fontSize: 16,
-      height: 20 / 16,
-      fontWeight: FontWeight.w600,
-      color: palette.textSecondary,
-    );
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        _SectionLabel(label, color: palette.textSecondary),
-        const SizedBox(height: 4),
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              AnimatedCountText(
-                value: value,
-                format: (v) => formatKcalNumber(v),
-                textKey: const Key('diary-remaining-value'),
-                style: AppTypography.heroStyle(palette.textPrimary),
-              ),
-              const SizedBox(width: 8),
-              Text('kkal', style: unitStyle),
-            ],
-          ),
-        ),
-        const SizedBox(height: 2),
-        Row(
-          children: [
-            Text(
-              '${formatKcalNumber(consumed)} / ${formatKcalNumber(targetKcal)}',
-              key: const Key('diary-consumed-target'),
-              style: sublineStyle,
-            ),
-            const SizedBox(width: 4),
-            Text(
-              'kkal',
-              style: sublineStyle.copyWith(
-                fontSize: 12,
-                fontWeight: FontWeight.w500,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 2),
-        Text(
-          remainingCopy,
-          key: const Key('diary-remaining-copy'),
-          style: TextStyle(
-            fontFamily: AppTypography.fontFamily,
-            fontSize: 13,
-            height: 18 / 13,
-            fontWeight: FontWeight.w500,
-            color: palette.textSecondary,
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _MacroBento extends StatelessWidget {
-  const _MacroBento({
-    required this.protein,
-    required this.proteinTarget,
-    required this.carb,
-    required this.carbTarget,
-    required this.fat,
-    required this.fatTarget,
-    required this.targetKcal,
-    required this.dayPct,
-    required this.dayFraction,
-  });
-
-  final double protein;
-  final double proteinTarget;
-  final double carb;
-  final double carbTarget;
-  final double fat;
-  final double fatTarget;
-  final double targetKcal;
-  final int dayPct;
-  final double dayFraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-
-    String macroValue(double value, double target) =>
-        '${formatQuantity(value)} / ${formatQuantity(target)} g';
-
-    String macroCaption(double value, double target) {
-      if (target <= 0) return 'tanpa target';
-      final left = target - value;
-      if (left <= 0) return 'tercapai';
-      return 'kurang ${formatQuantity(left)} g';
-    }
-
-    double fraction(double value, double target) {
-      if (target <= 0 || !value.isFinite) return 0;
-      return (value / target).clamp(0.0, 1.0).toDouble();
-    }
-
-    return Column(
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: _StatTile(
-                key: const Key('diary-stat-protein'),
-                label: 'Protein',
-                value: macroValue(protein, proteinTarget),
-                caption: macroCaption(protein, proteinTarget),
-                accent: palette.protein,
-                fraction: fraction(protein, proteinTarget),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _StatTile(
-                key: const Key('diary-stat-carb'),
-                label: 'Karbo',
-                value: macroValue(carb, carbTarget),
-                caption: macroCaption(carb, carbTarget),
-                accent: palette.carb,
-                fraction: fraction(carb, carbTarget),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 8),
-        Row(
-          children: [
-            Expanded(
-              child: _StatTile(
-                key: const Key('diary-stat-fat'),
-                label: 'Lemak',
-                value: macroValue(fat, fatTarget),
-                caption: macroCaption(fat, fatTarget),
-                accent: palette.fat,
-                fraction: fraction(fat, fatTarget),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: _StatTile(
-                key: const Key('diary-stat-target'),
-                label: 'Target',
-                value: formatKcal(targetKcal),
-                caption: '$dayPct% terpakai',
-                accent: palette.primary,
-                fraction: dayFraction,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-}
-
-/// Bento stat tile: the only surface layer on the dashboard. 1px outline,
-/// radius 16, no shadow. Macro color appears as a small top bar and fill.
-class _StatTile extends StatelessWidget {
-  const _StatTile({
-    super.key,
-    required this.label,
-    required this.value,
-    required this.caption,
-    required this.accent,
-    required this.fraction,
-  });
-
-  final String label;
-  final String value;
-  final String caption;
-  final Color accent;
-  final double fraction;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final fill = fraction.isFinite ? fraction.clamp(0.0, 1.0).toDouble() : 0.0;
-    return Semantics(
-      container: true,
-      label: '$label $value, $caption',
-      child: ExcludeSemantics(
-        child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: palette.outline),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Align(
-                alignment: Alignment.centerLeft,
-                child: Container(
-                  width: 20,
-                  height: 3,
-                  decoration: BoxDecoration(
-                    color: accent,
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 12,
-                  height: 16 / 12,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  color: palette.textSecondary,
-                ),
-              ),
-              const SizedBox(height: 2),
-              SizedBox(
-                height: 28,
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  alignment: Alignment.centerLeft,
-                  child: Text(
-                    value,
-                    style: AppTypography.statValueStyle(palette.textPrimary),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 2),
-              Text(
-                caption,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 11,
-                  height: 14 / 11,
-                  fontWeight: FontWeight.w600,
-                  color: palette.textSecondary,
-                  fontFeatures: AppTypography.tabularFigures,
-                ),
-              ),
-              const SizedBox(height: 8),
-              SizedBox(
-                height: 4,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: ColoredBox(
-                    color: palette.outline,
-                    child: Align(
-                      alignment: Alignment.centerLeft,
-                      child: FractionallySizedBox(
-                        widthFactor: fill,
-                        heightFactor: 1,
-                        child: ColoredBox(color: accent),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _EmptyDayCard extends StatelessWidget {
-  const _EmptyDayCard({required this.onLogBreakfast});
-
-  final VoidCallback onLogBreakfast;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      key: const Key('diary-empty-state'),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.outline),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: palette.primaryContainer,
-            ),
-            child: Icon(
-              Icons.restaurant_outlined,
-              size: 22,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Belum ada catatan',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: AppTypography.displayFontFamily,
-              fontSize: 22,
-              height: 26 / 22,
-              fontWeight: FontWeight.w700,
-              letterSpacing: -0.4,
-              color: palette.textPrimary,
-            ),
-          ),
-          const SizedBox(height: 4),
-          Text(
-            'Mulai dari sarapan?',
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              fontFamily: AppTypography.fontFamily,
-              fontSize: 14,
-              height: 20 / 14,
-              fontWeight: FontWeight.w500,
-              color: palette.textSecondary,
-            ),
-          ),
-          const SizedBox(height: 14),
-          PrimaryButton(
-            key: const Key('diary-empty-cta'),
-            label: 'Catat sarapan',
-            icon: Icons.add_rounded,
-            expand: false,
-            onPressed: onLogBreakfast,
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-/// Compact list wrapper for "Sama seperti kemarin" rows shown below the empty
-/// day card when the previous day had entries.
-class _YesterdayCopyList extends StatelessWidget {
-  const _YesterdayCopyList({required this.children});
-
-  final List<Widget> children;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return Container(
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.outline),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < children.length; i++) ...[
-            if (i > 0) Container(height: 1, color: palette.outline),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              child: children[i],
-            ),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-/// One compact Fuel row: "Sama seperti kemarin · N item" + Salin action.
-class _CopyYesterdayRow extends StatelessWidget {
-  const _CopyYesterdayRow({
-    required this.meal,
-    required this.count,
-    required this.onCopy,
-    this.showMealLabel = false,
-  });
-
-  final Meal meal;
-  final int count;
-  final VoidCallback onCopy;
-  final bool showMealLabel;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final row = Row(
-      children: [
-        Icon(Icons.replay_rounded, size: 16, color: palette.textSecondary),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Text(
-            'Sama seperti kemarin · $count item',
-            style: TextStyle(
-              fontFamily: AppTypography.fontFamily,
-              fontSize: 13,
-              height: 18 / 13,
-              fontWeight: FontWeight.w600,
-              color: palette.textPrimary,
-            ),
-          ),
-        ),
-        TextButton(
-          key: Key('diary-copy-yesterday-${meal.name}'),
-          onPressed: onCopy,
-          style: TextButton.styleFrom(
-            minimumSize: const Size(48, 40),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-          ),
-          child: const Text('Salin'),
-        ),
-      ],
-    );
-    if (!showMealLabel) {
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: row,
-      );
-    }
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const SizedBox(height: 12),
-        _SectionLabel(mealLabel(meal).toUpperCase()),
-        const SizedBox(height: 2),
-        row,
-        const SizedBox(height: 4),
-      ],
-    );
-  }
-}
-
-class _MealSection extends StatelessWidget {
-  const _MealSection({
-    required this.meal,
-    required this.entries,
-    required this.subtotalKcal,
-    required this.onAdd,
-    required this.onTapEntry,
-    required this.onDeleteEntry,
-    this.yesterdayCount = 0,
-    this.onCopyYesterday,
-  });
-
-  final Meal meal;
-  final List<Entry> entries;
-  final double subtotalKcal;
-  final VoidCallback onAdd;
-  final ValueChanged<Entry> onTapEntry;
-  final Future<void> Function(Entry entry) onDeleteEntry;
-  final int yesterdayCount;
-  final VoidCallback? onCopyYesterday;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final isEmpty = entries.isEmpty;
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(child: _SectionLabel(mealLabel(meal).toUpperCase())),
-            const SizedBox(width: 12),
-            Text(
-              formatKcal(subtotalKcal),
-              key: Key('diary-subtotal-${meal.name}'),
-              style: TextStyle(
-                fontFamily: AppTypography.fontFamily,
-                fontSize: 12,
-                height: 16 / 12,
-                fontWeight: FontWeight.w700,
-                color: isEmpty ? palette.textSecondary : palette.textPrimary,
-                fontFeatures: AppTypography.tabularFigures,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        DecoratedBox(
-          decoration: BoxDecoration(
-            border: Border(
-              top: BorderSide(color: palette.outline),
-              bottom: BorderSide(color: palette.outline),
-            ),
-          ),
-          child: isEmpty
-              ? Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (yesterdayCount > 0 && onCopyYesterday != null) ...[
-                      _CopyYesterdayRow(
-                        meal: meal,
-                        count: yesterdayCount,
-                        onCopy: onCopyYesterday!,
-                      ),
-                      Container(height: 1, color: palette.outline),
-                    ],
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 12),
-                      child: Text(
-                        'Belum ada catatan.',
-                        key: Key('diary-empty-${meal.name}'),
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontFamily,
-                          fontSize: 13,
-                          height: 18 / 13,
-                          fontWeight: FontWeight.w500,
-                          color: palette.textSecondary,
-                        ),
-                      ),
-                    ),
-                  ],
-                )
-              : Column(
-                  children: [
-                    for (var i = 0; i < entries.length; i++) ...[
-                      if (i > 0) Container(height: 1, color: palette.outline),
-                      Dismissible(
-                        key: ValueKey('diary-dismiss-${entries[i].id}'),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          color: palette.danger.withValues(alpha: 0.12),
-                          child: Icon(
-                            Icons.delete_outline_rounded,
-                            color: palette.danger,
-                          ),
-                        ),
-                        confirmDismiss: (_) async {
-                          await onDeleteEntry(entries[i]);
-                          return false;
-                        },
-                        child: _FoodRow(
-                          entry: entries[i],
-                          onTap: () => onTapEntry(entries[i]),
-                        ),
-                      ),
-                    ],
-                  ],
-                ),
-        ),
-        Align(
-          alignment: Alignment.centerLeft,
-          child: TextButton(
-            key: Key('diary-add-${meal.name}'),
-            onPressed: onAdd,
-            style: TextButton.styleFrom(
-              minimumSize: const Size(48, 44),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-            ),
-            child: const Text('+ Tambah'),
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-class _FoodRow extends StatelessWidget {
-  const _FoodRow({required this.entry, required this.onTap});
-
-  final Entry entry;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    return PressableScale(
-      child: InkWell(
-        key: Key('diary-entry-${entry.id}'),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 46),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: Row(
-              children: [
-                FoodThumbnail(name: entry.nameSnapshot, size: 40),
-                const SizedBox(width: 10),
-                Expanded(
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final isWide = constraints.maxWidth >= 820;
+              return Center(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxWidth: isWide ? 1120 : 480),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        entry.nameSnapshot,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontFamily,
-                          fontSize: 15,
-                          height: 20 / 15,
-                          fontWeight: FontWeight.w600,
-                          letterSpacing: -0.1,
-                          color: palette.textPrimary,
-                        ),
+                      const SyncStatusHeader(),
+                      DiaryDayNavigation(
+                        label: dayLabel,
+                        contextLabel: _dateContext(),
+                        streak: activity?.streak ?? 0,
+                        isToday: _isToday,
+                        onPrevious: () => _shiftDay(-1),
+                        onNext: _isToday ? null : () => _shiftDay(1),
+                        onJumpToday:
+                            _isToday ? null : () => _selectDay(_today),
                       ),
-                      const SizedBox(height: 2),
-                      Text(
-                        entryPortionText(entry),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontFamily: AppTypography.fontFamily,
-                          fontSize: 13,
-                          height: 18 / 13,
-                          fontWeight: FontWeight.w500,
-                          color: palette.textSecondary,
+                      const SizedBox(height: 10),
+                      DiaryWeekStrip(
+                        selectedDay: _day,
+                        today: _today,
+                        loggedDays: activity?.loggedDays ?? const <String>{},
+                        onSelectDay: _selectDay,
+                      ),
+                      const SizedBox(height: 16),
+                      DiaryDayContentSwitcher(
+                        dayKeyValue: dayKey(_day),
+                        direction: _daySlideDirection,
+                        child: KeyedSubtree(
+                          key: ValueKey<String>(dayKey(_day)),
+                          child: NeoAdaptiveTwoColumn(
+                            maxMobileWidth: 480,
+                            leftFlex: 5,
+                            rightFlex: 6,
+                            left: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: [
+                                heroCard,
+                                const SizedBox(height: 16),
+                                macroSection,
+                                if (!summary.isEmpty) ...[
+                                  const SizedBox(height: 12),
+                                  DiaryFiberStrip(fiberG: fiberG),
+                                ],
+                                const SizedBox(height: 14),
+                                waterCard,
+                                if (caloriesOut != null) ...[
+                                  const SizedBox(height: 12),
+                                  DiaryCaloriesOutCard(
+                                    summary: caloriesOut,
+                                    consumed: consumed,
+                                    onAddActivity: () =>
+                                        unawaited(_openActivities()),
+                                  ),
+                                ],
+                                if (activity != null) ...[
+                                  const SizedBox(height: 12),
+                                  DiaryWeeklySummaryStrip(
+                                    summary: activity.weekly,
+                                  ),
+                                ],
+                                const SizedBox(height: 14),
+                                noteCard,
+                              ],
+                            ),
+                            right: Column(
+                              crossAxisAlignment: CrossAxisAlignment.stretch,
+                              children: mealsWidgets,
+                            ),
+                            mobileChildren: [
+                              heroCard,
+                              const SizedBox(height: 16),
+                              macroSection,
+                              if (!summary.isEmpty) ...[
+                                const SizedBox(height: 12),
+                                DiaryFiberStrip(fiberG: fiberG),
+                              ],
+                              const SizedBox(height: 18),
+                              ...mealsWidgets,
+                              const SizedBox(height: 18),
+                              waterCard,
+                              if (caloriesOut != null) ...[
+                                const SizedBox(height: 12),
+                                DiaryCaloriesOutCard(
+                                  summary: caloriesOut,
+                                  consumed: consumed,
+                                  onAddActivity: () =>
+                                      unawaited(_openActivities()),
+                                ),
+                              ],
+                              if (activity != null) ...[
+                                const SizedBox(height: 12),
+                                DiaryWeeklySummaryStrip(
+                                  summary: activity.weekly,
+                                ),
+                              ],
+                              const SizedBox(height: 14),
+                              noteCard,
+                            ],
+                          ),
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(width: 12),
-                Text(
-                  formatKcal(entry.kcal),
-                  key: Key('diary-entry-kcal-${entry.id}'),
-                  style: AppTypography.numberStyle(palette.textPrimary),
-                ),
-              ],
-            ),
+              );
+            },
           ),
         ),
       ),
-    );
-  }
-}
-
-class _DiarySkeleton extends StatelessWidget {
-  const _DiarySkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.palette;
-    final bone = palette.outline.withValues(alpha: 0.55);
-
-    Widget bar({double height = 16, double? width, double radius = 8}) =>
-        Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: bone,
-            borderRadius: BorderRadius.circular(radius),
-          ),
-        );
-
-    return ListView(
-      key: const Key('diary-skeleton'),
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 120),
-      children: [
-        Center(
-          child: Column(
-            children: [
-              SizedBox(
-                width: 22,
-                height: 22,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.5,
-                  color: palette.textPrimary,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Memuat catatanmu…',
-                key: const Key('diary-loading-label'),
-                style: TextStyle(
-                  fontFamily: AppTypography.fontFamily,
-                  fontSize: 13,
-                  height: 18 / 13,
-                  fontWeight: FontWeight.w600,
-                  color: palette.textSecondary,
-                ),
-              ),
-            ],
-          ),
-        ),
-        const SizedBox(height: 24),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            bar(width: 48, height: 48, radius: 24),
-            bar(width: 120, height: 18),
-            bar(width: 48, height: 48, radius: 24),
-          ],
-        ),
-        const SizedBox(height: 24),
-        bar(width: 110, height: 12),
-        const SizedBox(height: 10),
-        bar(width: 180, height: 64, radius: 12),
-        const SizedBox(height: 14),
-        bar(width: 140, height: 14),
-        const SizedBox(height: 20),
-        bar(height: 10, radius: 999),
-        const SizedBox(height: 28),
-        Row(
-          children: [
-            Expanded(child: bar(height: 120, radius: 16)),
-            const SizedBox(width: 12),
-            Expanded(child: bar(height: 120, radius: 16)),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            Expanded(child: bar(height: 120, radius: 16)),
-            const SizedBox(width: 12),
-            Expanded(child: bar(height: 120, radius: 16)),
-          ],
-        ),
-      ],
     );
   }
 }

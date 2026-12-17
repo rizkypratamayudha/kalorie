@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import 'neo_widgets.dart';
 
 class EmptyState extends StatelessWidget {
   const EmptyState({
@@ -23,30 +24,42 @@ class EmptyState extends StatelessWidget {
 
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(AppSpacing.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(icon, size: 48, color: palette.textSecondary),
-            const SizedBox(height: AppSpacing.md),
-            Text(
-              title,
-              style: textTheme.titleMedium,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              message,
-              style: textTheme.bodyMedium?.copyWith(
-                color: palette.textSecondary,
+        padding: const EdgeInsets.all(AppSpacing.lg),
+        child: NeoSurface(
+          padding: const EdgeInsets.all(AppSpacing.xl),
+          radius: AppRadius.lg,
+          shadowOffset: AppElevation.md,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              NeoSurface(
+                backgroundColor: palette.primary,
+                borderColor: palette.borderStrong,
+                shadowOffset: 3,
+                radius: AppRadius.md,
+                padding: const EdgeInsets.all(12),
+                child: Icon(icon, size: 26, color: palette.onPrimary),
               ),
-              textAlign: TextAlign.center,
-            ),
-            if (action != null) ...[
-              const SizedBox(height: AppSpacing.lg),
-              action!,
+              const SizedBox(height: AppSpacing.md),
+              Text(
+                title,
+                style: textTheme.titleLarge,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: AppSpacing.xs),
+              Text(
+                message,
+                style: textTheme.bodyMedium?.copyWith(
+                  color: palette.textSecondary,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              if (action != null) ...[
+                const SizedBox(height: AppSpacing.lg),
+                action!,
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

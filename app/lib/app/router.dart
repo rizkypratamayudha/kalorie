@@ -20,6 +20,7 @@ import '../features/diary/presentation/home_page.dart';
 import '../features/foods/food_format.dart';
 import '../features/foods/presentation/custom_food_page.dart';
 import '../features/foods/presentation/food_search_page.dart';
+import '../features/foods/presentation/recipe_builder_page.dart';
 import '../features/insights/presentation/history_page.dart';
 import '../features/legal/legal_content.dart';
 import '../features/legal/legal_page.dart';
@@ -70,7 +71,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final isLogin = location == '/masuk';
       final isOnboarding = location == '/onboarding';
       final isResetPassword = location == '/reset-password';
-      final isDevRoute = location.startsWith('/dev/');
+      final isDevRoute = kDebugMode && location.startsWith('/dev/');
       final isLegalRoute = location.startsWith('/legal/');
 
       final session = sessionNotifier.value;
@@ -256,6 +257,10 @@ final routerProvider = Provider<GoRouter>((ref) {
           );
         },
       ),
+      GoRoute(
+        path: '/catat/resep',
+        builder: (context, state) => const RecipeBuilderPage(),
+      ),
       // Legal documents are public so they can be read from the login screen
       // and from the account screen alike.
       GoRoute(
@@ -278,22 +283,24 @@ final routerProvider = Provider<GoRouter>((ref) {
         builder: (context, state) =>
             const LegalPage(document: legalLicensesDocument),
       ),
-      GoRoute(
-        path: '/dev/components',
-        builder: (context, state) => const ComponentsPage(),
-      ),
-      // Isolated visual-direction lab ("Fuel"). Public dev route, no session
-      // or database needed: /dev/designlab/fuel?screen=…&theme=…
-      GoRoute(
-        path: '/dev/designlab/fuel',
-        builder: (context, state) {
-          final params = state.uri.queryParameters;
-          return FuelDesignLabPage(
-            initialScreen: FuelLabScreen.parse(params['screen']),
-            initialTheme: FuelLabTheme.parse(params['theme']),
-          );
-        },
-      ),
+      if (kDebugMode) ...[
+        GoRoute(
+          path: '/dev/components',
+          builder: (context, state) => const ComponentsPage(),
+        ),
+        // Isolated visual-direction lab ("Fuel"). Public dev route, no session
+        // or database needed: /dev/designlab/fuel?screen=…&theme=…
+        GoRoute(
+          path: '/dev/designlab/fuel',
+          builder: (context, state) {
+            final params = state.uri.queryParameters;
+            return FuelDesignLabPage(
+              initialScreen: FuelLabScreen.parse(params['screen']),
+              initialTheme: FuelLabTheme.parse(params['theme']),
+            );
+          },
+        ),
+      ],
     ],
   );
 

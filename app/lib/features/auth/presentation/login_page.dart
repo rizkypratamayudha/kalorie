@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/auth_providers.dart';
 import '../../../core/auth/auth_repository.dart';
 import '../../../core/theme/app_tokens.dart';
+import '../../../core/ui/neo_widgets.dart';
 import '../../legal/legal_content.dart';
 import '../../legal/legal_page.dart';
 
@@ -173,30 +174,36 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(AppSpacing.xl),
+            padding: const EdgeInsets.all(AppSpacing.lg),
             child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 420),
-              child: AutofillGroup(
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Center(
-                        child: Container(
-                          width: 60,
-                          height: 60,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: palette.primary,
-                          ),
-                          child: Icon(
-                            Icons.local_fire_department_rounded,
-                            size: 32,
-                            color: palette.onPrimary,
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: NeoSurface(
+                borderColor: palette.borderStrong,
+                borderWidth: AppBorderWidth.regular,
+                shadowOffset: AppElevation.lg,
+                radius: AppRadius.lg,
+                padding: const EdgeInsets.all(AppSpacing.xl),
+                child: AutofillGroup(
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: NeoSurface(
+                            backgroundColor: palette.primary,
+                            borderColor: palette.borderStrong,
+                            borderWidth: AppBorderWidth.regular,
+                            shadowOffset: 3,
+                            radius: AppRadius.lg,
+                            padding: const EdgeInsets.all(14),
+                            child: Icon(
+                              Icons.local_fire_department_rounded,
+                              size: 32,
+                              color: palette.onPrimary,
+                            ),
                           ),
                         ),
-                      ),
                       const SizedBox(height: AppSpacing.md),
                       Text(
                         'Kaloriku',
@@ -291,84 +298,117 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                       if (_info != null)
                         _MessageBox(message: _info!, color: palette.success),
                       const SizedBox(height: AppSpacing.lg),
-                      SizedBox(
-                        height: 48,
-                        child: FilledButton(
-                          key: const Key('login-submit'),
-                          onPressed: _loading ? null : _submit,
-                          child: _loading
-                              ? SizedBox(
-                                  width: 20,
-                                  height: 20,
-                                  child: CircularProgressIndicator(
-                                    strokeWidth: 2,
-                                    color: palette.onPrimary,
-                                  ),
-                                )
-                              : Text(isSignIn ? 'Masuk' : 'Daftar'),
+                        NeoPressable(
+                          enabled: !_loading,
+                          pressDepth: 2,
+                          child: Container(
+                            height: 50,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              boxShadow: !_loading
+                                  ? [
+                                      BoxShadow(
+                                        color: palette.shadow,
+                                        offset: const Offset(3, 3),
+                                        blurRadius: 0,
+                                      ),
+                                    ]
+                                  : null,
+                            ),
+                            child: FilledButton(
+                              key: const Key('login-submit'),
+                              onPressed: _loading ? null : _submit,
+                              child: _loading
+                                  ? SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: palette.onPrimary,
+                                      ),
+                                    )
+                                  : Text(isSignIn ? 'Masuk' : 'Daftar'),
+                            ),
+                          ),
                         ),
-                      ),
-                      if (googleEnabled) ...[
-                        const SizedBox(height: AppSpacing.md),
-                        Row(
-                          children: [
-                            const Expanded(child: Divider()),
-                            Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.sm,
-                              ),
-                              child: Text(
-                                'atau',
-                                style: textTheme.bodySmall?.copyWith(
-                                  color: palette.textSecondary,
+                        if (googleEnabled) ...[
+                          const SizedBox(height: AppSpacing.md),
+                          Row(
+                            children: [
+                              const Expanded(child: Divider()),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                ),
+                                child: Text(
+                                  'atau',
+                                  style: textTheme.bodySmall?.copyWith(
+                                    color: palette.textSecondary,
+                                  ),
                                 ),
                               ),
+                              const Expanded(child: Divider()),
+                            ],
+                          ),
+                          const SizedBox(height: AppSpacing.md),
+                          NeoPressable(
+                            enabled: !_loading,
+                            pressDepth: 1.5,
+                            child: Container(
+                              height: 48,
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(12),
+                                boxShadow: !_loading
+                                    ? [
+                                        BoxShadow(
+                                          color: palette.shadow,
+                                          offset: const Offset(2, 2),
+                                          blurRadius: 0,
+                                        ),
+                                      ]
+                                    : null,
+                              ),
+                              child: OutlinedButton(
+                                key: const Key('login-google'),
+                                onPressed: _loading ? null : _signInWithGoogle,
+                                child: const Text('Lanjut dengan Google'),
+                              ),
                             ),
-                            const Expanded(child: Divider()),
+                          ),
+                        ],
+                        const SizedBox(height: AppSpacing.lg),
+                        Wrap(
+                          alignment: WrapAlignment.center,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          children: [
+                            Text(
+                              'Dengan melanjutkan, kamu menyetujui ',
+                              style: textTheme.bodySmall,
+                            ),
+                            _LegalTextLink(
+                              key: const Key('login-terms-link'),
+                              label: 'Ketentuan Layanan',
+                              onTap: () => _openLegal(
+                                context,
+                                '/legal/terms',
+                                legalTermsDocument,
+                              ),
+                            ),
+                            Text(' dan ', style: textTheme.bodySmall),
+                            _LegalTextLink(
+                              key: const Key('login-privacy-link'),
+                              label: 'Kebijakan Privasi',
+                              onTap: () => _openLegal(
+                                context,
+                                '/legal/privacy',
+                                legalPrivacyDocument,
+                              ),
+                            ),
+                            Text('.', style: textTheme.bodySmall),
                           ],
                         ),
-                        const SizedBox(height: AppSpacing.md),
-                        SizedBox(
-                          height: 48,
-                          child: OutlinedButton(
-                            key: const Key('login-google'),
-                            onPressed: _loading ? null : _signInWithGoogle,
-                            child: const Text('Lanjut dengan Google'),
-                          ),
-                        ),
                       ],
-                      const SizedBox(height: AppSpacing.lg),
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        children: [
-                          Text(
-                            'Dengan melanjutkan, kamu menyetujui ',
-                            style: textTheme.bodySmall,
-                          ),
-                          _LegalTextLink(
-                            key: const Key('login-terms-link'),
-                            label: 'Ketentuan Layanan',
-                            onTap: () => _openLegal(
-                              context,
-                              '/legal/terms',
-                              legalTermsDocument,
-                            ),
-                          ),
-                          Text(' dan ', style: textTheme.bodySmall),
-                          _LegalTextLink(
-                            key: const Key('login-privacy-link'),
-                            label: 'Kebijakan Privasi',
-                            onTap: () => _openLegal(
-                              context,
-                              '/legal/privacy',
-                              legalPrivacyDocument,
-                            ),
-                          ),
-                          Text('.', style: textTheme.bodySmall),
-                        ],
-                      ),
-                    ],
+                    ),
                   ),
                 ),
               ),

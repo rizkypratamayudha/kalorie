@@ -4,6 +4,7 @@ import '../../core/db/app_database.dart';
 import '../../core/db/enums.dart';
 import 'food_groups.dart';
 import 'food_models.dart';
+import 'food_search_matcher.dart';
 
 /// Read-side queries of the food catalog, favorites and recent foods.
 ///
@@ -14,11 +15,6 @@ class FoodRepository {
 
   final AppDatabase _db;
 
-  /// Catalog scan cap used when a group filter needs every matching row. The
-  /// bundled catalog has ~1.2k rows, so scanning it in memory stays fast and
-  /// fully offline.
-  static const int _groupScanLimit = 5000;
-
   /// Maximum number of search results returned when filtering by a group.
   static const int _groupedSearchLimit = 100;
 
@@ -27,11 +23,11 @@ class FoodRepository {
 
   /// Searches `foods_user` (current user) and `foods_global` by name.
   ///
-  /// The user's own foods come first, then the shared catalog; both groups are
-  /// sorted by name (the DAO ordering). Empty queries return an empty list.
-  /// When [group] is not [FoodGroup.all], results are filtered to that group;
-  /// the SQL scan is widened first so rows outside the first 20 matches are not
-  /// missed before the group filter is applied.
+  /// Uses [FoodSearchMatcher] over the local catalog so Indonesian synonyms
+  /// (`telor` -> `telur`, `mi` -> `mie`, `nasi putih` -> `nasi`), unordered
+  /// multi-word queries (`ayam daging`), and small typos all find relevant
+  /// results offline, ranked by relevance (exact -> prefix -> substring ->
+  /// multi-token -> synonym -> typo), with user foods prioritised on ties.
   Future<List<FoodItem>> search({
     required String userId,
     required String query,
@@ -41,34 +37,53 @@ class FoodRepository {
     final trimmed = query.trim();
     if (trimmed.isEmpty) return const [];
 
-    final scanLimit = group.isAll ? limit : _groupScanLimit;
-    final globalRows = await _db.foodDao.searchGlobalFoods(
-      trimmed,
-      limit: scanLimit,
-    );
-    final userRows = await _db.foodDao.searchUserFoods(
-      userId,
-      trimmed,
-      limit: scanLimit,
-    );
+    final globalRows = await (_db.select(
+      _db.foodsGlobal,
+    )..where((row) => row.deletedAt.isNull())).get();
+    final userRows = await (_db.select(
+      _db.foodsUser,
+    )..where((row) => row.userId.equals(userId) & row.deletedAt.isNull())).get();
 
-    final seen = <String>{};
-    final merged = <FoodItem>[];
     bool matchesGroup(FoodItem item) =>
         group.isAll || foodGroupForFood(item) == group;
 
+    final scored = <({FoodItem item, int score, bool isUser})>[];
+    final seen = <String>{};
+
     for (final row in userRows) {
       final item = FoodItem.fromUser(row);
-      if (matchesGroup(item) && seen.add(item.key)) merged.add(item);
+      if (!matchesGroup(item)) continue;
+      final score = FoodSearchMatcher.score(trimmed, item.name);
+      if (score > 0 && seen.add(item.key)) {
+        scored.add((item: item, score: score, isUser: true));
+      }
     }
     for (final row in globalRows) {
       final item = FoodItem.fromGlobal(row);
-      if (matchesGroup(item) && seen.add(item.key)) merged.add(item);
+      if (!matchesGroup(item)) continue;
+      final score = FoodSearchMatcher.score(trimmed, item.name);
+      if (score > 0 && seen.add(item.key)) {
+        scored.add((item: item, score: score, isUser: false));
+      }
     }
-    if (!group.isAll && merged.length > _groupedSearchLimit) {
-      return merged.sublist(0, _groupedSearchLimit);
-    }
-    return merged;
+
+    scored.sort((a, b) {
+      // Preserve user-created foods first when both match strongly, otherwise
+      // rank strictly by match relevance score, then alphabetically.
+      final aTier = a.score ~/ 100;
+      final bTier = b.score ~/ 100;
+      if (a.isUser != b.isUser && (aTier >= 7 && bTier >= 7)) {
+        return a.isUser ? -1 : 1;
+      }
+      final byScore = b.score.compareTo(a.score);
+      if (byScore != 0) return byScore;
+      if (a.isUser != b.isUser) return a.isUser ? -1 : 1;
+      return a.item.name.toLowerCase().compareTo(b.item.name.toLowerCase());
+    });
+
+    final cap = group.isAll ? limit : _groupedSearchLimit;
+    final items = [for (final entry in scored.take(cap)) entry.item];
+    return items;
   }
 
   /// All live foods of [userId] and the shared catalog that belong to [group],

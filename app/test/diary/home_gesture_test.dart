@@ -77,4 +77,40 @@ void main() {
       'Hari ini',
     );
   });
+
+  testWidgets('7-day calendar strip switches day and jump-today returns to today', (
+    tester,
+  ) async {
+    useTallSurface(tester);
+    final harness = DiaryHarness();
+    addTearDown(harness.dispose);
+    await seedProfile(harness.db);
+
+    await tester.pumpWidget(harness.buildHome());
+    await tester.pumpAndSettle();
+
+    final today = dayOnly(DateTime.now());
+    final twoDaysAgo = DateTime(today.year, today.month, today.day - 2);
+
+    expect(find.byKey(const Key('diary-week-strip')), findsOneWidget);
+    expect(find.byKey(const Key('diary-jump-today')), findsNothing);
+
+    await tester.tap(find.byKey(Key('diary-week-day-${dayKey(twoDaysAgo)}')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('diary-day-label'))).data,
+      formatDiaryDate(twoDaysAgo),
+    );
+    expect(find.byKey(const Key('diary-jump-today')), findsOneWidget);
+
+    await tester.tap(find.byKey(const Key('diary-jump-today')));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(const Key('diary-day-label'))).data,
+      'Hari ini',
+    );
+    expect(find.byKey(const Key('diary-jump-today')), findsNothing);
+  });
 }

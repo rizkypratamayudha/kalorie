@@ -16,6 +16,19 @@ abstract final class AppRadius {
   static const double pill = 999;
 }
 
+abstract final class AppBorderWidth {
+  static const double thin = 1.5;
+  static const double regular = 2.0;
+  static const double thick = 2.5;
+}
+
+abstract final class AppElevation {
+  static const double none = 0.0;
+  static const double sm = 2.0;
+  static const double md = 4.0;
+  static const double lg = 6.0;
+}
+
 abstract final class AppDuration {
   static const Duration fast = Duration(milliseconds: 150);
   static const Duration normal = Duration(milliseconds: 250);
@@ -32,6 +45,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     required this.background,
     required this.surface,
     required this.outline,
+    required this.border,
+    required this.borderStrong,
+    required this.shadow,
     required this.textPrimary,
     required this.textSecondary,
     required this.success,
@@ -54,6 +70,12 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color background;
   final Color surface;
   final Color outline;
+
+  /// Neo-Brutalist crisp structural borders and zero-blur offset shadow color.
+  final Color border;
+  final Color borderStrong;
+  final Color shadow;
+
   final Color textPrimary;
   final Color textSecondary;
   final Color success;
@@ -63,8 +85,8 @@ class AppPalette extends ThemeExtension<AppPalette> {
   final Color carb;
   final Color fat;
 
-  // Visual direction "A — Fuel": bone background, single warm surface, lime
-  // as the one accent, near-black ink. Light and dark are tuned separately.
+  // Visual direction "Neo-Brutalist Fuel": bone background, warm surface,
+  // crisp ink borders, zero-blur hard shadows, and acid lime as the one accent.
   static const AppPalette light = AppPalette(
     primary: Color(0xFFC6F24E),
     onPrimary: Color(0xFF12110D),
@@ -74,6 +96,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: Color(0xFFF3F0E8),
     surface: Color(0xFFFFFDF7),
     outline: Color(0xFFDED8C8),
+    border: Color(0xFF12110D),
+    borderStrong: Color(0xFF12110D),
+    shadow: Color(0xFF12110D),
     textPrimary: Color(0xFF12110D),
     textSecondary: Color(0xFF6B675C),
     success: Color(0xFF1F8A4C),
@@ -93,6 +118,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     background: Color(0xFF0D0C0A),
     surface: Color(0xFF17150F),
     outline: Color(0xFF2A2720),
+    border: Color(0xFF3E3A2F),
+    borderStrong: Color(0xFFF5F1E6),
+    shadow: Color(0xFF2D2A20),
     textPrimary: Color(0xFFF5F1E6),
     textSecondary: Color(0xFF9B9688),
     success: Color(0xFF4ADE80),
@@ -113,6 +141,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
     Color? background,
     Color? surface,
     Color? outline,
+    Color? border,
+    Color? borderStrong,
+    Color? shadow,
     Color? textPrimary,
     Color? textSecondary,
     Color? success,
@@ -131,6 +162,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: background ?? this.background,
       surface: surface ?? this.surface,
       outline: outline ?? this.outline,
+      border: border ?? this.border,
+      borderStrong: borderStrong ?? this.borderStrong,
+      shadow: shadow ?? this.shadow,
       textPrimary: textPrimary ?? this.textPrimary,
       textSecondary: textSecondary ?? this.textSecondary,
       success: success ?? this.success,
@@ -160,6 +194,9 @@ class AppPalette extends ThemeExtension<AppPalette> {
       background: Color.lerp(background, other.background, t)!,
       surface: Color.lerp(surface, other.surface, t)!,
       outline: Color.lerp(outline, other.outline, t)!,
+      border: Color.lerp(border, other.border, t)!,
+      borderStrong: Color.lerp(borderStrong, other.borderStrong, t)!,
+      shadow: Color.lerp(shadow, other.shadow, t)!,
       textPrimary: Color.lerp(textPrimary, other.textPrimary, t)!,
       textSecondary: Color.lerp(textSecondary, other.textSecondary, t)!,
       success: Color.lerp(success, other.success, t)!,

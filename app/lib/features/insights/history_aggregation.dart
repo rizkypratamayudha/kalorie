@@ -72,6 +72,21 @@ HistoryChartScale historyChartScale(double highest) {
   return HistoryChartScale(maxY: maxY, interval: maxY / 2);
 }
 
+/// Aggregated contribution of one food name across a [HistorySummary] range.
+class TopFoodContributor {
+  const TopFoodContributor({
+    required this.name,
+    required this.count,
+    required this.totalKcal,
+    required this.totalProtein,
+  });
+
+  final String name;
+  final int count;
+  final double totalKcal;
+  final double totalProtein;
+}
+
 /// Aggregation of the diary entries of one [InsightsRange], ending on today.
 ///
 /// Days without entries are kept in [days] with empty totals and
@@ -86,6 +101,8 @@ class HistorySummary {
     required this.targetProtein,
     required this.targetCarb,
     required this.targetFat,
+    this.topByKcal = const <TopFoodContributor>[],
+    this.topByProtein = const <TopFoodContributor>[],
   });
 
   final InsightsRange range;
@@ -97,6 +114,25 @@ class HistorySummary {
   final double targetProtein;
   final double targetCarb;
   final double targetFat;
+
+  /// Up to five foods contributing the most calories in the range.
+  final List<TopFoodContributor> topByKcal;
+
+  /// Up to five foods contributing the most protein in the range.
+  final List<TopFoodContributor> topByProtein;
+
+  /// Number of logged days within 105% of [targetKcal] (or all logged days
+  /// when no calorie target is set).
+  int get onTargetDayCount {
+    if (targetKcal <= 0) return loggedDayCount;
+    var count = 0;
+    for (final day in days) {
+      if (day.hasData && day.totals.kcal <= targetKcal * 1.05) {
+        count++;
+      }
+    }
+    return count;
+  }
 
   /// Days that have at least one logged entry, oldest first.
   List<DayIntake> get loggedDays => <DayIntake>[
@@ -187,6 +223,7 @@ HistorySummary aggregateHistory({
   final carb = List<double>.filled(range.days, 0);
   final fat = List<double>.filled(range.days, 0);
   final counts = List<int>.filled(range.days, 0);
+  final foodAgg = <String, _FoodAccum>{};
 
   for (final entry in entries) {
     if (entry.deletedAt != null) continue;
@@ -197,7 +234,42 @@ HistorySummary aggregateHistory({
     carb[index] += entry.carb;
     fat[index] += entry.fat;
     counts[index] += 1;
+
+    final displayName = entry.nameSnapshot.trim();
+    if (displayName.isNotEmpty) {
+      final norm = displayName.toLowerCase();
+      final acc = foodAgg.putIfAbsent(norm, () => _FoodAccum(displayName));
+      acc.count += 1;
+      acc.kcal += entry.kcal;
+      acc.protein += entry.protein;
+    }
   }
+
+  final contributors = <TopFoodContributor>[
+    for (final acc in foodAgg.values)
+      TopFoodContributor(
+        name: acc.name,
+        count: acc.count,
+        totalKcal: acc.kcal,
+        totalProtein: acc.protein,
+      ),
+  ];
+
+  final byKcal = <TopFoodContributor>[
+    for (final item in contributors)
+      if (item.totalKcal > 0) item,
+  ]..sort((a, b) {
+      final cmp = b.totalKcal.compareTo(a.totalKcal);
+      return cmp != 0 ? cmp : a.name.compareTo(b.name);
+    });
+
+  final byProtein = <TopFoodContributor>[
+    for (final item in contributors)
+      if (item.totalProtein > 0) item,
+  ]..sort((a, b) {
+      final cmp = b.totalProtein.compareTo(a.totalProtein);
+      return cmp != 0 ? cmp : a.name.compareTo(b.name);
+    });
 
   return HistorySummary(
     range: range,
@@ -218,5 +290,16 @@ HistorySummary aggregateHistory({
     targetProtein: targetProtein,
     targetCarb: targetCarb,
     targetFat: targetFat,
+    topByKcal: List<TopFoodContributor>.unmodifiable(byKcal.take(5)),
+    topByProtein: List<TopFoodContributor>.unmodifiable(byProtein.take(5)),
   );
+}
+
+class _FoodAccum {
+  _FoodAccum(this.name);
+
+  final String name;
+  int count = 0;
+  double kcal = 0;
+  double protein = 0;
 }

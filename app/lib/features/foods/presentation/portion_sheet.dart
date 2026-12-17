@@ -15,6 +15,7 @@ import '../../../core/ui/primary_button.dart';
 import '../food_format.dart';
 import '../food_models.dart';
 import '../food_providers.dart';
+import '../food_servings_fallback.dart';
 
 /// Result returned by [showPortionSheet].
 class PortionSheetResult {
@@ -76,13 +77,17 @@ Future<PortionSheetResult?> showPortionSheet(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     builder: (sheetContext) {
+      final explicitServings = servings ?? food?.servings ?? const <FoodServing>[];
+      final resolvedServings = explicitServings.isNotEmpty
+          ? explicitServings
+          : (food != null ? suggestIndonesianServings(food) : const <FoodServing>[]);
       return _PortionSheet(
         userId: userId,
         food: food,
         entry: entry,
         initialMeal: initialMeal,
         loggedDate: loggedDate,
-        servings: servings ?? food?.servings ?? const [],
+        servings: resolvedServings,
         source: source,
       );
     },
@@ -274,6 +279,12 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
 
   double get _previewFat => _preview((e) => e.fat, widget.food?.fat100g ?? 0);
 
+  double? get _previewFiber {
+    final fiber100g = widget.food?.fiber100g;
+    if (fiber100g == null) return null;
+    return fiber100g * _grams / 100;
+  }
+
   void _startGramEdit() {
     if (_saving || !_unit.isGram) return;
     final text = _grams.round().toString();
@@ -348,8 +359,23 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
       next = (maxQty / unit.step).floor() * unit.step;
     }
     next = (next * 100).round() / 100;
+    HapticFeedback.selectionClick();
     setState(() {
       _quantity = next;
+      _editingGrams = false;
+      _gramInputError = null;
+      _error = null;
+    });
+  }
+
+  void _applyPreset(double qty) {
+    if (_saving) return;
+    HapticFeedback.selectionClick();
+    if (_editingGrams) {
+      _gramFocus.unfocus();
+    }
+    setState(() {
+      _quantity = qty;
       _editingGrams = false;
       _gramInputError = null;
       _error = null;
@@ -375,6 +401,7 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
     } else {
       next = target.min;
     }
+    HapticFeedback.selectionClick();
     setState(() {
       _selectedUnit = index;
       _quantity = (next * 100).round() / 100;
@@ -656,7 +683,12 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
                           foregroundColor: palette.textPrimary,
                           disabledForegroundColor: palette.textSecondary
                               .withValues(alpha: 0.4),
-                          side: BorderSide(color: palette.outline, width: 1.5),
+                          side: BorderSide(
+                            color: _saving
+                                ? palette.outline
+                                : palette.borderStrong,
+                            width: AppBorderWidth.regular,
+                          ),
                         ),
                         icon: const Icon(Icons.remove),
                       ),
@@ -816,14 +848,51 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
                           foregroundColor: palette.textPrimary,
                           disabledForegroundColor: palette.textSecondary
                               .withValues(alpha: 0.4),
-                          side: BorderSide(color: palette.outline, width: 1.5),
+                          side: BorderSide(
+                            color: _saving
+                                ? palette.outline
+                                : palette.borderStrong,
+                            width: AppBorderWidth.regular,
+                          ),
                         ),
                         icon: const Icon(Icons.add),
                       ),
                     ],
                   ),
+                  const SizedBox(height: AppSpacing.sm),
+                  Wrap(
+                    key: const Key('portion-presets'),
+                    alignment: WrapAlignment.center,
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    children: [
+                      for (final preset in (_unit.isGram
+                          ? const <double>[50, 100, 150, 200]
+                          : const <double>[0.5, 1, 1.5, 2]))
+                        ChoiceChip(
+                          key: Key(
+                            'portion-preset-${preset == preset.roundToDouble() ? preset.round() : preset}',
+                          ),
+                          visualDensity: VisualDensity.compact,
+                          label: Text(
+                            _unit.isGram
+                                ? '${preset.round()} g'
+                                : formatQuantity(preset),
+                          ),
+                          selected: (_quantity - preset).abs() < 0.01,
+                          onSelected: _saving
+                              ? null
+                              : (_) => _applyPreset(preset),
+                        ),
+                    ],
+                  ),
                   const SizedBox(height: AppSpacing.md),
                   AppCard(
+                    backgroundColor: palette.primaryContainer,
+                    borderColor: palette.borderStrong,
+                    borderWidth: AppBorderWidth.regular,
+                    shadowOffset: 3,
+                    radius: AppRadius.md,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -841,6 +910,17 @@ class _PortionSheetState extends ConsumerState<_PortionSheet> {
                           key: const Key('portion-macros'),
                           style: textTheme.bodySmall,
                         ),
+                        if (_previewFiber != null) ...[
+                          const SizedBox(height: 2),
+                          Text(
+                            'Serat ${formatQuantity(_previewFiber!)} g',
+                            key: const Key('portion-fiber'),
+                            style: textTheme.bodySmall?.copyWith(
+                              color: palette.success,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ],
                       ],
                     ),
                   ),

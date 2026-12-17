@@ -8,14 +8,23 @@ Calorie counter for Indonesian food. Flutter PWA first, native apps later from t
 
 ## Status
 
-Fase 0 in progress: repository scaffold, app shell, design system, and the local Supabase stack
-are ready. Product and technical decisions live in the planning docs at
-`C:\Users\Intikom\.opencode\plan`:
+Live MVP+ deployed as a local-first Flutter Web PWA with Supabase Cloud sync, Astro marketing/legal
+landing site, and automated CI. Key implemented capabilities:
 
-- `prd.md` — product requirements
-- `tech-stack.md` — architecture, database, API, sync, PWA
-- `implementation-plan.md` — phased tasks and acceptance criteria
-- `ui-design.md` — design system and screen specs
+- **Daily diary**: 7-day calendar strip, swipe day switching, swipe-to-delete with undo, copy
+  yesterday, streak & rolling 7-day recap, daily notes, water tracker, fiber tracking, and shareable
+  daily summary card.
+- **Indonesian food logging**: offline-first search with Indonesian synonyms & typo tolerance,
+  automatic URT serving suggestions, quick-add calories, saved meals, multi-ingredient recipe
+  builder, custom foods, barcode scanner (Open Food Facts + cache), and AI photo estimation
+  (Gemini).
+- **Activity, weight & insights**: MET-based calories-out tracking, weight trend chart with 7-day
+  moving average + goal projection, 7/30-day calorie history, adherence heatmap, and top calorie /
+  protein contributors.
+- **Account & privacy**: email/password, Google OAuth, password reset, JSON/CSV export, cascade
+  account deletion, light/dark Fuel theme, and responsive desktop/mobile navigation.
+
+See [`docs/deploy.md`](docs/deploy.md) for the pre-launch security, legal, and data checklist.
 
 ## Repository layout
 

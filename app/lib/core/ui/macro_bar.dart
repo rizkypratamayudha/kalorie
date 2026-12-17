@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/app_typography.dart';
 
 class MacroBar extends StatelessWidget {
   const MacroBar({
@@ -32,10 +33,30 @@ class MacroBar extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(label, style: textTheme.labelLarge),
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    width: 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: color,
+                      borderRadius: BorderRadius.circular(2),
+                      border: Border.all(color: palette.border, width: 1),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Text(label, style: textTheme.labelLarge),
+                ],
+              ),
               Text(
                 '$valueText / $targetText g',
-                style: textTheme.labelMedium,
+                style: textTheme.labelMedium?.copyWith(
+                  fontFamily: AppTypography.displayFontFamily,
+                  fontWeight: FontWeight.w700,
+                  color: palette.textPrimary,
+                  fontFeatures: AppTypography.tabularFigures,
+                ),
               ),
             ],
           ),
@@ -43,19 +64,32 @@ class MacroBar extends StatelessWidget {
           LayoutBuilder(
             builder: (context, constraints) {
               return Container(
-                height: 8,
+                height: 10,
+                clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: palette.outline.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(AppRadius.pill),
+                  color: palette.background,
+                  borderRadius: BorderRadius.circular(6),
+                  border: Border.all(
+                    color: palette.border,
+                    width: AppBorderWidth.thin,
+                  ),
                 ),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: SizedBox(
                     width: constraints.maxWidth * fraction,
-                    child: Container(
+                    height: double.infinity,
+                    child: DecoratedBox(
                       decoration: BoxDecoration(
                         color: color,
-                        borderRadius: BorderRadius.circular(AppRadius.pill),
+                        border: fraction > 0.02 && fraction < 0.99
+                            ? Border(
+                                right: BorderSide(
+                                  color: palette.border,
+                                  width: AppBorderWidth.thin,
+                                ),
+                              )
+                            : null,
                       ),
                     ),
                   ),

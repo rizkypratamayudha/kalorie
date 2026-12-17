@@ -68,9 +68,13 @@ abstract final class AppTheme {
           foregroundColor: palette.onPrimary,
           disabledBackgroundColor: palette.outline,
           disabledForegroundColor: palette.textSecondary,
+          side: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
           textStyle: labelStyle,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
@@ -78,18 +82,22 @@ abstract final class AppTheme {
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, 48),
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          backgroundColor: palette.surface,
           foregroundColor: palette.textPrimary,
           disabledForegroundColor: palette.textSecondary.withValues(
             alpha: 0.55,
           ),
-          side: BorderSide(color: palette.textPrimary, width: 1.5),
+          side: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
           textStyle: labelStyle.copyWith(
             fontSize: 14,
             height: 20 / 14,
             letterSpacing: 0,
           ),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(12),
           ),
         ),
       ),
@@ -117,7 +125,12 @@ abstract final class AppTheme {
           shape: WidgetStatePropertyAll(
             RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           ),
-          side: WidgetStatePropertyAll(BorderSide(color: palette.outline)),
+          side: WidgetStatePropertyAll(
+            BorderSide(
+              color: palette.borderStrong,
+              width: AppBorderWidth.regular,
+            ),
+          ),
           backgroundColor: WidgetStateProperty.resolveWith((states) {
             if (states.contains(WidgetState.disabled)) return palette.surface;
             if (states.contains(WidgetState.selected)) {
@@ -158,7 +171,7 @@ abstract final class AppTheme {
         disabledColor: palette.surface,
         showCheckmark: false,
         checkmarkColor: isDark ? palette.onPrimary : palette.primary,
-        side: BorderSide(color: palette.outline),
+        side: BorderSide(color: palette.border, width: AppBorderWidth.thin),
         shape: const StadiumBorder(),
         padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
         labelPadding: const EdgeInsets.symmetric(horizontal: 4),
@@ -204,11 +217,11 @@ abstract final class AppTheme {
         ),
         prefixIconColor: palette.textSecondary,
         suffixIconColor: palette.textSecondary,
-        border: _inputBorder(palette.outline, 1),
-        enabledBorder: _inputBorder(palette.outline, 1),
-        focusedBorder: _inputBorder(ink, 2),
-        errorBorder: _inputBorder(palette.danger, 1.5),
-        focusedErrorBorder: _inputBorder(palette.danger, 2),
+        border: _inputBorder(palette.border, AppBorderWidth.thin),
+        enabledBorder: _inputBorder(palette.border, AppBorderWidth.thin),
+        focusedBorder: _inputBorder(palette.borderStrong, AppBorderWidth.thick),
+        errorBorder: _inputBorder(palette.danger, AppBorderWidth.regular),
+        focusedErrorBorder: _inputBorder(palette.danger, AppBorderWidth.thick),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: isDark ? palette.surface : ink,
@@ -224,18 +237,37 @@ abstract final class AppTheme {
         elevation: 0,
         behavior: SnackBarBehavior.floating,
         insetPadding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: isDark ? palette.borderStrong : palette.primary,
+            width: AppBorderWidth.regular,
+          ),
+        ),
       ),
       dividerTheme: DividerThemeData(color: palette.outline, thickness: 1),
       dialogTheme: DialogThemeData(
         backgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(16),
+          side: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
+        ),
       ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: palette.surface,
         modalBackgroundColor: palette.surface,
         surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
+          side: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
+        ),
       ),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: palette.surface,
@@ -316,7 +348,7 @@ abstract final class AppTheme {
 
   static OutlineInputBorder _inputBorder(Color color, double width) {
     return OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: BorderRadius.circular(12),
       borderSide: BorderSide(color: color, width: width),
     );
   }

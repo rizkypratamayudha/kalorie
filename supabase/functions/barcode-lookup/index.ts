@@ -18,7 +18,7 @@ const BARCODE_PATTERN = /^[0-9]{8,14}$/;
 const QUOTA_FEATURE = 'barcode';
 const QUOTA_LIMIT = 60;
 const OFF_TIMEOUT_MS = 8000;
-const OFF_USER_AGENT = 'Kalori/1.0 (local dev)';
+const OFF_USER_AGENT = 'Kaloriku/1.0 (+https://kaloriku.my.id)';
 const OFF_PRODUCT_URL = 'https://world.openfoodfacts.org/api/v2/product';
 
 interface OffProduct {

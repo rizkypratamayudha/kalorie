@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../theme/app_tokens.dart' show AppPaletteContext;
+import '../theme/app_tokens.dart' show AppBorderWidth, AppPaletteContext;
 
 /// Fuel-style illustrative food tile.
 ///
@@ -78,18 +78,24 @@ class FoodThumbnail extends StatelessWidget {
       );
     }
 
-    final radius = size <= 30 ? 9.0 : 13.0;
+    final radius = size <= 30 ? 7.0 : 10.0;
     return Semantics(
       image: true,
       label: 'Gambar $name',
       child: ExcludeSemantics(
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(radius),
-          child: SizedBox(
-            width: size,
-            height: size,
-            child: ColoredBox(color: background, child: content),
+        child: Container(
+          width: size,
+          height: size,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            color: background,
+            borderRadius: BorderRadius.circular(radius),
+            border: Border.all(
+              color: palette.border,
+              width: AppBorderWidth.thin,
+            ),
           ),
+          child: content,
         ),
       ),
     );

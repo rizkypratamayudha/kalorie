@@ -10,17 +10,22 @@ import '../../../core/db/enums.dart';
 import '../../../core/sync/sync_providers.dart';
 import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/ui/app_card.dart';
 import '../../../core/ui/empty_state.dart';
 import '../../../core/ui/food_thumbnail.dart';
 import '../../../core/ui/motion.dart';
+import '../../../core/ui/neo_widgets.dart';
 import '../../../core/ui/primary_button.dart';
 import '../../onboarding/onboarding_providers.dart';
+import '../../saved_meals/saved_meals.dart';
+import '../../saved_meals/saved_meals_providers.dart';
 import '../food_format.dart';
 import '../food_groups.dart';
 import '../food_models.dart';
 import '../food_providers.dart';
 import 'custom_food_page.dart';
 import 'portion_sheet.dart';
+import 'quick_calorie_sheet.dart';
 
 /// Full-screen food search (`/catat/cari?meal=<meal>&date=<yyyy-MM-dd>`).
 ///
@@ -68,6 +73,12 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
   late DateTime _day;
   late bool _showChooser;
   final Set<String> _quickAdding = <String>{};
+  final Map<String, double> _sessionEntries = <String, double>{};
+
+  int get _sessionAddedCount => _sessionEntries.length;
+
+  double get _sessionAddedKcal =>
+      _sessionEntries.values.fold<double>(0, (sum, kcal) => sum + kcal);
 
   @override
   void initState() {
@@ -138,6 +149,21 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
     setState(() => _group = group);
   }
 
+  Future<void> _openRecipeBuilder() async {
+    final router = GoRouter.maybeOf(context);
+    if (router == null) return;
+    final name = await router.push<String>('/catat/resep');
+    if (!mounted || name == null || name.trim().isEmpty) return;
+
+    final trimmed = name.trim();
+    _debounce?.cancel();
+    _controller.value = TextEditingValue(
+      text: trimmed,
+      selection: TextSelection.collapsed(offset: trimmed.length),
+    );
+    setState(() => _query = trimmed);
+  }
+
   Future<void> _openCustomFood() async {
     final router = GoRouter.maybeOf(context);
     if (router == null) return;
@@ -151,6 +177,37 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
       selection: TextSelection.collapsed(offset: trimmed.length),
     );
     setState(() => _query = trimmed);
+  }
+
+  Future<void> _openQuickCalorie() async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
+    if (_showChooser) {
+      setState(() => _showChooser = false);
+    }
+
+    final saved = await showQuickCalorieSheet(
+      context,
+      userId: userId,
+      initialMeal: _meal,
+      loggedDate: _day,
+    );
+    if (saved == null || !mounted) return;
+    setState(() => _sessionEntries[saved.id] = saved.kcal);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    messenger?.hideCurrentSnackBar();
+    messenger?.showSnackBar(
+      SnackBar(
+        content: Text(
+          '${saved.nameSnapshot} (${formatKcal(saved.kcal)}) ditambahkan',
+        ),
+        action: SnackBarAction(
+          key: const Key('snackbar-undo'),
+          label: 'Undo',
+          onPressed: () => unawaited(_undoEntry(saved.id)),
+        ),
+      ),
+    );
   }
 
   Future<void> _openPortion(FoodItem food) async {
@@ -168,6 +225,7 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
 
     final entry = result.entry;
     if (entry == null) return;
+    setState(() => _sessionEntries[entry.id] = entry.kcal);
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(
       SnackBar(
         content: Text(
@@ -236,6 +294,7 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
       );
       trigger();
       if (!mounted) return;
+      setState(() => _sessionEntries[saved.id] = saved.kcal);
       final portionText = portion.portionLabel ?? formatGrams(portion.qtyG);
       messenger?.hideCurrentSnackBar();
       messenger?.showSnackBar(
@@ -266,9 +325,95 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
     try {
       await writer.softDeleteEntry(entryId);
       trigger();
+      if (mounted && _sessionEntries.containsKey(entryId)) {
+        setState(() => _sessionEntries.remove(entryId));
+      }
     } catch (error) {
       debugPrint('FoodSearch: undo failed: $error');
     }
+  }
+
+  Future<void> _logSavedMeal(SavedMeal savedMeal) async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
+    if (!_quickAdding.add('saved:${savedMeal.id}')) return;
+
+    final repo = ref.read(savedMealsRepositoryProvider);
+    final trigger = ref.read(postWriteSyncTriggerProvider);
+    final messenger = ScaffoldMessenger.maybeOf(context);
+    try {
+      final created = await repo.logSavedMeal(
+        userId: userId,
+        savedMeal: savedMeal,
+        meal: _meal,
+        loggedDate: _day,
+      );
+      if (created.isEmpty) return;
+      trigger();
+      if (!mounted) return;
+      setState(() {
+        for (final entry in created) {
+          _sessionEntries[entry.id] = entry.kcal;
+        }
+      });
+      final ids = [for (final entry in created) entry.id];
+      messenger?.hideCurrentSnackBar();
+      messenger?.showSnackBar(
+        SnackBar(
+          content: Text(
+            'Paket "${savedMeal.name}" (${created.length} item) ditambahkan',
+          ),
+          action: SnackBarAction(
+            key: const Key('snackbar-undo'),
+            label: 'Undo',
+            onPressed: () => unawaited(_undoEntries(ids)),
+          ),
+        ),
+      );
+    } catch (error) {
+      debugPrint('FoodSearch: log saved meal failed: $error');
+      if (mounted) {
+        messenger?.showSnackBar(
+          const SnackBar(content: Text('Gagal mencatat paket. Coba lagi.')),
+        );
+      }
+    } finally {
+      _quickAdding.remove('saved:${savedMeal.id}');
+    }
+  }
+
+  Future<void> _undoEntries(List<String> ids) async {
+    final writer = ref.read(syncWriterProvider);
+    final trigger = ref.read(postWriteSyncTriggerProvider);
+    try {
+      var changed = false;
+      for (final id in ids) {
+        final ok = await writer.softDeleteEntry(id);
+        changed = changed || ok;
+      }
+      if (changed) trigger();
+      if (mounted) {
+        setState(() {
+          for (final id in ids) {
+            _sessionEntries.remove(id);
+          }
+        });
+      }
+    } catch (error) {
+      debugPrint('FoodSearch: undo saved meal failed: $error');
+    }
+  }
+
+  Future<void> _deleteSavedMeal(SavedMeal savedMeal) async {
+    final userId = ref.read(currentUserIdProvider);
+    if (userId == null) return;
+    await ref
+        .read(savedMealsRepositoryProvider)
+        .deleteMeal(userId: userId, mealId: savedMeal.id);
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      SnackBar(content: Text('Paket "${savedMeal.name}" dihapus')),
+    );
   }
 
   Future<void> _openEditFood(FoodItem food) async {
@@ -332,11 +477,18 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
         children: [
           Scaffold(
             backgroundColor: palette.background,
+            bottomNavigationBar: _sessionAddedCount > 0 && !_showChooser
+                ? _SessionSummaryBar(
+                    count: _sessionAddedCount,
+                    totalKcal: _sessionAddedKcal,
+                    onDone: () => Navigator.of(context).maybePop(),
+                  )
+                : null,
             body: SafeArea(
               bottom: false,
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
+                  constraints: const BoxConstraints(maxWidth: 720),
                   child: Column(
                     children: [
                       Padding(
@@ -351,6 +503,7 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
                           onBack: () => Navigator.of(context).maybePop(),
                           onScan: () => _openFlow('/catat/scan'),
                           onPhoto: () => _openFlow('/catat/foto'),
+                          onQuickCalorie: () => unawaited(_openQuickCalorie()),
                           selectedGroup: _group,
                           onSelectGroup: _selectGroup,
                         ),
@@ -361,9 +514,12 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
                                   ? _BrowseBody(
                                       onOpenFood: _openPortion,
                                       onQuickAdd: _quickAdd,
+                                      onLogSavedMeal: _logSavedMeal,
+                                      onDeleteSavedMeal: _deleteSavedMeal,
                                       onToggleFavorite: _toggleFavorite,
                                       onEditFood: _openEditFood,
                                       onAddCustom: _openCustomFood,
+                                      onBuildRecipe: _openRecipeBuilder,
                                     )
                                   : _GroupBrowseBody(
                                       group: _group,
@@ -388,36 +544,62 @@ class _FoodSearchPageState extends ConsumerState<FoodSearchPage> {
               ),
             ),
           ),
-          if (_showChooser)
+          if (_showChooser) ...[
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ColoredBox(
+                  color: Colors.black.withValues(alpha: 0.32),
+                ),
+              ),
+            ),
             Positioned(
               left: 0,
               right: 0,
               bottom: 0,
               child: Center(
                 child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 520),
-                  child: Material(
-                    color: palette.surface,
-                    elevation: 0,
-                    clipBehavior: Clip.antiAlias,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: const BorderRadius.vertical(
-                        top: Radius.circular(24),
-                      ),
-                      side: BorderSide(color: palette.outline),
-                    ),
-                    child: _CatatChooserSheet(
-                      onSearch: () {
+                  constraints: const BoxConstraints(maxWidth: 600),
+                  child: GestureDetector(
+                    onVerticalDragEnd: (details) {
+                      if ((details.primaryVelocity ?? 0) > 250) {
                         setState(() => _showChooser = false);
-                        _searchFocus.requestFocus();
-                      },
-                      onScan: () => _chooseCatatRoute('/catat/scan'),
-                      onPhoto: () => _chooseCatatRoute('/catat/foto'),
+                      }
+                    },
+                    child: Material(
+                      color: palette.surface,
+                      elevation: 0,
+                      clipBehavior: Clip.antiAlias,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: const BorderRadius.vertical(
+                          top: Radius.circular(24),
+                        ),
+                        side: BorderSide(
+                          color: palette.borderStrong,
+                          width: AppBorderWidth.regular,
+                        ),
+                      ),
+                      child: _CatatChooserSheet(
+                        onDismiss: () => setState(() => _showChooser = false),
+                        onSearch: () {
+                          setState(() => _showChooser = false);
+                          _searchFocus.requestFocus();
+                        },
+                        onScan: () => _chooseCatatRoute('/catat/scan'),
+                        onPhoto: () => _chooseCatatRoute('/catat/foto'),
+                        onQuickCalorie: () => unawaited(_openQuickCalorie()),
+                        onActivity: () {
+                          setState(() => _showChooser = false);
+                          GoRouter.maybeOf(context)?.pushReplacement(
+                            '/aktivitas',
+                          );
+                        },
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
+          ],
         ],
       ),
     );
@@ -436,6 +618,7 @@ class _SearchHeader extends StatelessWidget {
     required this.onBack,
     required this.onScan,
     required this.onPhoto,
+    required this.onQuickCalorie,
     required this.selectedGroup,
     required this.onSelectGroup,
   });
@@ -449,6 +632,7 @@ class _SearchHeader extends StatelessWidget {
   final VoidCallback onBack;
   final VoidCallback onScan;
   final VoidCallback onPhoto;
+  final VoidCallback onQuickCalorie;
   final FoodGroup selectedGroup;
   final ValueChanged<FoodGroup> onSelectGroup;
 
@@ -488,23 +672,32 @@ class _SearchHeader extends StatelessWidget {
           onClear: onClear,
         ),
         const SizedBox(height: 8),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.end,
-          children: [
-            OutlinedButton.icon(
-              key: const Key('food-search-scan'),
-              onPressed: onScan,
-              icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
-              label: const Text('Scan'),
-            ),
-            const SizedBox(width: 8),
-            OutlinedButton.icon(
-              key: const Key('food-search-photo'),
-              onPressed: onPhoto,
-              icon: const Icon(Icons.photo_camera_outlined, size: 20),
-              label: const Text('Foto'),
-            ),
-          ],
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          child: Row(
+            children: [
+              OutlinedButton.icon(
+                key: const Key('food-search-quick-kcal'),
+                onPressed: onQuickCalorie,
+                icon: const Icon(Icons.bolt_rounded, size: 20),
+                label: const Text('Kalori cepat'),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                key: const Key('food-search-scan'),
+                onPressed: onScan,
+                icon: const Icon(Icons.qr_code_scanner_rounded, size: 20),
+                label: const Text('Scan'),
+              ),
+              const SizedBox(width: 8),
+              OutlinedButton.icon(
+                key: const Key('food-search-photo'),
+                onPressed: onPhoto,
+                icon: const Icon(Icons.photo_camera_outlined, size: 20),
+                label: const Text('Foto'),
+              ),
+            ],
+          ),
         ),
         const SizedBox(height: 8),
         SingleChildScrollView(
@@ -562,53 +755,55 @@ class _SearchField extends StatelessWidget {
       color: palette.textSecondary,
       fontWeight: FontWeight.w500,
     );
-    return Container(
-      height: 52,
+    return NeoSurface(
+      borderColor: palette.borderStrong,
+      borderWidth: AppBorderWidth.regular,
+      shadowOffset: 3,
+      radius: AppRadius.md,
       padding: const EdgeInsets.symmetric(horizontal: 14),
-      decoration: BoxDecoration(
-        border: Border.all(color: palette.textPrimary, width: 2),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.search_rounded, size: 20, color: palette.textPrimary),
-          const SizedBox(width: 10),
-          Expanded(
-            child: TextField(
-              key: const Key('food-search-field'),
-              controller: controller,
-              focusNode: focusNode,
-              autofocus: autofocus,
-              cursorColor: palette.textPrimary,
-              cursorWidth: 1.6,
-              style: inputStyle,
-              textInputAction: TextInputAction.search,
-              onSubmitted: (_) => onSubmitted(),
-              decoration: InputDecoration(
-                isCollapsed: true,
-                filled: false,
-                border: InputBorder.none,
-                enabledBorder: InputBorder.none,
-                focusedBorder: InputBorder.none,
-                errorBorder: InputBorder.none,
-                focusedErrorBorder: InputBorder.none,
-                hintText: 'Cari makanan…',
-                hintStyle: hintStyle,
+      child: SizedBox(
+        height: 50,
+        child: Row(
+          children: [
+            Icon(Icons.search_rounded, size: 20, color: palette.textPrimary),
+            const SizedBox(width: 10),
+            Expanded(
+              child: TextField(
+                key: const Key('food-search-field'),
+                controller: controller,
+                focusNode: focusNode,
+                autofocus: autofocus,
+                cursorColor: palette.textPrimary,
+                cursorWidth: 1.6,
+                style: inputStyle,
+                textInputAction: TextInputAction.search,
+                onSubmitted: (_) => onSubmitted(),
+                decoration: InputDecoration(
+                  isCollapsed: true,
+                  filled: false,
+                  border: InputBorder.none,
+                  enabledBorder: InputBorder.none,
+                  focusedBorder: InputBorder.none,
+                  errorBorder: InputBorder.none,
+                  focusedErrorBorder: InputBorder.none,
+                  hintText: 'Cari makanan…',
+                  hintStyle: hintStyle,
+                ),
               ),
             ),
-          ),
-          if (query.isNotEmpty)
-            IconButton(
-              key: const Key('food-search-clear'),
-              tooltip: 'Hapus pencarian',
-              onPressed: onClear,
-              icon: const Icon(Icons.close, size: 20),
-              color: palette.textPrimary,
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
-              visualDensity: VisualDensity.compact,
-            ),
-        ],
+            if (query.isNotEmpty)
+              IconButton(
+                key: const Key('food-search-clear'),
+                tooltip: 'Hapus pencarian',
+                onPressed: onClear,
+                icon: const Icon(Icons.close, size: 20),
+                color: palette.textPrimary,
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 36, minHeight: 36),
+                visualDensity: VisualDensity.compact,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -617,14 +812,20 @@ class _SearchField extends StatelessWidget {
 /// "Catat" method chooser shown over the search page from the shell FAB.
 class _CatatChooserSheet extends StatelessWidget {
   const _CatatChooserSheet({
+    required this.onDismiss,
     required this.onSearch,
     required this.onScan,
     required this.onPhoto,
+    required this.onQuickCalorie,
+    required this.onActivity,
   });
 
+  final VoidCallback onDismiss;
   final VoidCallback onSearch;
   final VoidCallback onScan;
   final VoidCallback onPhoto;
+  final VoidCallback onQuickCalorie;
+  final VoidCallback onActivity;
 
   @override
   Widget build(BuildContext context) {
@@ -647,38 +848,84 @@ class _CatatChooserSheet extends StatelessWidget {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 4),
-            child: Text(
-              'Catat',
-              style: TextStyle(
-                fontFamily: AppTypography.displayFontFamily,
-                fontSize: 22,
-                height: 26 / 22,
-                fontWeight: FontWeight.w700,
-                letterSpacing: -0.4,
-                color: palette.textPrimary,
-              ),
+            padding: const EdgeInsets.fromLTRB(20, 8, 12, 4),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    'Catat',
+                    style: TextStyle(
+                      fontFamily: AppTypography.displayFontFamily,
+                      fontSize: 22,
+                      height: 26 / 22,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.4,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                ),
+                IconButton(
+                  key: const Key('catat-chooser-close'),
+                  tooltip: 'Tutup',
+                  onPressed: onDismiss,
+                  icon: const Icon(Icons.close_rounded, size: 20),
+                  color: palette.textSecondary,
+                ),
+              ],
             ),
           ),
-          _ChooserTile(
-            key: const Key('catat-option-search'),
-            icon: Icons.search_rounded,
-            label: 'Cari makanan',
-            onTap: onSearch,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: _ChooserTile(
+              key: const Key('catat-option-search'),
+              icon: Icons.search_rounded,
+              label: 'Cari makanan',
+              subtitle: 'Cari dari katalog makanan Indonesia',
+              onTap: onSearch,
+            ),
           ),
-          _ChooserTile(
-            key: const Key('catat-option-scan'),
-            icon: Icons.qr_code_scanner_rounded,
-            label: 'Scan barcode',
-            onTap: onScan,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: _ChooserTile(
+              key: const Key('catat-option-photo'),
+              icon: Icons.photo_camera_outlined,
+              label: 'Foto AI',
+              subtitle: 'Estimasi kalori otomatis dari foto makanan',
+              highlight: true,
+              onTap: onPhoto,
+            ),
           ),
-          _ChooserTile(
-            key: const Key('catat-option-photo'),
-            icon: Icons.photo_camera_outlined,
-            label: 'Foto AI',
-            onTap: onPhoto,
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: _ChooserTile(
+              key: const Key('catat-option-scan'),
+              icon: Icons.qr_code_scanner_rounded,
+              label: 'Scan barcode',
+              subtitle: 'Pindai kemasan produk instan',
+              onTap: onScan,
+            ),
           ),
-          const SizedBox(height: 8),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: _ChooserTile(
+              key: const Key('catat-option-quick-kcal'),
+              icon: Icons.bolt_rounded,
+              label: 'Catat kalori cepat',
+              subtitle: 'Langsung input angka kalori & makro',
+              onTap: onQuickCalorie,
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: _ChooserTile(
+              key: const Key('catat-option-activity'),
+              icon: Icons.directions_run_rounded,
+              label: 'Catat aktivitas',
+              subtitle: 'Hitung kalori terbakar dari olahraga',
+              onTap: onActivity,
+            ),
+          ),
+          const SizedBox(height: 12),
         ],
       ),
     );
@@ -690,53 +937,200 @@ class _ChooserTile extends StatelessWidget {
     super.key,
     required this.icon,
     required this.label,
+    required this.subtitle,
     required this.onTap,
+    this.highlight = false,
   });
 
   final IconData icon;
   final String label;
+  final String subtitle;
   final VoidCallback onTap;
+  final bool highlight;
 
   @override
   Widget build(BuildContext context) {
     final palette = context.palette;
-    return InkWell(
+    return AppCard(
       onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 56),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-          child: Row(
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  border: Border.all(color: palette.outline),
-                ),
-                child: Icon(icon, size: 20, color: palette.textPrimary),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      backgroundColor: highlight ? palette.primaryContainer : palette.background,
+      borderColor: highlight ? palette.borderStrong : palette.border,
+      borderWidth: AppBorderWidth.regular,
+      shadowOffset: 3,
+      radius: AppRadius.md,
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(10),
+              color: highlight ? palette.primary : palette.surface,
+              border: Border.all(
+                color: palette.borderStrong,
+                width: AppBorderWidth.thin,
               ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
+            ),
+            child: Icon(
+              icon,
+              size: 20,
+              color: highlight ? palette.onPrimary : palette.textPrimary,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
                   label,
                   style: TextStyle(
                     fontFamily: AppTypography.fontFamily,
                     fontSize: 15,
                     height: 20 / 15,
-                    fontWeight: FontWeight.w600,
+                    fontWeight: FontWeight.w700,
                     letterSpacing: -0.1,
                     color: palette.textPrimary,
                   ),
                 ),
+                const SizedBox(height: 1),
+                Text(
+                  subtitle,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w500,
+                    color: palette.textSecondary,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.chevron_right_rounded,
+            size: 20,
+            color: palette.textPrimary,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact summary bar shown at the bottom of FoodSearchPage after the user
+/// logs one or more items in the current search session.
+class _SessionSummaryBar extends StatelessWidget {
+  const _SessionSummaryBar({
+    required this.count,
+    required this.totalKcal,
+    required this.onDone,
+  });
+
+  final int count;
+  final double totalKcal;
+  final VoidCallback onDone;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final barBg = isDark ? palette.surface : palette.textPrimary;
+    final barFg = isDark ? palette.textPrimary : palette.surface;
+    return DecoratedBox(
+      key: const Key('food-search-session-bar'),
+      decoration: BoxDecoration(
+        color: barBg,
+        border: Border(
+          top: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
+        ),
+      ),
+      child: SafeArea(
+        top: false,
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 720),
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+              child: Row(
+                children: [
+                  Container(
+                    width: 34,
+                    height: 34,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(10),
+                      color: palette.primary,
+                      border: Border.all(
+                        color: palette.borderStrong,
+                        width: AppBorderWidth.thin,
+                      ),
+                    ),
+                    child: Text(
+                      '$count',
+                      style: TextStyle(
+                        fontFamily: AppTypography.displayFontFamily,
+                        fontSize: 15,
+                        height: 18 / 15,
+                        fontWeight: FontWeight.w700,
+                        color: palette.onPrimary,
+                        fontFeatures: AppTypography.tabularFigures,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '$count item dicatat',
+                          style: TextStyle(
+                            fontFamily: AppTypography.fontFamily,
+                            fontSize: 14,
+                            height: 18 / 14,
+                            fontWeight: FontWeight.w700,
+                            color: barFg,
+                          ),
+                        ),
+                        Text(
+                          '+${formatKcal(totalKcal)}',
+                          style: TextStyle(
+                            fontFamily: AppTypography.displayFontFamily,
+                            fontSize: 12,
+                            height: 16 / 12,
+                            fontWeight: FontWeight.w700,
+                            color: palette.primary,
+                            fontFeatures: AppTypography.tabularFigures,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  FilledButton(
+                    key: const Key('food-search-session-done'),
+                    onPressed: onDone,
+                    style: FilledButton.styleFrom(
+                      minimumSize: const Size(0, 42),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                    ),
+                    child: const Text('Selesai'),
+                  ),
+                ],
               ),
-              Icon(
-                Icons.chevron_right_rounded,
-                size: 20,
-                color: palette.textSecondary,
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -748,19 +1142,26 @@ class _BrowseBody extends ConsumerWidget {
   const _BrowseBody({
     required this.onOpenFood,
     required this.onQuickAdd,
+    required this.onLogSavedMeal,
+    required this.onDeleteSavedMeal,
     required this.onToggleFavorite,
     required this.onEditFood,
     required this.onAddCustom,
+    required this.onBuildRecipe,
   });
 
   final ValueChanged<FoodItem> onOpenFood;
   final ValueChanged<FoodItem> onQuickAdd;
+  final ValueChanged<SavedMeal> onLogSavedMeal;
+  final ValueChanged<SavedMeal> onDeleteSavedMeal;
   final ValueChanged<FoodItem> onToggleFavorite;
   final ValueChanged<FoodItem> onEditFood;
   final VoidCallback onAddCustom;
+  final VoidCallback onBuildRecipe;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final savedMeals = ref.watch(savedMealsProvider).value ?? const <SavedMeal>[];
     final favorites = ref.watch(favoriteFoodsProvider).value;
     final recents = ref.watch(recentFoodsProvider).value;
     final favoriteKeys =
@@ -831,6 +1232,21 @@ class _BrowseBody extends ConsumerWidget {
     return ListView(
       padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
       children: [
+        if (savedMeals.isNotEmpty) ...[
+          _SectionTitle(title: 'Paket makan', count: savedMeals.length),
+          const SizedBox(height: 8),
+          _BorderedList(
+            children: [
+              for (final meal in savedMeals)
+                _SavedMealRow(
+                  meal: meal,
+                  onLog: () => onLogSavedMeal(meal),
+                  onDelete: () => onDeleteSavedMeal(meal),
+                ),
+            ],
+          ),
+          const SizedBox(height: 20),
+        ],
         _SectionTitle(title: 'Favorit', count: favorites?.length),
         const SizedBox(height: 8),
         favoriteList(),
@@ -845,6 +1261,13 @@ class _BrowseBody extends ConsumerWidget {
           icon: const Icon(Icons.add_rounded),
           label: const Text('Tambah makanan sendiri'),
         ),
+        const SizedBox(height: 8),
+        OutlinedButton.icon(
+          key: const Key('food-build-recipe'),
+          onPressed: onBuildRecipe,
+          icon: const Icon(Icons.menu_book_outlined),
+          label: const Text('Buat resep multi-bahan'),
+        ),
         const SizedBox(height: 16),
         Text(
           'Hasil pencarian memakai data lokal, tetap jalan saat offline.',
@@ -852,6 +1275,149 @@ class _BrowseBody extends ConsumerWidget {
           textAlign: TextAlign.center,
         ),
       ],
+    );
+  }
+}
+
+class _SavedMealRow extends StatelessWidget {
+  const _SavedMealRow({
+    required this.meal,
+    required this.onLog,
+    required this.onDelete,
+  });
+
+  final SavedMeal meal;
+  final VoidCallback onLog;
+  final VoidCallback onDelete;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    return ConstrainedBox(
+      key: Key('saved-meal-row-${meal.id}'),
+      constraints: const BoxConstraints(minHeight: 60),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 8),
+        child: Row(
+          children: [
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: palette.primaryContainer,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Icon(
+                Icons.bookmark_rounded,
+                size: 20,
+                color: palette.primaryText,
+              ),
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    meal.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 15,
+                      height: 20 / 15,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: -0.1,
+                      color: palette.textPrimary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(
+                    '${meal.items.length} item · ${formatKcal(meal.totalKcal)} · '
+                    '${meal.itemsPreview}',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontFamily: AppTypography.fontFamily,
+                      fontSize: 12,
+                      height: 16 / 12,
+                      fontWeight: FontWeight.w500,
+                      color: palette.textSecondary,
+                      fontFeatures: AppTypography.tabularFigures,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              key: Key('saved-meal-delete-${meal.id}'),
+              tooltip: 'Hapus paket ${meal.name}',
+              onPressed: onDelete,
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints(minWidth: 36, minHeight: 40),
+              visualDensity: VisualDensity.compact,
+              icon: Icon(
+                Icons.delete_outline_rounded,
+                size: 19,
+                color: palette.textSecondary,
+              ),
+            ),
+            const SizedBox(width: 4),
+            NeoPressable(
+              pressDepth: 1.5,
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  boxShadow: [
+                    BoxShadow(
+                      color: palette.shadow,
+                      offset: const Offset(2, 2),
+                      blurRadius: 0,
+                    ),
+                  ],
+                ),
+                child: DecoratedBox(
+                  position: DecorationPosition.foreground,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: palette.borderStrong,
+                      width: AppBorderWidth.thin,
+                    ),
+                  ),
+                  child: Semantics(
+                    button: true,
+                    label: 'Catat paket ${meal.name}',
+                    child: Material(
+                      color: palette.primary,
+                      shape: const CircleBorder(),
+                      clipBehavior: Clip.antiAlias,
+                      child: InkWell(
+                        key: Key('saved-meal-log-${meal.id}'),
+                        onTap: onLog,
+                        customBorder: const CircleBorder(),
+                        overlayColor: WidgetStatePropertyAll(
+                          palette.onPrimary.withValues(alpha: 0.12),
+                        ),
+                        child: SizedBox(
+                          width: 44,
+                          height: 44,
+                          child: Icon(
+                            Icons.add_rounded,
+                            size: 22,
+                            color: palette.onPrimary,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
@@ -1325,30 +1891,53 @@ class _FoodRow extends StatelessWidget {
                   )
                 else ...[
                   const SizedBox(width: 4),
-                  PressableScale(
-                    child: Semantics(
-                      button: true,
-                      label: 'Tambah cepat ${food.name}',
-                      child: Material(
-                        color: palette.primary,
-                        shape: const CircleBorder(),
-                        clipBehavior: Clip.antiAlias,
-                        child: InkWell(
-                          key: Key(
-                            'food-quick-add-${food.foodType.name}-${food.foodId}',
+                  NeoPressable(
+                    pressDepth: 1.5,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        boxShadow: [
+                          BoxShadow(
+                            color: palette.shadow,
+                            offset: const Offset(2, 2),
+                            blurRadius: 0,
                           ),
-                          onTap: onQuickAdd ?? onTap,
-                          customBorder: const CircleBorder(),
-                          overlayColor: WidgetStatePropertyAll(
-                            palette.onPrimary.withValues(alpha: 0.12),
+                        ],
+                      ),
+                      child: DecoratedBox(
+                        position: DecorationPosition.foreground,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: palette.borderStrong,
+                            width: AppBorderWidth.thin,
                           ),
-                          child: SizedBox(
-                            width: 44,
-                            height: 44,
-                            child: Icon(
-                              Icons.add_rounded,
-                              size: 22,
-                              color: palette.onPrimary,
+                        ),
+                        child: Semantics(
+                          button: true,
+                          label: 'Tambah cepat ${food.name}',
+                          child: Material(
+                            color: palette.primary,
+                            shape: const CircleBorder(),
+                            clipBehavior: Clip.antiAlias,
+                            child: InkWell(
+                              key: Key(
+                                'food-quick-add-${food.foodType.name}-${food.foodId}',
+                              ),
+                              onTap: onQuickAdd ?? onTap,
+                              customBorder: const CircleBorder(),
+                              overlayColor: WidgetStatePropertyAll(
+                                palette.onPrimary.withValues(alpha: 0.12),
+                              ),
+                              child: SizedBox(
+                                width: 44,
+                                height: 44,
+                                child: Icon(
+                                  Icons.add_rounded,
+                                  size: 22,
+                                  color: palette.onPrimary,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -1378,9 +1967,11 @@ class _SourceTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(
+        color: highlighted ? palette.primaryContainer : null,
         borderRadius: BorderRadius.circular(5),
         border: Border.all(
-          color: highlighted ? palette.accent : palette.outline,
+          color: highlighted ? palette.accent : palette.border,
+          width: 1,
         ),
       ),
       child: Text(

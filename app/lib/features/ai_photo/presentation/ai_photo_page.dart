@@ -1,6 +1,6 @@
 import 'dart:math' as math;
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,6 +14,7 @@ import '../../../core/theme/app_tokens.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/ui/food_thumbnail.dart';
 import '../../../core/ui/motion.dart';
+import '../../../core/ui/neo_widgets.dart';
 import '../../../core/ui/primary_button.dart';
 import '../../foods/food_format.dart';
 import '../../foods/food_providers.dart';
@@ -327,6 +328,7 @@ class _AiPhotoPageState extends ConsumerState<AiPhotoPage> {
     if (_busy) return;
     final item = _candidates[index];
     if (!item.canAdd) return;
+    HapticFeedback.selectionClick();
     var next = item.portionG + delta;
     if (next < 10) next = 10;
     next = (next * 100).round() / 100;
@@ -337,6 +339,7 @@ class _AiPhotoPageState extends ConsumerState<AiPhotoPage> {
     if (_busy) return;
     final item = _candidates[index];
     if (!item.canAdd) return;
+    HapticFeedback.selectionClick();
     setState(() => item.selected = value ?? false);
   }
 
@@ -875,6 +878,15 @@ class _AiPhotoPageState extends ConsumerState<AiPhotoPage> {
         ],
       ),
       const SizedBox(height: 20),
+      if (_selectedCount > 0) ...[
+        _SelectedNutritionSummary(
+          selected: [
+            for (final item in _candidates)
+              if (item.canAdd && item.selected) item,
+          ],
+        ),
+        const SizedBox(height: AppSpacing.md),
+      ],
       PrimaryButton(
         key: const Key('ai-photo-add'),
         label: _saving ? 'Menyimpan…' : 'Tambah $_selectedCount item',
@@ -903,14 +915,13 @@ class _AiPhotoPageState extends ConsumerState<AiPhotoPage> {
     final confidencePercent = (candidate.confidence * 100).round();
     final canEdit = item.canAdd && !_busy;
 
-    return Container(
+    return NeoSurface(
       key: Key('ai-candidate-$index'),
       padding: const EdgeInsets.all(AppSpacing.md),
-      decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: palette.outline),
-      ),
+      borderColor: item.selected ? palette.borderStrong : palette.border,
+      borderWidth: AppBorderWidth.regular,
+      shadowOffset: item.selected ? AppElevation.md : AppElevation.sm,
+      radius: AppRadius.lg,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -1210,33 +1221,37 @@ class _PhotoPreview extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          height: height,
-          width: double.infinity,
+        NeoSurface(
+          borderColor: palette.borderStrong,
+          borderWidth: AppBorderWidth.regular,
+          shadowOffset: AppElevation.md,
+          radius: AppRadius.lg,
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(
-            color: palette.outline.withValues(alpha: 0.4),
-            border: Border.all(color: palette.outline),
-            borderRadius: BorderRadius.circular(16),
-          ),
-          child: Stack(
-            fit: StackFit.expand,
-            children: [
-              Image.memory(
-                processed.bytes,
-                key: const Key('ai-photo-preview'),
-                fit: BoxFit.cover,
-                gaplessPlayback: true,
-                errorBuilder: (context, error, stackTrace) => Center(
-                  child: Icon(
-                    Icons.image_not_supported_outlined,
-                    color: palette.textSecondary,
+          child: SizedBox(
+            height: height,
+            width: double.infinity,
+            child: ColoredBox(
+              color: palette.outline.withValues(alpha: 0.4),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  Image.memory(
+                    processed.bytes,
+                    key: const Key('ai-photo-preview'),
+                    fit: BoxFit.cover,
+                    gaplessPlayback: true,
+                    errorBuilder: (context, error, stackTrace) => Center(
+                      child: Icon(
+                        Icons.image_not_supported_outlined,
+                        color: palette.textSecondary,
+                      ),
+                    ),
                   ),
-                ),
+                  if (analyzing)
+                    const _AnalyzingOverlay(key: Key('ai-photo-analyzing')),
+                ],
               ),
-              if (analyzing)
-                const _AnalyzingOverlay(key: Key('ai-photo-analyzing')),
-            ],
+            ),
           ),
         ),
         const SizedBox(height: AppSpacing.xs),
@@ -1467,6 +1482,74 @@ class _CandidateSkeletonList extends StatelessWidget {
           ),
         ],
       ],
+    );
+  }
+}
+
+/// Compact live total strip shown above the add button in AI photo results.
+class _SelectedNutritionSummary extends StatelessWidget {
+  const _SelectedNutritionSummary({required this.selected});
+
+  final List<_CandidateSelection> selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.palette;
+    final totalKcal = selected.fold<double>(0, (sum, i) => sum + i.kcal);
+    final totalProtein = selected.fold<double>(0, (sum, i) => sum + i.protein);
+    final totalCarb = selected.fold<double>(0, (sum, i) => sum + i.carb);
+    final totalFat = selected.fold<double>(0, (sum, i) => sum + i.fat);
+
+    return NeoSurface(
+      key: const Key('ai-selected-total'),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      backgroundColor: palette.primaryContainer,
+      borderColor: palette.borderStrong,
+      borderWidth: AppBorderWidth.regular,
+      shadowOffset: 3,
+      radius: AppRadius.md,
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'TOTAL DIPILIH (${selected.length} ITEM)',
+                  style: AppTypography.sectionLabelStyle(palette.textSecondary),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  'P ${formatQuantity(totalProtein)} g · '
+                  'K ${formatQuantity(totalCarb)} g · '
+                  'L ${formatQuantity(totalFat)} g',
+                  style: TextStyle(
+                    fontFamily: AppTypography.fontFamily,
+                    fontSize: 12,
+                    height: 16 / 12,
+                    fontWeight: FontWeight.w500,
+                    color: palette.textSecondary,
+                    fontFeatures: AppTypography.tabularFigures,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AnimatedCountText(
+            value: totalKcal,
+            format: (v) => formatKcal(v),
+            textKey: const Key('ai-selected-total-kcal'),
+            style: TextStyle(
+              fontFamily: AppTypography.displayFontFamily,
+              fontSize: 22,
+              height: 26 / 22,
+              fontWeight: FontWeight.w700,
+              color: palette.primaryText,
+              fontFeatures: AppTypography.tabularFigures,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }

@@ -14,10 +14,13 @@ import '../weight_trend.dart';
 /// drawn as a thin line with dots; the moving average as a thicker primary
 /// line. First and last dates are printed below the chart (ui-design.md §5.5).
 class WeightChart extends StatelessWidget {
-  const WeightChart({super.key, required this.trend});
+  const WeightChart({super.key, required this.trend, this.goalKg});
 
   /// Trend with at least one point.
   final WeightTrend trend;
+
+  /// Optional target weight drawn as a dashed horizontal reference line.
+  final double? goalKg;
 
   /// Calendar-day offset between two local dates (DST safe).
   static int dayOffset(DateTime date, DateTime origin) {
@@ -55,6 +58,10 @@ class WeightChart extends StatelessWidget {
         math.max(point.weightKg, point.movingAverageKg),
       );
     }
+    if (goalKg != null) {
+      minWeight = math.min(minWeight, goalKg!);
+      maxWeight = math.max(maxWeight, goalKg!);
+    }
 
     final spread = maxWeight - minWeight;
     final padding = spread < 0.05 ? 1.0 : spread * 0.2;
@@ -82,7 +89,61 @@ class WeightChart extends StatelessWidget {
           strokeWidth: 1,
         ),
       ),
-      lineTouchData: const LineTouchData(enabled: false),
+      lineTouchData: LineTouchData(
+        enabled: true,
+        handleBuiltInTouches: true,
+        touchTooltipData: LineTouchTooltipData(
+          tooltipPadding: const EdgeInsets.symmetric(
+            horizontal: 10,
+            vertical: 8,
+          ),
+          tooltipBorderRadius: BorderRadius.circular(10),
+          tooltipBorder: BorderSide(
+            color: palette.borderStrong,
+            width: AppBorderWidth.regular,
+          ),
+          getTooltipColor: (_) => isDark ? palette.surface : palette.textPrimary,
+          getTooltipItems: (touchedSpots) {
+            return touchedSpots.map((spot) {
+              final idx = spot.spotIndex;
+              if (idx < 0 || idx >= points.length) return null;
+              final point = points[idx];
+              final fg = isDark ? palette.textPrimary : palette.surface;
+              if (spot.barIndex == 0) {
+                return LineTooltipItem(
+                  '${formatWeightShortDate(point.date)}\n'
+                  '${formatWeightKg(point.weightKg)}',
+                  TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: fg,
+                  ),
+                );
+              }
+              return LineTooltipItem(
+                'Rata-rata ${formatWeightKg(point.movingAverageKg)}',
+                TextStyle(
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  color: isDark ? palette.primary : const Color(0xFFC6F24E),
+                ),
+              );
+            }).toList();
+          },
+        ),
+      ),
+      extraLinesData: goalKg == null
+          ? null
+          : ExtraLinesData(
+              horizontalLines: [
+                HorizontalLine(
+                  y: goalKg!,
+                  color: palette.accent,
+                  strokeWidth: 1.5,
+                  dashArray: [6, 4],
+                ),
+              ],
+            ),
       lineBarsData: [
         LineChartBarData(
           spots: rawSpots,
@@ -132,6 +193,11 @@ class WeightChart extends StatelessWidget {
             children: [
               _LegendItem(color: palette.textSecondary, label: 'Berat'),
               _LegendItem(color: averageColor, label: 'Rata-rata 7 hari'),
+              if (goalKg != null)
+                _LegendItem(
+                  color: palette.accent,
+                  label: 'Target ${formatWeightKg(goalKg!)}',
+                ),
             ],
           ),
         ],

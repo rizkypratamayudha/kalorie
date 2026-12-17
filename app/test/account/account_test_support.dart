@@ -9,6 +9,7 @@ import 'package:kalori/core/theme/app_theme.dart';
 import 'package:kalori/features/account/export/export_data.dart';
 import 'package:kalori/features/account/export/export_service.dart';
 import 'package:kalori/features/account/presentation/account_page.dart';
+import 'package:kalori/features/onboarding/onboarding_providers.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -56,6 +57,11 @@ class FakeDataExporter implements DataExporter {
   }
 }
 
+class _NullProfileController extends ProfileController {
+  @override
+  Future<Profile?> build() async => null;
+}
+
 class AccountHarness {
   AccountHarness({
     Session? session,
@@ -76,7 +82,10 @@ class AccountHarness {
     return ProviderScope(
       overrides: [
         sessionNotifierProvider.overrideWithValue(sessions),
-        if (db != null) appDatabaseProvider.overrideWithValue(db!),
+        if (db != null)
+          appDatabaseProvider.overrideWithValue(db!)
+        else
+          profileProvider.overrideWith(_NullProfileController.new),
         if (exporter != null) dataExporterProvider.overrideWithValue(exporter!),
         if (installService != null)
           installServiceProvider.overrideWithValue(installService!),

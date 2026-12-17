@@ -1,11 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../theme/app_tokens.dart';
+import '../theme/app_typography.dart';
 import 'motion.dart';
 
-/// Fuel calorie gauge: 10px rounded track in the palette outline, lime fill,
-/// tick marks and a caption row. The fill animates once on load unless reduced
-/// motion is requested.
+/// Neo-Brutalist Fuel calorie gauge: 14px crisp bordered track, acid-lime fill
+/// with an ink right-edge cap, ruler ticks, and tabular caption row.
 class FuelGauge extends StatelessWidget {
   const FuelGauge({
     super.key,
@@ -32,12 +32,12 @@ class FuelGauge extends StatelessWidget {
     final target = fraction.isFinite ? fraction.clamp(0.0, 1.0) : 0.0;
 
     final captionStyle = TextStyle(
-      fontFamily: 'PlusJakartaSans',
+      fontFamily: AppTypography.fontFamily,
       fontSize: 12,
       height: 16 / 12,
-      fontWeight: FontWeight.w500,
+      fontWeight: FontWeight.w700,
       color: palette.textSecondary,
-      fontFeatures: const [FontFeature.tabularFigures()],
+      fontFeatures: AppTypography.tabularFigures,
     );
 
     return Semantics(
@@ -57,39 +57,54 @@ class FuelGauge extends StatelessWidget {
                   : const Duration(milliseconds: 800),
               curve: Curves.easeOutCubic,
               builder: (context, value, _) {
+                final clamped = value.clamp(0.0, 1.0);
+                final showRightCap = clamped > 0.02 && clamped < 0.99;
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Container(
-                      height: 8,
+                      height: 14,
                       clipBehavior: Clip.antiAlias,
                       decoration: BoxDecoration(
-                        color: palette.outline,
-                        borderRadius: BorderRadius.circular(999),
+                        color: palette.background,
+                        borderRadius: BorderRadius.circular(AppRadius.sm),
+                        border: Border.all(
+                          color: palette.borderStrong,
+                          width: AppBorderWidth.regular,
+                        ),
                       ),
                       child: Align(
                         alignment: Alignment.centerLeft,
                         child: FractionallySizedBox(
-                          widthFactor: value,
+                          widthFactor: clamped,
                           heightFactor: 1,
                           child: DecoratedBox(
                             decoration: BoxDecoration(
                               color: palette.primary,
-                              borderRadius: BorderRadius.circular(999),
+                              border: showRightCap
+                                  ? Border(
+                                      right: BorderSide(
+                                        color: palette.borderStrong,
+                                        width: AppBorderWidth.regular,
+                                      ),
+                                    )
+                                  : null,
                             ),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: 5),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         for (var i = 0; i <= 10; i++)
                           Container(
-                            width: 1.5,
+                            width: i % 5 == 0 ? 2 : 1.5,
                             height: i % 5 == 0 ? 6 : 3,
-                            color: palette.outline,
+                            color: i % 5 == 0
+                                ? palette.borderStrong
+                                : palette.border.withValues(alpha: 0.45),
                           ),
                       ],
                     ),

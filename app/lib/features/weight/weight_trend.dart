@@ -135,4 +135,153 @@ class WeightTrend {
     }
     return null;
   }
+
+  /// Projects progress and estimated arrival date toward [goalKg].
+  ///
+  /// Returns `null` when there are no weight logs yet. When at least two logs
+  /// span ≥ 3 days within the last 30 days, the actual weekly rate is used;
+  /// otherwise [plannedRateKgPerWeek] (a positive magnitude from the user's
+  /// profile) is used as a fallback estimate.
+  WeightGoalProjection? projectGoal({
+    required double goalKg,
+    double? plannedRateKgPerWeek,
+  }) {
+    final current = latest;
+    final start = oldest;
+    if (current == null || start == null) return null;
+
+    final remainingKg = goalKg - current.weightKg;
+    final isReached = remainingKg.abs() < 0.2;
+
+    double progress;
+    if (isReached) {
+      progress = 1.0;
+    } else {
+      final totalSpan = goalKg - start.weightKg;
+      if (totalSpan.abs() < 0.2) {
+        progress = 0.0;
+      } else {
+        final covered = current.weightKg - start.weightKg;
+        progress = (covered / totalSpan).clamp(0.0, 1.0).toDouble();
+      }
+    }
+
+    // Actual weekly rate from the 30-day window (requires >= 3 days span so
+    // same-day / 1-day water fluctuations don't produce wild projections).
+    double? actualWeeklyRate;
+    if (points.length >= 2) {
+      final windowStart = DateTime(
+        current.date.year,
+        current.date.month,
+        current.date.day - 30,
+      );
+      WeightPoint? baseline;
+      for (final point in points) {
+        if (!point.date.isBefore(windowStart)) {
+          baseline = point;
+          break;
+        }
+      }
+      if (baseline != null && !identical(baseline, current)) {
+        final days = DateTime.utc(
+          current.date.year,
+          current.date.month,
+          current.date.day,
+        ).difference(
+          DateTime.utc(
+            baseline.date.year,
+            baseline.date.month,
+            baseline.date.day,
+          ),
+        ).inDays;
+        if (days >= 3) {
+          actualWeeklyRate = (current.weightKg - baseline.weightKg) / days * 7;
+        }
+      }
+    }
+
+    double? effectiveRate;
+    var isActualRate = false;
+    if (actualWeeklyRate != null) {
+      effectiveRate = actualWeeklyRate;
+      isActualRate = true;
+    } else if (plannedRateKgPerWeek != null && plannedRateKgPerWeek > 0) {
+      effectiveRate = remainingKg < 0
+          ? -plannedRateKgPerWeek.abs()
+          : plannedRateKgPerWeek.abs();
+    }
+
+    DateTime? estimatedDate;
+    int? estimatedWeeks;
+    if (!isReached && effectiveRate != null) {
+      final movingTowardGoal = remainingKg * effectiveRate > 0;
+      if (movingTowardGoal && effectiveRate.abs() >= 0.05) {
+        final weeks = remainingKg.abs() / effectiveRate.abs();
+        final days = (weeks * 7).ceil();
+        if (days > 0 && days <= 730) {
+          estimatedDate = DateTime(
+            current.date.year,
+            current.date.month,
+            current.date.day + days,
+          );
+          estimatedWeeks = (days / 7).ceil();
+        }
+      }
+    }
+
+    return WeightGoalProjection(
+      goalKg: goalKg,
+      currentKg: current.weightKg,
+      startKg: start.weightKg,
+      remainingKg: remainingKg,
+      progress: progress,
+      isReached: isReached,
+      weeklyRateKg: effectiveRate,
+      isActualRate: isActualRate,
+      estimatedDate: estimatedDate,
+      estimatedWeeks: estimatedWeeks,
+    );
+  }
+}
+
+/// Progress and projected arrival date toward a user's target weight.
+class WeightGoalProjection {
+  const WeightGoalProjection({
+    required this.goalKg,
+    required this.currentKg,
+    required this.startKg,
+    required this.remainingKg,
+    required this.progress,
+    required this.isReached,
+    required this.weeklyRateKg,
+    required this.isActualRate,
+    required this.estimatedDate,
+    required this.estimatedWeeks,
+  });
+
+  final double goalKg;
+  final double currentKg;
+  final double startKg;
+
+  /// `goalKg - currentKg` (negative = still need to lose, positive = gain).
+  final double remainingKg;
+
+  /// Completion fraction between `startKg` and `goalKg` in `[0, 1]`.
+  final double progress;
+
+  final bool isReached;
+
+  /// Signed kg/week rate used for projection, or `null` when unavailable.
+  final double? weeklyRateKg;
+
+  /// `true` when [weeklyRateKg] comes from logged weights, `false` when it
+  /// falls back to the profile's planned rate.
+  final bool isActualRate;
+
+  /// Estimated calendar date to reach [goalKg], or `null` when trend is flat,
+  /// moving away, or beyond 2 years.
+  final DateTime? estimatedDate;
+
+  /// Whole weeks until [estimatedDate], or `null` when [estimatedDate] is null.
+  final int? estimatedWeeks;
 }

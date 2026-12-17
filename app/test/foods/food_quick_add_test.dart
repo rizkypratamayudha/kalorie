@@ -54,6 +54,9 @@ void main() {
       );
       expect(find.byKey(const Key('portion-sheet')), findsNothing);
       expect(find.text('Nasi putih 1,5 centong ditambahkan'), findsOneWidget);
+      expect(find.byKey(const Key('food-search-session-bar')), findsOneWidget);
+      expect(find.text('1 item dicatat'), findsOneWidget);
+      expect(find.text('+195 kkal'), findsOneWidget);
       expect(harness.syncTriggers, 1);
 
       final entries = await harness.db.select(harness.db.entries).get();
@@ -83,6 +86,7 @@ void main() {
       expect(undo, findsOneWidget);
       await tapAndSettle(tester, undo);
       expect(harness.syncTriggers, 2);
+      expect(find.byKey(const Key('food-search-session-bar')), findsNothing);
 
       final savedAfter = await (harness.db.select(
         harness.db.entries,

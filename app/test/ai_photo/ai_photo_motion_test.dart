@@ -75,6 +75,7 @@ void main() {
     await pickPhotoAndAnalyze(tester);
 
     expect(find.text('Tambah 2 item'), findsOneWidget);
+    expect(find.byKey(const Key('ai-selected-total')), findsOneWidget);
     await tapAndSettle(tester, find.byKey(const Key('ai-candidate-check-1')));
     expect(find.text('Tambah 1 item'), findsOneWidget);
     await tapAndSettle(tester, find.byKey(const Key('ai-candidate-check-1')));

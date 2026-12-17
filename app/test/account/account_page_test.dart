@@ -245,7 +245,19 @@ void main() {
 
       await tester.pumpWidget(harness.build());
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('export-json-button')));
+
+      // Target summary card is shown when a local profile exists.
+      expect(find.byKey(const Key('account-target-summary')), findsOneWidget);
+      expect(find.text('2.000 kkal / hari'), findsOneWidget);
+      expect(find.text('Jaga berat'), findsOneWidget);
+      expect(find.text('100 g'), findsOneWidget);
+      expect(find.text('250 g'), findsOneWidget);
+      expect(find.text('60 g'), findsOneWidget);
+
+      final exportJson = find.byKey(const Key('export-json-button'));
+      await tester.ensureVisible(exportJson);
+      await tester.pumpAndSettle();
+      await tester.tap(exportJson);
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
