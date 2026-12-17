@@ -1,0 +1,93 @@
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy production
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PUBLIC_SITE_URL: https://kaloriku.my.id
+      PUBLIC_APP_URL: https://kaloriku.my.id/app
+      PUBLIC_CONTACT_EMAIL: masrizki87@gmail.com
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.3
+          channel: stable
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: landing/package-lock.json
+
+      - name: Flutter analyze and test
+        working-directory: app
+        run: |
+          flutter pub get
+          flutter analyze --no-fatal-infos
+          flutter test --timeout 120s
+
+      - name: Build Flutter web app
+        working-directory: app
+        run: >
+          flutter build web --release --no-wasm-dry-run
+          --base-href /app/
+          --dart-define=GOOGLE_OAUTH_ENABLED=true
+          -o build/web-app
+
+      - name: Build landing site
+        working-directory: landing
+        run: |
+          npm ci
+          npm run build
+
+      - name: Stage combined site
+        run: |
+          rm -rf landing/dist/app
+          cp -r app/build/web-app landing/dist/app
+          rm -f landing/dist/app/vercel.json
+          cp landing/vercel.json landing/dist/vercel.json
+
+      - name: Deploy app and landing to Vercel
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: >
+          npx --yes vercel@latest deploy landing/dist
+          --project kalori-landing
+          --prod
+          --yes
+          --archive=tgz
+          --token "$VERCEL_TOKEN"
+
+      - name: Vercel token missing notice
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: |
+          echo "::warning::VERCEL_TOKEN secret is not set; skipping Vercel deploy. Add it in Settings -> Secrets and variables -> Actions."
+
+      - name: Deploy Supabase Edge Functions
+        if: ${{ env.SUPABASE_ACCESS_TOKEN != '' }}
+        run: >
+          npx --yes supabase@latest functions deploy
+          barcode-lookup vision-estimate delete-account
+          --project-ref xdzfklzcfqfclbhovmne
+          --yes
+          --use-api
+
+      - name: Supabase token missing notice
+        if: ${{ env.SUPABASE_ACCESS_TOKEN == '' }}
+        run: |
+          echo "::warning::SUPABASE_ACCESS_TOKEN secret is not set; skipping Edge Functions deploy."
