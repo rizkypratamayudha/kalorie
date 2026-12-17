@@ -6,9 +6,20 @@ const year = new Date().getFullYear();
 
 const productLinks = [
   { href: sectionLinks.fitur, label: 'Fitur' },
+  { href: sectionLinks.kalkulator, label: 'Kalkulator Kalori (TDEE)' },
+  { href: sectionLinks.kalori, label: 'Daftar Kalori Makanan' },
   { href: sectionLinks.caraKerja, label: 'Cara kerja' },
   { href: sectionLinks.pasang, label: 'Pasang aplikasi' },
   { href: sectionLinks.faq, label: 'FAQ' },
+];
+
+const popularFoodLinks = [
+  { href: '/kalori/nasi-putih', label: 'Kalori Nasi Putih' },
+  { href: '/kalori/nasi-goreng', label: 'Kalori Nasi Goreng' },
+  { href: '/kalori/ayam-goreng', label: 'Kalori Ayam Goreng' },
+  { href: '/kalori/telur-dadar', label: 'Kalori Telur Dadar' },
+  { href: '/kalori/tempe-goreng', label: 'Kalori Tempe Goreng' },
+  { href: '/kalori/kopi-susu', label: 'Kalori Kopi Susu' },
 ];
 
 const legalLinks = [
@@ -39,6 +50,13 @@ const legalLinks = [
         <p class="label label--dark">Produk</p>
         <ul>
           {productLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
+        </ul>
+      </nav>
+
+      <nav class="site-footer__col" aria-label="Kalori Populer">
+        <p class="label label--dark">Kalori Populer</p>
+        <ul>
+          {popularFoodLinks.map((item) => <li><a href={item.href}>{item.label}</a></li>)}
         </ul>
       </nav>
 
@@ -88,9 +106,15 @@ const legalLinks = [
     grid-template-columns: 1fr;
   }
 
-  @media (min-width: 760px) {
+  @media (min-width: 600px) {
     .site-footer__top {
-      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr) minmax(0, 0.9fr);
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 900px) {
+    .site-footer__top {
+      grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 0.85fr));
     }
   }
 

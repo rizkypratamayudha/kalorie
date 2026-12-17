@@ -10,13 +10,66 @@ import HowItWorks from '../components/HowItWorks.astro';
 import InstallGuide from '../components/InstallGuide.astro';
 import FaqSection from '../components/FaqSection.astro';
 import CtaBand from '../components/CtaBand.astro';
+import { siteConfig } from '../config';
+import { faqs } from '../data/landing';
 
 const title = 'Kaloriku — Catat Kalori Makanan Indonesia Tanpa Ribet';
 const description =
   'Catat kalori makanan Indonesia tanpa ribet: katalog 1.168 pangan, pencarian pintar, scan barcode, foto AI yang bisa dikoreksi, air minum interaktif, resep multi-bahan, dan tetap jalan tanpa internet.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebSite',
+    name: siteConfig.name,
+    url: `${siteConfig.siteUrl}/`,
+    inLanguage: 'id-ID',
+    potentialAction: {
+      '@type': 'SearchAction',
+      target: {
+        '@type': 'EntryPoint',
+        urlTemplate: `${siteConfig.siteUrl}/kalori?q={search_term_string}`,
+      },
+      'query-input': 'required name=search_term_string',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: siteConfig.name,
+    url: siteConfig.appUrl,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web, Android, iOS',
+    inLanguage: 'id-ID',
+    description,
+    image: `${siteConfig.siteUrl}${siteConfig.ogImage}`,
+    screenshot: [
+      `${siteConfig.siteUrl}/screenshots/home-light.webp`,
+      `${siteConfig.siteUrl}/screenshots/riwayat.webp`,
+      `${siteConfig.siteUrl}/screenshots/berat.webp`,
+    ],
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'IDR',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqs.map((faq) => ({
+      '@type': 'Question',
+      name: faq.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: faq.answer.join(' '),
+      },
+    })),
+  },
+] as const;
 ---
 
-<BaseLayout title={title} description={description} canonicalPath="/">
+<BaseLayout title={title} description={description} canonicalPath="/" jsonLd={jsonLd}>
   <Header />
 
   <main id="main">

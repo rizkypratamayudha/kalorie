@@ -4,6 +4,7 @@ export interface StatItem {
 }
 
 export interface CatalogExample {
+  slug: string;
   name: string;
   portion: string;
   kcal: string;
@@ -74,10 +75,10 @@ export const marqueeItems: readonly string[] = [
 ];
 
 export const catalogExamples: readonly CatalogExample[] = [
-  { name: 'Nasi putih', portion: '1 centong (100 g)', kcal: '130 kkal' },
-  { name: 'Kopi susu', portion: '1 gelas (200 ml)', kcal: '90 kkal' },
-  { name: 'Roti tawar', portion: '2 lembar (50 g)', kcal: '122 kkal' },
-  { name: 'Telur dadar', portion: '1 butir (50 g)', kcal: '78 kkal' },
+  { slug: 'nasi-putih', name: 'Nasi putih', portion: '1 centong (100 g)', kcal: '130 kkal' },
+  { slug: 'kopi-susu', name: 'Kopi susu', portion: '1 gelas (200 ml)', kcal: '90 kkal' },
+  { slug: 'roti-tawar', name: 'Roti tawar', portion: '2 lembar (50 g)', kcal: '122 kkal' },
+  { slug: 'telur-dadar', name: 'Telur dadar', portion: '1 butir (50 g)', kcal: '78 kkal' },
 ];
 
 export const demoFoods: readonly DemoFood[] = [

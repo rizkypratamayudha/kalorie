@@ -1,0 +1,538 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { siteConfig } from '../config';
+import {
+  FOOD_CATEGORIES,
+  calcPortionNutrition,
+  formatIdNumber,
+  seoFoods,
+} from '../data/foods';
+
+const title = 'Daftar Kalori Makanan Indonesia Lengkap (Porsi URT & 100 g) — Kaloriku';
+const description =
+  'Cek kalori 40 makanan populer Indonesia — dari nasi putih, ayam goreng, telur dadar, tempe orek, nasi goreng, hingga kopi susu — lengkap dengan ukuran porsi rumah tangga dan protein/karbo/lemak.';
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Beranda',
+        item: `${siteConfig.siteUrl}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Daftar Kalori Makanan',
+        item: `${siteConfig.siteUrl}/kalori`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: title,
+    description,
+    url: `${siteConfig.siteUrl}/kalori`,
+    inLanguage: 'id-ID',
+    mainEntity: {
+      '@type': 'ItemList',
+      numberOfItems: seoFoods.length,
+      itemListElement: seoFoods.map((food, index) => ({
+        '@type': 'ListItem',
+        position: index + 1,
+        name: `Kalori ${food.name}`,
+        url: `${siteConfig.siteUrl}/kalori/${food.slug}`,
+      })),
+    },
+  },
+] as const;
+---
+
+<BaseLayout title={title} description={description} canonicalPath="/kalori" jsonLd={jsonLd}>
+  <Header />
+
+  <main id="main" data-foods-dir>
+    <section class="dir-hero bg-grid" aria-labelledby="dir-title">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Daftar Kalori</span>
+        </nav>
+
+        <p class="label"><span class="label__dot"></span>Direktori gizi Indonesia</p>
+        <h1 id="dir-title">Daftar kalori makanan Indonesia sehari-hari.</h1>
+        <p class="lead dir-hero__lead">
+          Estimasi cepat kalori, protein, karbohidrat, lemak, dan serat per ukuran rumah tangga
+          (<em>centong, potong, butir, gelas</em>) serta per 100 g. Untuk katalog lengkap 1.168 pangan
+          + scan barcode &amp; foto AI, buka langsung aplikasi Kaloriku.
+        </p>
+
+        <div class="dir-controls">
+          <label class="search-box">
+            <span class="visually-hidden">Cari makanan Indonesia</span>
+            <Icon name="search" size={18} />
+            <input
+              type="search"
+              placeholder="Cari makanan (mis. nasi, telor, kopi susu, tempe)…"
+              autocomplete="off"
+              data-food-search
+            />
+          </label>
+
+          <div class="cat-tabs" role="tablist" aria-label="Filter kategori makanan">
+            <button
+              type="button"
+              role="tab"
+              class="cat-tab"
+              aria-selected="true"
+              data-food-cat="Semua"
+            >
+              Semua ({seoFoods.length})
+            </button>
+            {
+              FOOD_CATEGORIES.map((cat) => {
+                const count = seoFoods.filter((f) => f.category === cat).length;
+                return (
+                  <button
+                    type="button"
+                    role="tab"
+                    class="cat-tab"
+                    aria-selected="false"
+                    data-food-cat={cat}
+                  >
+                    {cat} ({count})
+                  </button>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-label="Daftar makanan">
+      <div class="container">
+        <p class="dir-status" aria-live="polite">
+          Menampilkan <strong data-food-count>{seoFoods.length}</strong> makanan Indonesia
+        </p>
+
+        <div class="food-grid" data-food-grid>
+          {
+            seoFoods.map((food) => {
+              const primary = food.servings[0];
+              const portion = calcPortionNutrition(food, primary.grams);
+              const searchHay = [food.name, food.category, ...food.aliases]
+                .join(' ')
+                .toLowerCase();
+              return (
+                <a
+                  href={`/kalori/${food.slug}`}
+                  class="tile food-card"
+                  data-food-card
+                  data-category={food.category}
+                  data-search={searchHay}
+                >
+                  <div class="food-card__head">
+                    <span class="food-card__emoji" aria-hidden="true">{food.emoji}</span>
+                    <span class="food-card__cat">{food.category}</span>
+                    <span class="food-card__kcal">{formatIdNumber(portion.kcal, 0)} kkal</span>
+                  </div>
+
+                  <h2 class="food-card__title">{food.name}</h2>
+                  <p class="food-card__serving">
+                    1 {primary.label} ({primary.grams} g) · <strong>{food.kcal100g} kkal</strong>/100 g
+                  </p>
+
+                  <div class="food-card__macros">
+                    <span class="macro-tag macro-tag--p">P {formatIdNumber(portion.protein)}g</span>
+                    <span class="macro-tag macro-tag--c">K {formatIdNumber(portion.carb)}g</span>
+                    <span class="macro-tag macro-tag--f">L {formatIdNumber(portion.fat)}g</span>
+                  </div>
+                </a>
+              );
+            })
+          }
+        </div>
+
+        <div class="tile dir-empty" hidden data-food-empty>
+          <h2 class="tile__title">Makanan belum ada di daftar ringkas ini.</h2>
+          <p class="tile__copy">
+            Coba kata kunci lain atau buka aplikasi Kaloriku untuk mencari langsung di katalog 1.168
+            pangan, memindai barcode, atau memotret piring dengan AI.
+          </p>
+          <div class="dir-empty__actions">
+            <button type="button" class="btn btn--lime" data-food-reset>
+              Tampilkan semua makanan
+            </button>
+            <a class="btn btn--ghost" href={siteConfig.appUrl}>
+              Buka aplikasi Kaloriku
+              <Icon name="arrow-right" class="btn__arrow" size={16} />
+            </a>
+          </div>
+        </div>
+
+        <div class="tile tile--lime dir-cta">
+          <div class="dir-cta__copy">
+            <span class="label label--ink">Target &amp; Pencatatan</span>
+            <h2 class="tile__title">Sudah tahu kalorinya? Hitung targetmu sekarang.</h2>
+            <p class="tile__copy">
+              Gunakan Kalkulator Kalori TDEE gratis atau catat makanan, air minum, dan berat
+              badan langsung di aplikasi Kaloriku.
+            </p>
+          </div>
+          <div class="dir-cta__actions">
+            <a class="btn btn--ink" href="/kalkulator-kalori">
+              <Icon name="calculator" size={18} />
+              Kalkulator Kalori
+            </a>
+            <a class="btn btn--ghost" href={siteConfig.appUrl}>
+              Buka aplikasi
+              <Icon name="arrow-right" class="btn__arrow" size={18} />
+            </a>
+          </div>
+        </div>
+
+        <p class="dir-disclaimer">
+          Angka di atas adalah estimasi gizi rata-rata internal per porsi rumah tangga dan dapat
+          berbeda sesuai cara masak serta bahan. <a class="link" href="/lisensi">Lisensi &amp; Atribusi</a> ·
+          <a class="link" href="/disclaimer">Disclaimer medis</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  const dirRoot = document.querySelector<HTMLElement>('[data-foods-dir]');
+  if (dirRoot) {
+    const searchInput = dirRoot.querySelector<HTMLInputElement>('[data-food-search]');
+    const catTabs = Array.from(dirRoot.querySelectorAll<HTMLButtonElement>('[data-food-cat]'));
+    const cards = Array.from(dirRoot.querySelectorAll<HTMLAnchorElement>('[data-food-card]'));
+    const countEl = dirRoot.querySelector<HTMLElement>('[data-food-count]');
+    const emptyEl = dirRoot.querySelector<HTMLElement>('[data-food-empty]');
+    const resetBtn = dirRoot.querySelector<HTMLButtonElement>('[data-food-reset]');
+
+    let activeCat = 'Semua';
+
+    const params = new URLSearchParams(window.location.search);
+    const initialQ = params.get('q');
+    if (initialQ && searchInput) {
+      searchInput.value = initialQ;
+    }
+
+    const applyFilter = () => {
+      const q = (searchInput?.value ?? '').trim().toLowerCase();
+      const tokens = q.length > 0 ? q.split(/\s+/) : [];
+      let visible = 0;
+
+      cards.forEach((card) => {
+        const catMatch = activeCat === 'Semua' || card.dataset.category === activeCat;
+        const hay = card.dataset.search ?? '';
+        const textMatch = tokens.every((t) => hay.includes(t));
+        const show = catMatch && textMatch;
+        card.hidden = !show;
+        if (show) visible += 1;
+      });
+
+      if (countEl) countEl.textContent = String(visible);
+      if (emptyEl) emptyEl.hidden = visible > 0;
+    };
+
+    searchInput?.addEventListener('input', applyFilter);
+
+    catTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        activeCat = tab.dataset.foodCat ?? 'Semua';
+        catTabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        applyFilter();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      activeCat = 'Semua';
+      catTabs.forEach((t) =>
+        t.setAttribute('aria-selected', t.dataset.foodCat === 'Semua' ? 'true' : 'false'),
+      );
+      applyFilter();
+    });
+
+    applyFilter();
+  }
+</script>
+
+<style>
+  .dir-hero {
+    padding-block: clamp(26px, 4vw, 52px) clamp(28px, 4vw, 44px);
+    border-bottom: var(--border);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .crumbs a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .dir-hero h1 {
+    margin-top: 12px;
+    max-width: 19ch;
+    font-size: clamp(2.15rem, 5vw, 3.6rem);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+
+  .dir-hero__lead {
+    margin-top: 16px;
+    max-width: 68ch;
+  }
+
+  .dir-controls {
+    display: grid;
+    gap: 14px;
+    margin-top: 26px;
+  }
+
+  .search-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 520px;
+    min-height: 50px;
+    padding: 0 16px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-md);
+  }
+
+  .search-box:focus-within {
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+
+  .search-box input {
+    width: 100%;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-weight: 600;
+    color: var(--ink);
+    outline: none;
+  }
+
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .cat-tab {
+    min-height: 38px;
+    padding: 0 14px;
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.14s var(--ease);
+  }
+
+  .cat-tab:hover {
+    background: var(--lime-soft);
+  }
+
+  .cat-tab[aria-selected='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .dir-status {
+    margin-bottom: 16px;
+    font-size: 0.9375rem;
+    color: var(--ink-soft);
+  }
+
+  .food-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  @media (min-width: 600px) {
+    .food-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .food-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .food-card {
+    padding: 20px;
+    gap: 10px;
+    transition:
+      transform 0.15s var(--ease),
+      box-shadow 0.15s var(--ease),
+      background-color 0.15s var(--ease);
+  }
+
+  .food-card[hidden] {
+    display: none;
+  }
+
+  .food-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lg);
+    background: #fff;
+  }
+
+  .food-card__head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .food-card__emoji {
+    font-size: 1.35rem;
+    line-height: 1;
+  }
+
+  .food-card__cat {
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-right: auto;
+  }
+
+  .food-card__kcal {
+    padding: 3px 9px;
+    border: 1.5px solid var(--ink);
+    border-radius: 7px;
+    background: var(--lime);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .food-card__title {
+    font-size: 1.35rem;
+    line-height: 1.15;
+    margin-top: 2px;
+  }
+
+  .food-card__serving {
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .food-card__macros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+    padding-top: 6px;
+  }
+
+  .macro-tag {
+    padding: 2px 8px;
+    border-radius: 6px;
+    border: 1.5px solid var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    background: var(--bg);
+  }
+
+  .macro-tag--p {
+    box-shadow: inset 0 -3px 0 var(--protein);
+  }
+
+  .macro-tag--c {
+    box-shadow: inset 0 -3px 0 var(--carb);
+  }
+
+  .macro-tag--f {
+    box-shadow: inset 0 -3px 0 var(--fat);
+  }
+
+  .dir-empty {
+    margin-top: 12px;
+    width: 100%;
+  }
+
+  .dir-empty[hidden] {
+    display: none;
+  }
+
+  .dir-empty__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .dir-cta {
+    margin-top: 36px;
+    width: 100%;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 20px;
+  }
+
+  @media (min-width: 820px) {
+    .dir-cta {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .dir-cta__copy {
+    display: grid;
+    gap: 8px;
+    max-width: 58ch;
+  }
+
+  .dir-cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    flex: none;
+  }
+
+  .dir-disclaimer {
+    margin-top: 20px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+</style>

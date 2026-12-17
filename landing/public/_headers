@@ -40,3 +40,7 @@
 /robots.txt
   ! Cache-Control
   Cache-Control: public, max-age=3600
+
+/sitemap.xml
+  ! Cache-Control
+  Cache-Control: public, max-age=3600

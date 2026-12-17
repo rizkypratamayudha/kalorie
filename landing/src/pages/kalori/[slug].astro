@@ -1,0 +1,859 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Header from '../../components/Header.astro';
+import Footer from '../../components/Footer.astro';
+import Icon from '../../components/Icon.astro';
+import { siteConfig } from '../../config';
+import {
+  calcPortionNutrition,
+  formatIdNumber,
+  getRelatedFoods,
+  seoFoods,
+  type SeoFoodItem,
+} from '../../data/foods';
+
+export const getStaticPaths: GetStaticPaths = () => {
+  return seoFoods.map((food) => ({
+    params: { slug: food.slug },
+    props: { food },
+  }));
+};
+
+interface Props {
+  food: SeoFoodItem;
+}
+
+const { food } = Astro.props;
+const primary = food.servings[0];
+const perServing = calcPortionNutrition(food, primary.grams);
+const per100g = calcPortionNutrition(food, 100);
+const related = getRelatedFoods(food, 4);
+
+const presetOptions: { label: string; grams: number }[] = [
+  { label: `½ ${primary.label}`, grams: Math.round(primary.grams * 0.5) },
+  { label: `1 ${primary.label}`, grams: primary.grams },
+  { label: `1,5 ${primary.label}`, grams: Math.round(primary.grams * 1.5) },
+  { label: `2 ${primary.label}`, grams: Math.round(primary.grams * 2) },
+  ...food.servings.slice(1).map((s) => ({ label: `1 ${s.label}`, grams: s.grams })),
+  { label: '100 g', grams: 100 },
+];
+
+const seenGrams = new Set<string>();
+const uniquePresets = presetOptions.filter((p) => {
+  const key = `${p.label}-${p.grams}`;
+  if (seenGrams.has(key) || p.grams <= 0) return false;
+  seenGrams.add(key);
+  return true;
+});
+
+const walkMin = Math.max(1, Math.round((perServing.kcal * 60) / (3.5 * 65)));
+const bikeMin = Math.max(1, Math.round((perServing.kcal * 60) / (6.0 * 65)));
+const runMin = Math.max(1, Math.round((perServing.kcal * 60) / (7.5 * 65)));
+
+const title = `Kalori ${food.name} (1 ${primary.label} & 100 g) — Kaloriku`;
+const description = `Berapa kalori ${food.name}? 1 ${primary.label} (${primary.grams} g) mengandung sekitar ${formatIdNumber(perServing.kcal, 0)} kkal, ${formatIdNumber(perServing.protein)} g protein, ${formatIdNumber(perServing.carb)} g karbo, dan ${formatIdNumber(perServing.fat)} g lemak. Hitung porsimu gratis di Kaloriku.`;
+
+const foodFaqs = [
+  {
+    q: `Berapa kalori 1 ${primary.label} ${food.name}?`,
+    a: `Perkiraan energi untuk 1 ${primary.label} (${primary.grams} g) ${food.name} adalah sekitar ${formatIdNumber(perServing.kcal, 0)} kkal (atau ${formatIdNumber(per100g.kcal, 0)} kkal per 100 g), dengan ${formatIdNumber(perServing.protein)} g protein, ${formatIdNumber(perServing.carb)} g karbohidrat, dan ${formatIdNumber(perServing.fat)} g lemak.`,
+  },
+  {
+    q: `Apakah ${food.name} cocok untuk diet defisit kalori?`,
+    a: `${food.name} tetap bisa masuk dalam pola makan defisit kalori selama total kalori harianmu masih di bawah target. ${food.dietTip}`,
+  },
+  {
+    q: `Berapa lama aktivitas untuk membakar kalori 1 ${primary.label} ${food.name}?`,
+    a: `Untuk orang dengan berat sekitar 65 kg, energi ${formatIdNumber(perServing.kcal, 0)} kkal setara kurang lebih ${walkMin} menit jalan santai, ${bikeMin} menit bersepeda santai, atau ${runMin} menit lari ringan.`,
+  },
+] as const;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Beranda', item: `${siteConfig.siteUrl}/` },
+      { '@type': 'ListItem', position: 2, name: 'Daftar Kalori', item: `${siteConfig.siteUrl}/kalori` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: food.name,
+        item: `${siteConfig.siteUrl}/kalori/${food.slug}`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: foodFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  },
+] as const;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath={`/kalori/${food.slug}`}
+  ogType="article"
+  jsonLd={jsonLd}
+>
+  <Header />
+
+  <main
+    id="main"
+    data-food-calc
+    data-kcal-100={food.kcal100g}
+    data-p-100={food.protein100g}
+    data-c-100={food.carb100g}
+    data-f-100={food.fat100g}
+    data-fiber-100={food.fiber100g}
+  >
+    <section class="food-hero bg-grid" aria-labelledby="food-title">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <a href="/kalori">Daftar Kalori</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{food.name}</span>
+        </nav>
+
+        <div class="food-hero__meta">
+          <span class="chip">
+            <span class="chip__dot"></span>
+            <span>{food.category}</span>
+          </span>
+          <span class="food-hero__emoji" aria-hidden="true">{food.emoji}</span>
+        </div>
+
+        <h1 id="food-title">Kalori {food.name}</h1>
+        <p class="lead food-hero__lead">{food.summary}</p>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-label="Kalkulator porsi makanan">
+      <div class="container food-layout">
+        <!-- Interactive Portion Simulator -->
+        <div class="tile food-calc">
+          <div class="food-calc__head">
+            <div>
+              <span class="label">Kalkulator porsi</span>
+              <h2 class="tile__title">Pilih porsi untuk melihat gizinya</h2>
+            </div>
+            <label class="gram-box">
+              <span class="gram-box__label">Gram</span>
+              <input
+                type="number"
+                inputmode="decimal"
+                min="1"
+                max="2000"
+                value={primary.grams}
+                data-portion-grams
+              />
+              <span>g</span>
+            </label>
+          </div>
+
+          <div class="preset-chips" role="group" aria-label="Pilih porsi cepat">
+            {
+              uniquePresets.map((p) => (
+                <button
+                  type="button"
+                  class="preset-chip"
+                  aria-pressed={p.grams === primary.grams && p.label.startsWith('1 ') ? 'true' : 'false'}
+                  data-preset-grams={p.grams}
+                >
+                  <span>{p.label}</span>
+                  <small>({p.grams} g)</small>
+                </button>
+              ))
+            }
+          </div>
+
+          <div class="food-calc__result">
+            <div class="food-calc__kcal-row">
+              <div>
+                <span class="food-calc__num" data-out-kcal>
+                  {formatIdNumber(perServing.kcal, 0)}
+                </span>
+                <span class="food-calc__unit">kkal</span>
+              </div>
+              <span class="chip" data-out-pct-pill>
+                ~<strong data-out-pct>{perServing.pctDaily2000}</strong>% dari target 2.000 kkal
+              </span>
+            </div>
+
+            <div class="macro-grid">
+              <div class="macro-box macro-box--p">
+                <span class="macro-box__label">Protein</span>
+                <strong class="macro-box__val" data-out-p>{formatIdNumber(perServing.protein)} g</strong>
+              </div>
+              <div class="macro-box macro-box--c">
+                <span class="macro-box__label">Karbohidrat</span>
+                <strong class="macro-box__val" data-out-c>{formatIdNumber(perServing.carb)} g</strong>
+              </div>
+              <div class="macro-box macro-box--f">
+                <span class="macro-box__label">Lemak</span>
+                <strong class="macro-box__val" data-out-f>{formatIdNumber(perServing.fat)} g</strong>
+              </div>
+              <div class="macro-box macro-box--s">
+                <span class="macro-box__label">Serat</span>
+                <strong class="macro-box__val" data-out-fiber>{formatIdNumber(perServing.fiber)} g</strong>
+              </div>
+            </div>
+
+            <div class="burn-strip" aria-label="Perkiraan waktu bakar kalori untuk berat 65 kg">
+              <span class="label">Setara aktivitas (berat ±65 kg)</span>
+              <div class="burn-items">
+                <span>🚶 Jalan santai: <strong data-out-walk>{walkMin} mnt</strong></span>
+                <span>🚴 Bersepeda: <strong data-out-bike>{bikeMin} mnt</strong></span>
+                <span>🏃 Lari ringan: <strong data-out-run>{runMin} mnt</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <div class="food-calc__cta">
+            <a class="btn btn--lime" href={siteConfig.appUrl}>
+              Catat {food.name} di Kaloriku
+              <Icon name="arrow-right" class="btn__arrow" size={18} />
+            </a>
+            <a class="btn btn--ghost" href="/kalkulator-kalori">
+              <Icon name="calculator" size={17} />
+              Cek kebutuhan kalorimu
+            </a>
+          </div>
+        </div>
+
+        <!-- Nutrition table + Diet Tip -->
+        <div class="food-side">
+          <article class="tile">
+            <span class="label">Tabel informasi gizi</span>
+            <h2 class="tile__title">Perbandingan porsi URT &amp; 100 g</h2>
+            <div class="table-wrap">
+              <table class="nutri-table">
+                <thead>
+                  <tr>
+                    <th>Zat gizi</th>
+                    <th>1 {primary.label} ({primary.grams} g)</th>
+                    <th>Per 100 g</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>Energi</td>
+                    <td><strong>{formatIdNumber(perServing.kcal, 0)} kkal</strong></td>
+                    <td>{formatIdNumber(per100g.kcal, 0)} kkal</td>
+                  </tr>
+                  <tr>
+                    <td>Protein</td>
+                    <td>{formatIdNumber(perServing.protein)} g</td>
+                    <td>{formatIdNumber(per100g.protein)} g</td>
+                  </tr>
+                  <tr>
+                    <td>Karbohidrat</td>
+                    <td>{formatIdNumber(perServing.carb)} g</td>
+                    <td>{formatIdNumber(per100g.carb)} g</td>
+                  </tr>
+                  <tr>
+                    <td>Lemak total</td>
+                    <td>{formatIdNumber(perServing.fat)} g</td>
+                    <td>{formatIdNumber(per100g.fat)} g</td>
+                  </tr>
+                  <tr>
+                    <td>Serat pangan</td>
+                    <td>{formatIdNumber(perServing.fiber)} g</td>
+                    <td>{formatIdNumber(per100g.fiber)} g</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="tile__note">
+              Estimasi rata-rata internal (varian cara masak atau merek dapat berbeda).{' '}
+              <a href="/disclaimer">Disclaimer</a>.
+            </p>
+          </article>
+
+          <article class="tile tile--dark">
+            <span class="label label--lime">Tips porsi harian</span>
+            <h2 class="tile__title">Cara mengatur porsi {food.name}.</h2>
+            <p class="tile__copy">{food.dietTip}</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section--tight food-more" aria-label="FAQ dan makanan terkait">
+      <div class="container">
+        <div class="faq-block">
+          <p class="label"><span class="label__dot"></span>Pertanyaan umum</p>
+          <div class="faq__list">
+            {
+              foodFaqs.map((item) => (
+                <details class="faq__item">
+                  <summary>
+                    <span>{item.q}</span>
+                    <span class="faq__icon" aria-hidden="true" />
+                  </summary>
+                  <div class="faq__answer">
+                    <p>{item.a}</p>
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+
+        <div class="related-block">
+          <div class="related-head">
+            <div>
+              <p class="label"><span class="label__dot"></span>Lihat juga</p>
+              <h2>Makanan Indonesia lainnya</h2>
+            </div>
+            <a class="link" href="/kalori">Lihat semua 40 makanan →</a>
+          </div>
+
+          <div class="related-grid">
+            {
+              related.map((item) => {
+                const p = item.servings[0];
+                const info = calcPortionNutrition(item, p.grams);
+                return (
+                  <a href={`/kalori/${item.slug}`} class="tile related-card">
+                    <div class="related-card__top">
+                      <span aria-hidden="true">{item.emoji}</span>
+                      <span class="related-card__kcal">{formatIdNumber(info.kcal, 0)} kkal</span>
+                    </div>
+                    <h3 class="related-card__title">{item.name}</h3>
+                    <p class="related-card__serving">1 {p.label} ({p.grams} g)</p>
+                  </a>
+                );
+              })
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-food-calc]');
+  if (root) {
+    const kcal100 = Number(root.dataset.kcal100 || 0);
+    const p100 = Number(root.dataset.p100 || 0);
+    const c100 = Number(root.dataset.c100 || 0);
+    const f100 = Number(root.dataset.f100 || 0);
+    const fiber100 = Number(root.dataset.fiber100 || 0);
+
+    const gramsInput = root.querySelector<HTMLInputElement>('[data-portion-grams]');
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-preset-grams]'));
+
+    const outKcal = root.querySelector<HTMLElement>('[data-out-kcal]');
+    const outPct = root.querySelector<HTMLElement>('[data-out-pct]');
+    const outP = root.querySelector<HTMLElement>('[data-out-p]');
+    const outC = root.querySelector<HTMLElement>('[data-out-c]');
+    const outF = root.querySelector<HTMLElement>('[data-out-f]');
+    const outFiber = root.querySelector<HTMLElement>('[data-out-fiber]');
+    const outWalk = root.querySelector<HTMLElement>('[data-out-walk]');
+    const outBike = root.querySelector<HTMLElement>('[data-out-bike]');
+    const outRun = root.querySelector<HTMLElement>('[data-out-run]');
+
+    const fmtDec = (v: number) =>
+      v.toLocaleString('id-ID', { minimumFractionDigits: 0, maximumFractionDigits: 1 });
+
+    const renderGrams = (g: number) => {
+      const safeG = Number.isFinite(g) && g > 0 ? Math.min(5000, g) : 0;
+      const factor = safeG / 100;
+      const kcal = Math.round(kcal100 * factor);
+
+      if (outKcal) outKcal.textContent = kcal.toLocaleString('id-ID');
+      if (outPct) outPct.textContent = String(Math.round((kcal / 2000) * 100));
+      if (outP) outP.textContent = `${fmtDec(Math.round(p100 * factor * 10) / 10)} g`;
+      if (outC) outC.textContent = `${fmtDec(Math.round(c100 * factor * 10) / 10)} g`;
+      if (outF) outF.textContent = `${fmtDec(Math.round(f100 * factor * 10) / 10)} g`;
+      if (outFiber) outFiber.textContent = `${fmtDec(Math.round(fiber100 * factor * 10) / 10)} g`;
+
+      if (outWalk) outWalk.textContent = `${Math.max(1, Math.round((kcal * 60) / (3.5 * 65)))} mnt`;
+      if (outBike) outBike.textContent = `${Math.max(1, Math.round((kcal * 60) / (6.0 * 65)))} mnt`;
+      if (outRun) outRun.textContent = `${Math.max(1, Math.round((kcal * 60) / (7.5 * 65)))} mnt`;
+    };
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const g = Number(btn.dataset.presetGrams || 100);
+        if (gramsInput) gramsInput.value = String(g);
+        presetBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        renderGrams(g);
+      });
+    });
+
+    gramsInput?.addEventListener('input', () => {
+      const val = Number(gramsInput.value || 0);
+      presetBtns.forEach((b) => b.setAttribute('aria-pressed', 'false'));
+      renderGrams(val);
+    });
+  }
+</script>
+
+<style>
+  .food-hero {
+    padding-block: clamp(26px, 4vw, 48px) clamp(28px, 4vw, 42px);
+    border-bottom: var(--border);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .crumbs a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .food-hero__meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .food-hero__emoji {
+    font-size: 2rem;
+    line-height: 1;
+  }
+
+  .food-hero h1 {
+    margin-top: 12px;
+    font-size: clamp(2.25rem, 5.5vw, 3.85rem);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+
+  .food-hero__lead {
+    margin-top: 14px;
+    max-width: 66ch;
+  }
+
+  .food-layout {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 920px) {
+    .food-layout {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    }
+  }
+
+  .food-calc {
+    width: 100%;
+    gap: 18px;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .food-calc__head {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .gram-box {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-weight: 700;
+  }
+
+  .gram-box__label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  .gram-box input {
+    width: 64px;
+    border: 0;
+    background: transparent;
+    font: inherit;
+    font-size: 1.05rem;
+    text-align: right;
+    outline: none;
+  }
+
+  .preset-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .preset-chip {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    min-height: 38px;
+    padding: 6px 12px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .preset-chip small {
+    font-family: var(--font-body);
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .preset-chip:hover {
+    background: var(--lime-soft);
+  }
+
+  .preset-chip[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .preset-chip[aria-pressed='true'] small {
+    color: var(--ink-soft);
+  }
+
+  .food-calc__result {
+    width: 100%;
+    display: grid;
+    gap: 16px;
+    padding: 18px;
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+
+  .food-calc__kcal-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .food-calc__num {
+    font-family: var(--font-display);
+    font-size: clamp(2.75rem, 5vw, 3.6rem);
+    font-weight: 700;
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .food-calc__unit {
+    margin-left: 6px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .macro-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  @media (min-width: 520px) {
+    .macro-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .macro-box {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+  }
+
+  .macro-box--p {
+    border-top: 4px solid var(--protein);
+  }
+
+  .macro-box--c {
+    border-top: 4px solid var(--carb);
+  }
+
+  .macro-box--f {
+    border-top: 4px solid var(--fat);
+  }
+
+  .macro-box--s {
+    border-top: 4px solid var(--success);
+  }
+
+  .macro-box__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .macro-box__val {
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .burn-strip {
+    display: grid;
+    gap: 8px;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+
+  .burn-items {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 18px;
+    font-size: 0.875rem;
+    color: var(--ink-soft);
+  }
+
+  .food-calc__cta {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .food-side {
+    display: grid;
+    gap: 20px;
+  }
+
+  .table-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .nutri-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+
+  .nutri-table th,
+  .nutri-table td {
+    padding: 10px 8px;
+    border-bottom: 1px solid var(--line);
+    text-align: left;
+  }
+
+  .nutri-table th {
+    font-family: var(--font-display);
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    border-bottom: var(--border-thin);
+  }
+
+  .nutri-table th:not(:first-child),
+  .nutri-table td:not(:first-child) {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .food-more {
+    border-top: var(--border);
+  }
+
+  .faq-block {
+    display: grid;
+    gap: 14px;
+    max-width: 820px;
+  }
+
+  .faq__list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq__item {
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 3px 3px 0 var(--ink);
+    overflow: hidden;
+  }
+
+  .faq__item[open] {
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    background: var(--ink);
+  }
+
+  .faq__icon::before {
+    width: 11px;
+    height: 2px;
+  }
+
+  .faq__icon::after {
+    width: 2px;
+    height: 11px;
+  }
+
+  .faq__item[open] .faq__icon {
+    background: var(--lime);
+  }
+
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__answer {
+    padding: 0 18px 18px;
+    font-size: 0.95rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+  }
+
+  .related-block {
+    margin-top: clamp(44px, 6vw, 68px);
+    display: grid;
+    gap: 18px;
+  }
+
+  .related-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .related-head h2 {
+    margin-top: 8px;
+    font-size: clamp(1.6rem, 3vw, 2.25rem);
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+
+  @media (min-width: 580px) {
+    .related-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 960px) {
+    .related-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  .related-card {
+    padding: 18px;
+    gap: 8px;
+    transition:
+      transform 0.14s var(--ease),
+      box-shadow 0.14s var(--ease);
+  }
+
+  .related-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .related-card__top {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 1.35rem;
+  }
+
+  .related-card__kcal {
+    padding: 2px 8px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--lime-soft);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+
+  .related-card__title {
+    font-size: 1.15rem;
+  }
+
+  .related-card__serving {
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+</style>

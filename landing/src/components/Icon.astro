@@ -24,7 +24,10 @@ type IconName =
   | 'target'
   | 'layers'
   | 'plus'
-  | 'rotate-ccw';
+  | 'rotate-ccw'
+  | 'search'
+  | 'calculator'
+  | 'chevron-right';
 
 interface Props {
   name: IconName;
@@ -97,6 +100,18 @@ const paths: Record<IconName, readonly string[]> = {
   layers: ['m12 2 10 5-10 5-10-5Z', 'm2 12 10 5 10-5', 'm2 17 10 5 10-5'],
   plus: ['M12 5v14', 'M5 12h14'],
   'rotate-ccw': ['M3 12a9 9 0 1 0 3-6.7L3 8', 'M3 3v5h5'],
+  search: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z', 'm21 21-4.3-4.3'],
+  calculator: [
+    'M4 2h16a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z',
+    'M8 6h8',
+    'M8 10h2',
+    'M14 10h2',
+    'M8 14h2',
+    'M14 14h2',
+    'M8 18h2',
+    'M14 18h2',
+  ],
+  'chevron-right': ['m9 18 6-6-6-6'],
 };
 ---
 

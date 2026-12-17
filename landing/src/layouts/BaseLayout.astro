@@ -16,6 +16,8 @@ interface Props {
   ogImageAlt?: string;
   ogType?: 'website' | 'article';
   noindex?: boolean;
+  /** Structured JSON-LD object(s) rendered in `<head>`. */
+  jsonLd?: Record<string, unknown> | readonly Record<string, unknown>[];
 }
 
 const {
@@ -26,11 +28,13 @@ const {
   ogImageAlt = siteConfig.ogImageAlt,
   ogType = 'website',
   noindex = false,
+  jsonLd,
 } = Astro.props;
 
 const canonical =
   canonicalPath === null ? null : new URL(canonicalPath, `${siteConfig.siteUrl}/`).href;
 const ogImageUrl = new URL(ogImage, `${siteConfig.siteUrl}/`).href;
+const schemas = jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [];
 ---
 
 <!doctype html>
@@ -44,7 +48,23 @@ const ogImageUrl = new URL(ogImage, `${siteConfig.siteUrl}/`).href;
     <title>{title}</title>
     <meta name="description" content={description} />
     {canonical && <link rel="canonical" href={canonical} />}
-    {noindex && <meta name="robots" content="noindex, follow" />}
+    {
+      noindex ? (
+        <meta name="robots" content="noindex, follow" />
+      ) : (
+        <meta name="robots" content="index, follow, max-image-preview:large" />
+      )
+    }
+    {
+      siteConfig.googleSiteVerification && (
+        <meta name="google-site-verification" content={siteConfig.googleSiteVerification} />
+      )
+    }
+    {
+      siteConfig.bingSiteVerification && (
+        <meta name="msvalidate.01" content={siteConfig.bingSiteVerification} />
+      )
+    }
     <meta name="theme-color" content={siteConfig.themeColor} />
     <meta name="color-scheme" content="light" />
     <meta name="generator" content={Astro.generator} />
@@ -71,6 +91,11 @@ const ogImageUrl = new URL(ogImage, `${siteConfig.siteUrl}/`).href;
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImageUrl} />
     <meta name="twitter:image:alt" content={ogImageAlt} />
+    {
+      schemas.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
   </head>
   <body>
     <a class="skip-link" href="#main">Lewati ke konten utama</a>

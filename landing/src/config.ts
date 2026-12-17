@@ -42,6 +42,14 @@ export const siteConfig = {
   ogImageAlt:
     'Kartu pratinjau Kaloriku bergaya Neo-Brutalist dengan tampilan aplikasi mode terang dan gelap: sisa 620 kkal, makro harian, serat, dan daftar sarapan Indonesia.',
   themeColor: '#C6F24E',
+
+  /** Optional Search Console & Bing Webmaster verification tokens. */
+  googleSiteVerification: (
+    import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION ?? ''
+  ).trim(),
+  bingSiteVerification: (
+    import.meta.env.PUBLIC_BING_SITE_VERIFICATION ?? ''
+  ).trim(),
 } as const;
 
 export interface NavItem {
@@ -56,6 +64,8 @@ export interface NavItem {
 export const sectionLinks = {
   fitur: '/#fitur',
   demo: '/#demo',
+  kalkulator: '/kalkulator-kalori',
+  kalori: '/kalori',
   caraKerja: '/#cara-kerja',
   pasang: '/#pasang',
   faq: '/#faq',

@@ -1,0 +1,1053 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import Icon from '../components/Icon.astro';
+import { siteConfig } from '../config';
+import {
+  ACTIVITY_OPTIONS,
+  DEFAULT_NUTRITION_INPUT,
+  FEMALE_FLOOR_KCAL,
+  GOAL_OPTIONS,
+  GAIN_RATES,
+  LOSE_RATES,
+  MALE_FLOOR_KCAL,
+  NUTRITION_BOUNDS,
+  calculateNutrition,
+} from '../data/nutrition';
+
+const initial = calculateNutrition(DEFAULT_NUTRITION_INPUT);
+const deltaRounded = Math.round(initial.dailyDelta);
+const initialDeltaText =
+  deltaRounded === 0
+    ? 'Sesuai TDEE'
+    : `${deltaRounded > 0 ? '+' : ''}${deltaRounded.toLocaleString('id-ID')} kkal/hari`;
+
+const proteinPct = Math.min(100, Math.round(((initial.proteinG * 4) / initial.targetKcal) * 100));
+const carbPct = Math.min(100, Math.round(((initial.carbG * 4) / initial.targetKcal) * 100));
+const fatPct = Math.min(100, Math.round(((initial.fatG * 9) / initial.targetKcal) * 100));
+
+const title = 'Kalkulator Kalori & Defisit Harian (TDEE & BMR) — Kaloriku';
+const description =
+  'Hitung kebutuhan kalori harian (BMR & TDEE) dan target defisit kalori yang aman lengkap dengan pembagian gram Protein, Karbohidrat, dan Lemak memakai rumus Mifflin-St Jeor.';
+
+const calcFaqs = [
+  {
+    q: 'Apa bedanya BMR dan TDEE?',
+    a: 'BMR (Basal Metabolic Rate) adalah energi minimum yang dibakar tubuh saat istirahat total agar organ tetap bekerja. TDEE (Total Daily Energy Expenditure) adalah BMR yang sudah dikalikan faktor aktivitas harianmu.',
+  },
+  {
+    q: 'Berapa defisit kalori yang aman untuk turun berat badan?',
+    a: 'Defisit bertahap sekitar 275–550 kkal/hari (perkiraan turun 0,25–0,5 kg per minggu) umumnya paling nyaman dipertahankan tanpa membuat tubuh terlalu lemas. Kaloriku juga menerapkan batas aman minimum 1.200 kkal/hari untuk perempuan dan 1.500 kkal/hari untuk laki-laki.',
+  },
+  {
+    q: 'Bagaimana pembagian makro Protein, Karbo, dan Lemak dihitung?',
+    a: 'Mengikuti rumus di aplikasi Kaloriku: kebutuhan protein dihitung sekitar 1,6 g per kg berat badan, lemak sekitar 25% dari total target kalori, dan sisa target kalori dialokasikan ke karbohidrat.',
+  },
+  {
+    q: 'Apakah hasil kalkulator ini bisa langsung dicatat di aplikasi?',
+    a: 'Bisa. Setelah mengetahui perkiraan target kalorimu di sini, buka aplikasi Kaloriku untuk mengisi profil dalam 6 langkah singkat lalu mencatat makan harian, air minum, dan tren berat badan.',
+  },
+] as const;
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: 'Beranda',
+        item: `${siteConfig.siteUrl}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Kalkulator Kalori',
+        item: `${siteConfig.siteUrl}/kalkulator-kalori`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'Kalkulator Kalori & TDEE Kaloriku',
+    url: `${siteConfig.siteUrl}/kalkulator-kalori`,
+    applicationCategory: 'HealthApplication',
+    operatingSystem: 'Web',
+    inLanguage: 'id-ID',
+    description,
+    offers: {
+      '@type': 'Offer',
+      price: '0',
+      priceCurrency: 'IDR',
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: calcFaqs.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: item.a,
+      },
+    })),
+  },
+] as const;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/kalkulator-kalori"
+  jsonLd={jsonLd}
+>
+  <Header />
+
+  <main id="main">
+    <section class="calc-hero bg-grid" aria-labelledby="calc-title">
+      <div class="container">
+        <nav class="crumbs" aria-label="Breadcrumb">
+          <a href="/">Beranda</a>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Kalkulator Kalori</span>
+        </nav>
+
+        <p class="label"><span class="label__dot"></span>Kalkulator TDEE &amp; BMR</p>
+        <h1 id="calc-title">Hitung kebutuhan kalori &amp; target defisit harianmu.</h1>
+        <p class="lead calc-hero__lead">
+          Pakai rumus <strong>Mifflin-St Jeor</strong> yang sama dengan aplikasi Kaloriku,
+          lengkap dengan batas aman minimum {FEMALE_FLOOR_KCAL.toLocaleString('id-ID')} kkal
+          (perempuan) &amp; {MALE_FLOOR_KCAL.toLocaleString('id-ID')} kkal (laki-laki) serta target
+          makro harian.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section--tight" aria-label="Kalkulator kalori interaktif" data-tdee-root>
+      <div class="container calc-grid">
+        <!-- Left column: Inputs -->
+        <form class="tile calc-form" novalidate>
+          <div class="calc-field">
+            <span class="label">1. Jenis kelamin</span>
+            <div class="seg-grid seg-grid--2" role="group" aria-label="Jenis kelamin">
+              <button
+                type="button"
+                class="seg-btn"
+                aria-pressed="true"
+                data-tdee-sex="male"
+              >
+                Laki-laki
+              </button>
+              <button
+                type="button"
+                class="seg-btn"
+                aria-pressed="false"
+                data-tdee-sex="female"
+              >
+                Perempuan
+              </button>
+            </div>
+          </div>
+
+          <div class="calc-nums">
+            <label class="num-field">
+              <span class="label">Umur (tahun)</span>
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min={NUTRITION_BOUNDS.minAge}
+                  max={NUTRITION_BOUNDS.maxAge}
+                  value={DEFAULT_NUTRITION_INPUT.age}
+                  data-tdee-age
+                />
+                <span class="num-unit">thn</span>
+              </div>
+            </label>
+
+            <label class="num-field">
+              <span class="label">Tinggi badan</span>
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  inputmode="numeric"
+                  min={NUTRITION_BOUNDS.minHeightCm}
+                  max={NUTRITION_BOUNDS.maxHeightCm}
+                  value={DEFAULT_NUTRITION_INPUT.heightCm}
+                  data-tdee-height
+                />
+                <span class="num-unit">cm</span>
+              </div>
+            </label>
+
+            <label class="num-field">
+              <span class="label">Berat badan</span>
+              <div class="num-input-wrap">
+                <input
+                  type="number"
+                  inputmode="decimal"
+                  step="0.5"
+                  min={NUTRITION_BOUNDS.minWeightKg}
+                  max={NUTRITION_BOUNDS.maxWeightKg}
+                  value={DEFAULT_NUTRITION_INPUT.weightKg}
+                  data-tdee-weight
+                />
+                <span class="num-unit">kg</span>
+              </div>
+            </label>
+          </div>
+
+          <div class="calc-field">
+            <span class="label">2. Level aktivitas harian</span>
+            <div class="activity-list" role="radiogroup" aria-label="Level aktivitas">
+              {
+                ACTIVITY_OPTIONS.map((opt) => (
+                  <button
+                    type="button"
+                    role="radio"
+                    class="choice-card"
+                    aria-checked={opt.value === DEFAULT_NUTRITION_INPUT.activityLevel ? 'true' : 'false'}
+                    data-tdee-activity={opt.value}
+                  >
+                    <span class="choice-card__main">
+                      <span class="choice-card__title">{opt.label}</span>
+                      <span class="choice-card__desc">{opt.description}</span>
+                    </span>
+                    <span class="choice-card__factor">×{opt.factor}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="calc-field">
+            <span class="label">3. Tujuanmu</span>
+            <div class="seg-grid seg-grid--3" role="group" aria-label="Tujuan berat badan">
+              {
+                GOAL_OPTIONS.map((goal) => (
+                  <button
+                    type="button"
+                    class="seg-btn seg-btn--stack"
+                    aria-pressed={goal.value === DEFAULT_NUTRITION_INPUT.goalType ? 'true' : 'false'}
+                    data-tdee-goal={goal.value}
+                  >
+                    <span>{goal.label}</span>
+                    <small>{goal.hint}</small>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="calc-field" data-tdee-rate-section>
+            <span class="label">4. Kecepatan target</span>
+            <div class="rate-list" data-tdee-lose-rates>
+              {
+                LOSE_RATES.map((r) => (
+                  <button
+                    type="button"
+                    class="choice-card choice-card--compact"
+                    aria-pressed={r.value === DEFAULT_NUTRITION_INPUT.goalRateKgWeek ? 'true' : 'false'}
+                    data-tdee-rate={String(r.value)}
+                    data-rate-group="lose"
+                  >
+                    <span class="choice-card__title">{r.label}</span>
+                    <span class="choice-card__factor">{r.delta}</span>
+                  </button>
+                ))
+              }
+            </div>
+            <div class="rate-list" hidden data-tdee-gain-rates>
+              {
+                GAIN_RATES.map((r, idx) => (
+                  <button
+                    type="button"
+                    class="choice-card choice-card--compact"
+                    aria-pressed={idx === 0 ? 'true' : 'false'}
+                    data-tdee-rate={String(r.value)}
+                    data-rate-group="gain"
+                  >
+                    <span class="choice-card__title">{r.label}</span>
+                    <span class="choice-card__factor">{r.delta}</span>
+                  </button>
+                ))
+              }
+            </div>
+          </div>
+        </form>
+
+        <!-- Right column: Sticky result -->
+        <aside class="calc-result-wrap" aria-live="polite" aria-label="Hasil perhitungan kalori">
+          <div class="tile calc-result">
+            <div class="calc-result__top">
+              <span class="chip">
+                <span class="chip__dot"></span>
+                <span>TARGET HARIAN DISARANKAN</span>
+              </span>
+              <span class="calc-result__delta" data-out-delta>{initialDeltaText}</span>
+            </div>
+
+            <div class="calc-result__hero">
+              <span class="calc-result__num" data-out-target>
+                {initial.targetKcal.toLocaleString('id-ID')}
+              </span>
+              <span class="calc-result__unit">kkal/hari</span>
+            </div>
+
+            <div class="floor-notice" hidden={!initial.floorClamped} data-out-floor-notice>
+              Disesuaikan ke batas aman minimum <strong data-out-floor>{initial.floorKcal.toLocaleString('id-ID')}</strong> kkal/hari.
+            </div>
+
+            <div class="energy-pills">
+              <div class="energy-box">
+                <span class="energy-box__label">BMR (metabolisme dasar)</span>
+                <span class="energy-box__val" data-out-bmr>
+                  {Math.round(initial.bmr).toLocaleString('id-ID')} kkal
+                </span>
+              </div>
+              <div class="energy-box">
+                <span class="energy-box__label">TDEE (kebutuhan total)</span>
+                <span class="energy-box__val" data-out-tdee>
+                  {Math.round(initial.tdee).toLocaleString('id-ID')} kkal
+                </span>
+              </div>
+            </div>
+
+            <div class="calc-macros">
+              <div class="macro-row">
+                <div class="macro-row__head">
+                  <span>Protein</span>
+                  <strong data-out-protein>{initial.proteinG} g</strong>
+                </div>
+                <div class="macro-track">
+                  <div class="macro-fill macro-fill--p" style={`width: ${proteinPct}%`} data-out-protein-bar></div>
+                </div>
+              </div>
+
+              <div class="macro-row">
+                <div class="macro-row__head">
+                  <span>Karbohidrat</span>
+                  <strong data-out-carb>{initial.carbG} g</strong>
+                </div>
+                <div class="macro-track">
+                  <div class="macro-fill macro-fill--c" style={`width: ${carbPct}%`} data-out-carb-bar></div>
+                </div>
+              </div>
+
+              <div class="macro-row">
+                <div class="macro-row__head">
+                  <span>Lemak</span>
+                  <strong data-out-fat>{initial.fatG} g</strong>
+                </div>
+                <div class="macro-track">
+                  <div class="macro-fill macro-fill--f" style={`width: ${fatPct}%`} data-out-fat-bar></div>
+                </div>
+              </div>
+
+              <div class="macro-row">
+                <div class="macro-row__head">
+                  <span>Serat (anjuran umum)</span>
+                  <strong>{initial.fiberG} g</strong>
+                </div>
+                <div class="macro-track">
+                  <div class="macro-fill macro-fill--s" style="width: 100%"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="calc-result__actions">
+              <a class="btn btn--lime btn--block" href={siteConfig.appUrl}>
+                Simpan &amp; mulai catat di Kaloriku
+                <Icon name="arrow-right" class="btn__arrow" size={18} />
+              </a>
+              <a class="btn btn--ghost btn--block" href="/kalori">
+                <Icon name="search" size={17} />
+                Lihat daftar kalori makanan Indonesia
+              </a>
+            </div>
+
+            <p class="tile__note">
+              Hasil berupa estimasi matematis untuk dewasa sehat, bukan pengganti nasihat dokter atau
+              ahli gizi. <a href="/disclaimer">Baca Disclaimer</a>.
+            </p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section section--tight calc-guide" aria-labelledby="guide-title">
+      <div class="container">
+        <div class="guide-cards">
+          <article class="tile">
+            <span class="label"><span class="label__dot"></span>Rumus</span>
+            <h2 id="guide-title" class="tile__title">Cara membaca BMR, TDEE, &amp; defisit aman.</h2>
+            <p class="tile__copy">
+              Setelah tahu TDEE (energi agar berat badan stabil), turun berat badan bekerja dengan
+              mengonsumsi sedikit lebih rendah dari TDEE secara konsisten — sementara otot dijaga
+              dengan asupan protein cukup (~1,6 g/kg berat badan).
+            </p>
+            <ul class="bullets">
+              <li><strong>Defisit ringan (-275 kkal/hari):</strong> nyaman untuk pemula tanpa rasa lapar berlebih.</li>
+              <li><strong>Defisit sedang (-550 kkal/hari):</strong> target standar ±0,5 kg/minggu.</li>
+              <li><strong>Batas aman otomatis:</strong> tidak turun di bawah 1.200 kkal (perempuan) atau 1.500 kkal (laki-laki).</li>
+            </ul>
+          </article>
+
+          <div class="faq__list">
+            {
+              calcFaqs.map((item) => (
+                <details class="faq__item" name="calc-faq">
+                  <summary>
+                    <span>{item.q}</span>
+                    <span class="faq__icon" aria-hidden="true" />
+                  </summary>
+                  <div class="faq__answer">
+                    <p>{item.a}</p>
+                  </div>
+                </details>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <Footer />
+</BaseLayout>
+
+<script>
+  import {
+    calculateNutrition,
+    type ActivityLevel,
+    type GoalType,
+    type Sex,
+  } from '../data/nutrition';
+
+  const root = document.querySelector<HTMLElement>('[data-tdee-root]');
+  if (root) {
+    let sex: Sex = 'male';
+    let activityLevel: ActivityLevel = 'moderate';
+    let goalType: GoalType = 'lose';
+    let loseRate = 0.5;
+    let gainRate = 0.25;
+
+    const ageInput = root.querySelector<HTMLInputElement>('[data-tdee-age]');
+    const heightInput = root.querySelector<HTMLInputElement>('[data-tdee-height]');
+    const weightInput = root.querySelector<HTMLInputElement>('[data-tdee-weight]');
+
+    const sexBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tdee-sex]'));
+    const activityBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tdee-activity]'));
+    const goalBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tdee-goal]'));
+    const rateBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-tdee-rate]'));
+
+    const rateSection = root.querySelector<HTMLElement>('[data-tdee-rate-section]');
+    const loseWrap = root.querySelector<HTMLElement>('[data-tdee-lose-rates]');
+    const gainWrap = root.querySelector<HTMLElement>('[data-tdee-gain-rates]');
+
+    const outTarget = root.querySelector<HTMLElement>('[data-out-target]');
+    const outDelta = root.querySelector<HTMLElement>('[data-out-delta]');
+    const outBmr = root.querySelector<HTMLElement>('[data-out-bmr]');
+    const outTdee = root.querySelector<HTMLElement>('[data-out-tdee]');
+    const outFloorNotice = root.querySelector<HTMLElement>('[data-out-floor-notice]');
+    const outFloor = root.querySelector<HTMLElement>('[data-out-floor]');
+    const outProtein = root.querySelector<HTMLElement>('[data-out-protein]');
+    const outProteinBar = root.querySelector<HTMLElement>('[data-out-protein-bar]');
+    const outCarb = root.querySelector<HTMLElement>('[data-out-carb]');
+    const outCarbBar = root.querySelector<HTMLElement>('[data-out-carb-bar]');
+    const outFat = root.querySelector<HTMLElement>('[data-out-fat]');
+    const outFatBar = root.querySelector<HTMLElement>('[data-out-fat-bar]');
+
+    const fmt = (n: number) => Math.round(n).toLocaleString('id-ID');
+
+    const render = () => {
+      const rawAge = Number(ageInput?.value || 28);
+      const rawHeight = Number(heightInput?.value || 170);
+      const rawWeight = Number(weightInput?.value || 70);
+
+      const result = calculateNutrition({
+        sex,
+        age: Number.isFinite(rawAge) && rawAge > 0 ? rawAge : 28,
+        heightCm: Number.isFinite(rawHeight) && rawHeight > 0 ? rawHeight : 170,
+        weightKg: Number.isFinite(rawWeight) && rawWeight > 0 ? rawWeight : 70,
+        activityLevel,
+        goalType,
+        goalRateKgWeek: goalType === 'lose' ? loseRate : gainRate,
+      });
+
+      if (rateSection && loseWrap && gainWrap) {
+        rateSection.hidden = goalType === 'maintain';
+        loseWrap.hidden = goalType !== 'lose';
+        gainWrap.hidden = goalType !== 'gain';
+      }
+
+      if (outTarget) outTarget.textContent = fmt(result.targetKcal);
+      if (outDelta) {
+        const d = Math.round(result.dailyDelta);
+        outDelta.textContent = d === 0 ? 'Sesuai TDEE' : `${d > 0 ? '+' : ''}${fmt(d)} kkal/hari`;
+      }
+      if (outBmr) outBmr.textContent = `${fmt(result.bmr)} kkal`;
+      if (outTdee) outTdee.textContent = `${fmt(result.tdee)} kkal`;
+      if (outFloorNotice) outFloorNotice.hidden = !result.floorClamped;
+      if (outFloor) outFloor.textContent = fmt(result.floorKcal);
+
+      if (outProtein) outProtein.textContent = `${result.proteinG} g`;
+      if (outCarb) outCarb.textContent = `${result.carbG} g`;
+      if (outFat) outFat.textContent = `${result.fatG} g`;
+
+      if (outProteinBar) {
+        outProteinBar.style.width = `${Math.min(100, Math.round(((result.proteinG * 4) / result.targetKcal) * 100))}%`;
+      }
+      if (outCarbBar) {
+        outCarbBar.style.width = `${Math.min(100, Math.round(((result.carbG * 4) / result.targetKcal) * 100))}%`;
+      }
+      if (outFatBar) {
+        outFatBar.style.width = `${Math.min(100, Math.round(((result.fatG * 9) / result.targetKcal) * 100))}%`;
+      }
+    };
+
+    sexBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        sex = btn.dataset.tdeeSex === 'female' ? 'female' : 'male';
+        sexBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        render();
+      });
+    });
+
+    activityBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activityLevel = (btn.dataset.tdeeActivity as ActivityLevel) || 'moderate';
+        activityBtns.forEach((b) => b.setAttribute('aria-checked', b === btn ? 'true' : 'false'));
+        render();
+      });
+    });
+
+    goalBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        goalType = (btn.dataset.tdeeGoal as GoalType) || 'lose';
+        goalBtns.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        render();
+      });
+    });
+
+    rateBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const grp = btn.dataset.rateGroup;
+        const val = Number(btn.dataset.tdeeRate || 0.5);
+        if (grp === 'gain') {
+          gainRate = val;
+        } else {
+          loseRate = val;
+        }
+        rateBtns
+          .filter((b) => b.dataset.rateGroup === grp)
+          .forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        render();
+      });
+    });
+
+    [ageInput, heightInput, weightInput].forEach((input) => {
+      input?.addEventListener('input', render);
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .calc-hero {
+    padding-block: clamp(26px, 4vw, 52px) clamp(28px, 4vw, 44px);
+    border-bottom: var(--border);
+  }
+
+  .crumbs {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .crumbs a {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .crumbs a:hover {
+    color: var(--ink);
+  }
+
+  .calc-hero h1 {
+    margin-top: 12px;
+    max-width: 18ch;
+    font-size: clamp(2.15rem, 5vw, 3.65rem);
+    line-height: 0.99;
+    letter-spacing: -0.04em;
+  }
+
+  .calc-hero__lead {
+    margin-top: 16px;
+    max-width: 66ch;
+  }
+
+  .calc-grid {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 960px) {
+    .calc-grid {
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    }
+
+    .calc-result-wrap {
+      position: sticky;
+      top: calc(var(--header-h) + 20px);
+    }
+  }
+
+  .calc-form {
+    gap: 22px;
+    width: 100%;
+  }
+
+  .calc-field {
+    width: 100%;
+    display: grid;
+    gap: 10px;
+  }
+
+  .calc-field[hidden] {
+    display: none;
+  }
+
+  .seg-grid {
+    display: grid;
+    gap: 10px;
+  }
+
+  .seg-grid--2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .seg-grid--3 {
+    grid-template-columns: 1fr;
+  }
+
+  @media (min-width: 540px) {
+    .seg-grid--3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .seg-btn {
+    min-height: 46px;
+    padding: 8px 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    transition:
+      background-color 0.14s var(--ease),
+      transform 0.14s var(--ease);
+  }
+
+  .seg-btn--stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 2px;
+    text-align: left;
+  }
+
+  .seg-btn--stack small {
+    font-family: var(--font-body);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .seg-btn:hover {
+    background: var(--lime-soft);
+  }
+
+  .seg-btn[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .seg-btn[aria-pressed='true'] small {
+    color: var(--ink-soft);
+  }
+
+  .calc-nums {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  @media (min-width: 560px) {
+    .calc-nums {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .num-field {
+    display: grid;
+    gap: 6px;
+  }
+
+  .num-input-wrap {
+    display: flex;
+    align-items: center;
+    padding: 0 12px;
+    min-height: 48px;
+    background: var(--bg);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .num-input-wrap:focus-within {
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--lime);
+  }
+
+  .num-input-wrap input {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    outline: none;
+  }
+
+  .num-unit {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .activity-list,
+  .rate-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .rate-list[hidden] {
+    display: none;
+  }
+
+  .choice-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    box-shadow: var(--shadow-sm);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.14s var(--ease);
+  }
+
+  .choice-card:hover {
+    background: var(--lime-soft);
+  }
+
+  .choice-card[aria-checked='true'],
+  .choice-card[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .choice-card__main {
+    display: grid;
+    gap: 2px;
+  }
+
+  .choice-card__title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
+  .choice-card__desc {
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+    line-height: 1.35;
+  }
+
+  .choice-card__factor {
+    flex: none;
+    padding: 3px 8px;
+    border: var(--border-thin);
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  /* Result Card */
+  .calc-result {
+    gap: 18px;
+    width: 100%;
+    box-shadow: var(--shadow-lg);
+  }
+
+  .calc-result__top {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .calc-result__delta {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    color: var(--ink-soft);
+  }
+
+  .calc-result__hero {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+
+  .calc-result__num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(3rem, 6vw, 4.1rem);
+    line-height: 0.94;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-result__unit {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--muted);
+  }
+
+  .floor-notice {
+    width: 100%;
+    padding: 10px 14px;
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background: var(--lime-soft);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+
+  .floor-notice[hidden] {
+    display: none;
+  }
+
+  .energy-pills {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .energy-box {
+    display: grid;
+    gap: 2px;
+    padding: 10px 12px;
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+  }
+
+  .energy-box__label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .energy-box__val {
+    font-family: var(--font-display);
+    font-size: 1.05rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .calc-macros {
+    width: 100%;
+    display: grid;
+    gap: 12px;
+  }
+
+  .macro-row {
+    display: grid;
+    gap: 5px;
+  }
+
+  .macro-row__head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .macro-track {
+    height: 10px;
+    border: 1.5px solid var(--ink);
+    border-radius: 999px;
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .macro-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.2s var(--ease);
+  }
+
+  .macro-fill--p {
+    background: var(--protein);
+  }
+
+  .macro-fill--c {
+    background: var(--carb);
+  }
+
+  .macro-fill--f {
+    background: var(--fat);
+  }
+
+  .macro-fill--s {
+    background: var(--success);
+  }
+
+  .calc-result__actions {
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    margin-top: 4px;
+  }
+
+  .calc-guide {
+    border-top: var(--border);
+  }
+
+  .guide-cards {
+    display: grid;
+    gap: 24px;
+    align-items: start;
+  }
+
+  @media (min-width: 900px) {
+    .guide-cards {
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    }
+  }
+
+  .faq__list {
+    display: grid;
+    gap: 12px;
+  }
+
+  .faq__item {
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 3px 3px 0 var(--ink);
+    overflow: hidden;
+  }
+
+  .faq__item[open] {
+    box-shadow: 4px 4px 0 var(--lime);
+  }
+
+  .faq__item summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 18px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.05rem;
+    line-height: 1.3;
+  }
+
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq__icon {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: var(--border);
+    border-radius: 8px;
+    background: var(--bg);
+  }
+
+  .faq__icon::before,
+  .faq__icon::after {
+    content: '';
+    position: absolute;
+    background: var(--ink);
+  }
+
+  .faq__icon::before {
+    width: 11px;
+    height: 2px;
+  }
+
+  .faq__icon::after {
+    width: 2px;
+    height: 11px;
+  }
+
+  .faq__item[open] .faq__icon {
+    background: var(--lime);
+  }
+
+  .faq__item[open] .faq__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq__answer {
+    padding: 0 18px 18px;
+    font-size: 0.95rem;
+    line-height: 1.62;
+    color: var(--ink-soft);
+  }
+</style>
