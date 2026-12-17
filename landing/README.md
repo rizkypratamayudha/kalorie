@@ -176,9 +176,10 @@ This requires a logged-in Wrangler session; it was not run as part of T0.6.
   rules use `! Cache-Control` to detach the base value before setting their own: fingerprinted
   `/_astro/*` is `immutable` for a year; `/screenshots/*`, `/icons/*`, `/favicon.png` and
   `/og-image.png` cache for a week; `/robots.txt` for an hour.
-- CSP is `script-src 'none'` because the site ships no JavaScript. `style-src` allows
-  `'unsafe-inline'` because Astro inlines small scoped stylesheets into some pages. If you add
-  client-side JS later, update the CSP in `public/_headers` deliberately.
+- CSP uses `script-src 'self' 'unsafe-inline'` and `style-src 'self' 'unsafe-inline'` because
+  Astro inlines small scoped stylesheets and interactive module scripts (theme toggle, plate
+  simulator, tabs, mobile drawer) directly into the static HTML while still blocking external
+  origins and frames (`frame-ancestors 'none'`).
 - No COOP/COEP headers here: `Cross-Origin-Opener-Policy` / `Cross-Origin-Embedder-Policy` are
   only needed by the Flutter app (`app/web/_headers`) for `sqlite3.wasm`, not by this site.
 

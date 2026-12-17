@@ -207,7 +207,7 @@ export const showcaseScreens: readonly ShowcaseScreen[] = [
       'Ekspor JSON/CSV kapan saja dari halaman Akun',
     ],
     image: '/screenshots/riwayat.webp',
-    alt: 'Layar Riwayat Kaloriku: rata-rata 1.480 kkal, grafik 7 hari dengan garis target, dan rata-rata makro.',
+    alt: 'Layar Riwayat Kaloriku bergaya Neo-Brutalist: rata-rata 1.913 kkal, grafik batang 7 hari (11 Des - 17 Des) dengan garis target 2.100 kkal, dan rata-rata makro.',
   },
   {
     id: 'berat',
@@ -223,7 +223,7 @@ export const showcaseScreens: readonly ShowcaseScreen[] = [
       'Kartu bagikan ringkasan harian siap simpan',
     ],
     image: '/screenshots/berat.webp',
-    alt: 'Layar Berat badan Kaloriku: berat terakhir 60,5 kg, grafik tren 30 hari, dan daftar catatan berat.',
+    alt: 'Layar Berat badan Kaloriku: berat terakhir 60,5 kg (turun 1,3 kg dalam 30 hari), grafik tren dengan garis target 58,0 kg, dan proyeksi tercapai sekitar 8 minggu.',
   },
   {
     id: 'onboarding',
@@ -239,7 +239,7 @@ export const showcaseScreens: readonly ShowcaseScreen[] = [
       'Tersedia di HP maupun sidebar desktop (>= 900 px)',
     ],
     image: '/screenshots/onboarding.webp',
-    alt: 'Layar pengaturan profil Kaloriku: Langkah 1 dari 6, Tentang kamu, pilihan jenis kelamin Laki-laki atau Perempuan dengan tombol Lanjut.',
+    alt: 'Layar pengaturan profil Kaloriku: Langkah 1 dari 6, Tentang kamu, kartu pilihan Laki-laki terpilih dan Perempuan dengan tombol Lanjut bergaya Neo-Brutalist.',
   },
 ];
 

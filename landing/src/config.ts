@@ -40,7 +40,7 @@ export const siteConfig = {
   ogImageWidth: 1200,
   ogImageHeight: 630,
   ogImageAlt:
-    'Tampilan aplikasi Kaloriku mode terang dan gelap: sisa 620 kkal, grafik makro, dan daftar makanan Indonesia.',
+    'Kartu pratinjau Kaloriku bergaya Neo-Brutalist dengan tampilan aplikasi mode terang dan gelap: sisa 620 kkal, makro harian, serat, dan daftar sarapan Indonesia.',
   themeColor: '#C6F24E',
 } as const;
 
