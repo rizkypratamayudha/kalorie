@@ -1,0 +1,113 @@
+---
+import { siteConfig } from '../config';
+import Icon from './Icon.astro';
+---
+
+<section class="section section--tight cta-section" aria-labelledby="cta-title">
+  <div class="container">
+    <div class="cta-band reveal">
+      <div class="cta-band__copy">
+        <p class="label label--ink">
+          <span class="label__dot label__dot--orange"></span>Mulai sekarang
+        </p>
+        <h2 id="cta-title">Mulai catat hari ini.</h2>
+        <p>
+          Buka Kaloriku di browser, lalu pasang ke layar utama. Tanpa app store, gratis untuk fitur
+          inti.
+        </p>
+      </div>
+      <div class="cta-band__action">
+        <a class="btn btn--ink btn--lg" href={siteConfig.appUrl}>
+          Buka aplikasi
+          <Icon name="arrow-right" class="btn__arrow" size={18} />
+        </a>
+        <p class="cta-band__meta">Tanpa app store · tetap jalan tanpa internet · bahasa Indonesia</p>
+      </div>
+      <div class="cta-band__gauge" aria-hidden="true">
+        <span class="cta-band__gauge-fill"></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta-band {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: clamp(24px, 4vw, 48px);
+    padding: clamp(28px, 5vw, 58px);
+    padding-bottom: clamp(58px, 7vw, 84px);
+    overflow: hidden;
+    background: var(--lime);
+    color: var(--on-lime);
+    border: var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .cta-band__copy {
+    flex: 1 1 420px;
+  }
+
+  .cta-band h2 {
+    margin-top: 14px;
+    font-size: clamp(2.25rem, 5.4vw, 3.85rem);
+    line-height: 0.98;
+    letter-spacing: -0.042em;
+  }
+
+  .cta-band__copy > p:last-child {
+    margin-top: 16px;
+    max-width: 46ch;
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
+    line-height: 1.6;
+    color: #2c2a1c;
+    font-weight: 500;
+  }
+
+  .cta-band__action {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .cta-band__meta {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: #2c2a1c;
+  }
+
+  .cta-band__gauge {
+    position: absolute;
+    right: clamp(28px, 5vw, 58px);
+    bottom: clamp(22px, 3.4vw, 34px);
+    left: clamp(28px, 5vw, 58px);
+    height: 10px;
+    overflow: hidden;
+    border: var(--border-thin);
+    border-radius: 6px;
+    background: var(--surface);
+  }
+
+  .cta-band__gauge-fill {
+    display: block;
+    width: 72%;
+    height: 100%;
+    border-right: var(--border-thin);
+    background: var(--ink);
+  }
+
+  @media (max-width: 640px) {
+    .cta-band__action {
+      width: 100%;
+    }
+
+    .cta-band__action .btn {
+      width: 100%;
+    }
+  }
+</style>

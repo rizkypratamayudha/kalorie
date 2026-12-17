@@ -1,0 +1,324 @@
+---
+import { siteConfig } from '../config';
+import Icon from './Icon.astro';
+---
+
+<section id="pasang" class="section install" aria-labelledby="pasang-title" data-install-root>
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="label"><span class="label__dot"></span>Pasang aplikasi</p>
+      <h2 id="pasang-title">Pasang Kaloriku di layar utama.</h2>
+      <p class="lead">
+        Kaloriku tidak perlu diunduh dari Play Store atau App Store. Buka dulu aplikasinya lewat
+        tombol "Buka aplikasi", lalu pasang ke layar utama dengan langkah berikut.
+      </p>
+    </header>
+
+    <div class="install__tabs" role="tablist" aria-label="Pilih perangkat">
+      <button
+        type="button"
+        role="tab"
+        class="install__tab"
+        aria-selected="true"
+        data-install-tab="android"
+      >
+        Android &amp; Desktop
+      </button>
+      <button
+        type="button"
+        role="tab"
+        class="install__tab"
+        aria-selected="false"
+        data-install-tab="ios"
+      >
+        iPhone &amp; iPad
+      </button>
+    </div>
+
+    <div class="install__grid">
+      <article
+        class="install-card reveal"
+        aria-labelledby="install-android-title"
+        data-install-panel="android"
+      >
+        <div class="install-card__head">
+          <div class="tile__icon tile__icon--lime"><Icon name="home-plus" size={22} /></div>
+          <div>
+            <h3 id="install-android-title">Android &amp; desktop</h3>
+            <p class="label">Chrome / Edge</p>
+          </div>
+        </div>
+        <ol class="install-steps">
+          <li>
+            <span class="install-steps__n" aria-hidden="true">1</span>
+            <p>
+              Buka aplikasi Kaloriku lewat tombol <strong>"Buka aplikasi"</strong> di halaman ini.
+            </p>
+          </li>
+          <li>
+            <span class="install-steps__n" aria-hidden="true">2</span>
+            <p>
+              Setelah aplikasi terbuka, pilih <strong>"Pasang aplikasi"</strong> /
+              <strong>"Instal aplikasi"</strong> dari menu browser (⋮), atau buka menu
+              <strong>Akun → Aplikasi → Pasang aplikasi</strong>.
+            </p>
+          </li>
+          <li>
+            <span class="install-steps__n" aria-hidden="true">3</span>
+            <p>Konfirmasi pemasangan. Ikon Kaloriku muncul di layar utama atau dock.</p>
+          </li>
+        </ol>
+        <p class="install-card__note">
+          Paling mudah di Chrome atau Edge. Kalau menu tidak muncul, gunakan menu browser (⋮) →
+          <strong>"Instal aplikasi"</strong> atau <strong>"Tambahkan ke layar utama"</strong>.
+        </p>
+      </article>
+
+      <article
+        class="install-card reveal"
+        aria-labelledby="install-ios-title"
+        data-install-panel="ios"
+      >
+        <div class="install-card__head">
+          <div class="tile__icon tile__icon--outline"><Icon name="share" size={22} /></div>
+          <div>
+            <h3 id="install-ios-title">iPhone &amp; iPad</h3>
+            <p class="label">Safari</p>
+          </div>
+        </div>
+        <ol class="install-steps">
+          <li>
+            <span class="install-steps__n" aria-hidden="true">1</span>
+            <p>
+              Buka aplikasi Kaloriku di <strong>Safari</strong>, lalu ketuk ikon
+              <strong>Bagikan</strong>.
+            </p>
+          </li>
+          <li>
+            <span class="install-steps__n" aria-hidden="true">2</span>
+            <p>Pilih <strong>Tambahkan ke Layar Utama</strong>.</p>
+          </li>
+          <li>
+            <span class="install-steps__n" aria-hidden="true">3</span>
+            <p>Ketuk <strong>Tambah</strong>. Ikon Kaloriku muncul di layar utama.</p>
+          </li>
+        </ol>
+        <p class="install-card__note">
+          Panduan langkah demi langkah juga tersedia di dalam aplikasi:
+          <strong>Akun → Aplikasi → Pasang aplikasi</strong>.
+        </p>
+      </article>
+    </div>
+
+    <div class="install__after reveal">
+      <div class="install__after-copy">
+        <p class="label label--lime">Setelah terpasang</p>
+        <p>
+          Kaloriku punya ikon sendiri di layar utama dan tetap bisa dipakai tanpa internet — seperti
+          aplikasi biasa, tanpa perlu app store.
+        </p>
+      </div>
+      <a class="btn btn--lime" href={siteConfig.appUrl}>
+        Buka aplikasi
+        <Icon name="arrow-right" class="btn__arrow" size={18} />
+      </a>
+    </div>
+
+    <p class="install__fineprint">
+      Pemasangan dimulai dari dalam aplikasi setelah kamu menekan "Buka aplikasi"; halaman ini tidak
+      memasang apa pun ke perangkatmu.
+    </p>
+  </div>
+</section>
+
+<script>
+  const installRoot = document.querySelector<HTMLElement>('[data-install-root]');
+  if (installRoot) {
+    const tabs = Array.from(installRoot.querySelectorAll<HTMLButtonElement>('[data-install-tab]'));
+    const panels = Array.from(installRoot.querySelectorAll<HTMLElement>('[data-install-panel]'));
+
+    const syncMobileState = (active: string) => {
+      tabs.forEach((t) => {
+        t.setAttribute('aria-selected', t.dataset.installTab === active ? 'true' : 'false');
+      });
+      panels.forEach((p) => {
+        p.dataset.mobileActive = p.dataset.installPanel === active ? 'true' : 'false';
+      });
+    };
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        syncMobileState(tab.dataset.installTab || 'android');
+      });
+    });
+
+    syncMobileState('android');
+  }
+</script>
+
+<style>
+  .install__tabs {
+    display: flex;
+    gap: 8px;
+    margin-top: 24px;
+  }
+
+  .install__tab {
+    flex: 1;
+    min-height: 42px;
+    padding: 0 12px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .install__tab[aria-selected='true'] {
+    background: var(--lime);
+  }
+
+  .install__grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    margin-top: 16px;
+  }
+
+  @media (max-width: 859px) {
+    .install-card[data-mobile-active='false'] {
+      display: none;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .install__tabs {
+      display: none;
+    }
+
+    .install__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-top: clamp(32px, 4.4vw, 48px);
+    }
+  }
+
+  .install-card {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: clamp(22px, 2.8vw, 30px);
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-md);
+  }
+
+  .install-card__head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .install-card__head h3 {
+    font-size: clamp(1.3rem, 2vw, 1.5rem);
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+  }
+
+  .install-card__head .label {
+    margin-top: 5px;
+  }
+
+  .install-steps {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+  }
+
+  .install-steps li {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 12px;
+    align-items: start;
+  }
+
+  .install-steps__n {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border: 1.5px solid var(--ink);
+    border-radius: 8px;
+    background: var(--lime);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    line-height: 1;
+  }
+
+  .install-steps p {
+    padding-top: 2px;
+    font-size: 0.96rem;
+    line-height: 1.58;
+    color: var(--ink-soft);
+  }
+
+  .install-card__note {
+    margin-top: auto;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  .install__after {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px 28px;
+    margin-top: 18px;
+    padding: clamp(22px, 3vw, 32px);
+    background: var(--dark-bg);
+    border: var(--border);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-lime);
+    color: var(--dark-ink);
+  }
+
+  .install__after-copy {
+    flex: 1 1 380px;
+    display: grid;
+    gap: 10px;
+  }
+
+  .install__after-copy p:last-child {
+    max-width: 58ch;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: var(--dark-ink);
+  }
+
+  .install__after .btn {
+    flex: none;
+    border-color: var(--dark-ink);
+    box-shadow: 4px 4px 0 var(--dark-ink);
+  }
+
+  .install__fineprint {
+    margin-top: 14px;
+    font-size: 0.8125rem;
+    line-height: 1.55;
+    color: var(--muted);
+  }
+
+  @media (max-width: 560px) {
+    .install__after .btn {
+      width: 100%;
+    }
+  }
+</style>

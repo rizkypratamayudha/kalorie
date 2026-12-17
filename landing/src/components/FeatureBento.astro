@@ -1,0 +1,444 @@
+---
+import { catalogExamples, showcaseScreens } from '../data/landing';
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+---
+
+<section id="fitur" class="section" aria-labelledby="fitur-title" data-features-root>
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="label"><span class="label__dot"></span>Fitur</p>
+      <h2 id="fitur-title">Semua yang perlu untuk mencatat, tanpa yang tidak.</h2>
+      <p class="lead">
+        Dibuat untuk makanan sehari-hari di Indonesia: dari nasi warteg, kopi susu, resep rumahan,
+        sampai produk kemasan di minimarket.
+      </p>
+    </header>
+
+    <div class="bento">
+      <!-- Katalog -->
+      <article class="tile bento__catalog reveal">
+        <span class="label">Katalog pangan</span>
+        <h3 class="tile__title">1.168 pangan Indonesia, lengkap dengan pencarian pintar &amp; URT.</h3>
+        <p class="tile__copy">
+          Toleran typo &amp; sinonim Indonesia (ketik <em>"telor"</em> atau <em>"nasi gorneg"</em>),
+          lengkap dengan saran porsi rumah tangga seperti centong, gelas, potong, atau gram.
+        </p>
+        <ul class="food-list" aria-label="Contoh makanan dalam katalog">
+          {
+            catalogExamples.map((food) => (
+              <li>
+                <span class="food-list__main">
+                  <span class="food-list__name">{food.name}</span>
+                  <span class="food-list__portion">{food.portion}</span>
+                </span>
+                <span class="food-list__kcal">{food.kcal}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="tile__note">
+          Katalog berasal dari salinan kerja (<em>working copy</em>) TKPI; porsi rumah tangga (URT)
+          adalah estimasi internal. <a href="/lisensi">Lisensi &amp; Atribusi</a>.
+        </p>
+      </article>
+
+      <!-- Tetap jalan tanpa internet -->
+      <article class="tile tile--dark bento__offline reveal">
+        <div class="tile__icon tile__icon--lime"><Icon name="bolt" size={22} /></div>
+        <span class="label label--lime">Tanpa internet</span>
+        <h3 class="tile__title">Catat tetap jalan tanpa sinyal.</h3>
+        <p class="tile__copy">
+          Data tersimpan lokal di perangkat menggunakan Drift/SQLite agar pencatatan tidak berhenti
+          saat internet putus. Begitu online lagi, catatanmu otomatis disinkronkan ke akun.
+        </p>
+        <div class="tile__chips">
+          <span class="chip chip--dark"><span class="chip__dot"></span>Offline-first</span>
+          <span class="chip chip--dark"><span class="chip__dot"></span>Sinkron otomatis</span>
+        </div>
+      </article>
+
+      <!-- Foto AI -->
+      <article class="tile bento__ai reveal">
+        <div class="tile__icon tile__icon--outline"><Icon name="camera" size={22} /></div>
+        <span class="label">Foto AI</span>
+        <h3 class="tile__title">Foto piring, porsi tetap di tanganmu.</h3>
+        <p class="tile__copy">
+          Dapatkan estimasi kalori &amp; makro dari foto makanan. Sebelum disimpan, ganti item atau
+          koreksi porsi agar angka akhirnya akurat.
+        </p>
+        <ol class="ai-steps" aria-label="Alur foto AI">
+          <li><span aria-hidden="true">1</span>Foto</li>
+          <li><span aria-hidden="true">2</span>Estimasi</li>
+          <li><span aria-hidden="true">3</span>Koreksi</li>
+        </ol>
+        <p class="tile__note">Foto tidak disimpan di server, database, maupun log Kaloriku.</p>
+      </article>
+
+      <!-- Scan barcode + Kalori cepat -->
+      <article class="tile bento__scan reveal">
+        <div class="tile__icon tile__icon--outline"><Icon name="barcode" size={22} /></div>
+        <span class="label">Barcode &amp; Cepat</span>
+        <h3 class="tile__title">Scan kemasan &amp; catat kalori cepat.</h3>
+        <p class="tile__copy">
+          Pindai barcode produk lewat Open Food Facts, atau langsung ketik angka kalori &amp; makro
+          kilat tanpa harus memilih dari katalog.
+        </p>
+        <p class="tile__note">Data produk: Open Food Facts (ODbL).</p>
+      </article>
+
+      <!-- Paket Makan & Resep Multi-Bahan -->
+      <article class="tile bento__recipes reveal">
+        <div class="tile__icon tile__icon--outline"><Icon name="layers" size={22} /></div>
+        <span class="label">Paket &amp; Resep</span>
+        <h3 class="tile__title">Paket makan 1-tap &amp; resep multi-bahan.</h3>
+        <p class="tile__copy">
+          Simpan sarapan rutinmu sebagai Paket Makan untuk dicatat ulang dalam 1 ketukan, atau
+          gabungkan beberapa bahan menjadi resep dengan gizi per porsi.
+        </p>
+      </article>
+
+      <!-- Air & Serat -->
+      <article class="tile bento__water reveal">
+        <div class="tile__icon tile__icon--outline"><Icon name="droplet" size={22} /></div>
+        <span class="label">Hidrasi &amp; Serat</span>
+        <h3 class="tile__title">Pelacak gelas air interaktif &amp; target serat.</h3>
+        <p class="tile__copy">
+          Ketuk gelas ke-N untuk langsung mencatat air minum harianmu dengan cepat, plus strip serat
+          harian dengan target 25 g otomatis.
+        </p>
+      </article>
+
+      <!-- Gratis untuk inti -->
+      <article class="tile tile--lime bento__free reveal">
+        <span class="label label--ink">Gratis untuk inti</span>
+        <p class="big-zero">Rp0</p>
+        <h3 class="tile__title">Fitur inti, tanpa biaya langganan.</h3>
+        <p class="tile__copy">
+          Mencatat makanan, resep, paket makan, air minum, aktivitas, katalog pangan, riwayat, berat
+          badan, dan ekspor data — gratis. AI foto dan barcode memakai kuota harian wajar.
+        </p>
+      </article>
+
+      <!-- Interactive Showcase -->
+      <article class="tile bento__showcase reveal">
+        <div class="showcase__copy">
+          <div class="showcase__tabs" role="tablist" aria-label="Pilih pratinjau layar aplikasi">
+            {
+              showcaseScreens.map((screen, idx) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="showcase__tab"
+                  aria-selected={idx === 0 ? 'true' : 'false'}
+                  data-showcase-tab={screen.id}
+                >
+                  {screen.tabLabel}
+                </button>
+              ))
+            }
+          </div>
+
+          {
+            showcaseScreens.map((screen, idx) => (
+              <div
+                class="showcase__panel"
+                hidden={idx !== 0}
+                data-showcase-panel={screen.id}
+              >
+                <span class="label">{screen.eyebrow}</span>
+                <h3 class="tile__title">{screen.title}</h3>
+                <p class="tile__copy">{screen.description}</p>
+                <ul class="bullets">
+                  {screen.bullets.map((bullet) => <li>{bullet}</li>)}
+                </ul>
+              </div>
+            ))
+          }
+        </div>
+
+        <div class="showcase__phones">
+          {
+            showcaseScreens.map((screen, idx) => (
+              <div
+                class="showcase__screen"
+                hidden={idx !== 0}
+                data-showcase-screen={screen.id}
+              >
+                <Phone class="showcase__phone" src={screen.image} alt={screen.alt} />
+              </div>
+            ))
+          }
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<script>
+  const featRoot = document.querySelector<HTMLElement>('[data-features-root]');
+  if (featRoot) {
+    const tabs = Array.from(featRoot.querySelectorAll<HTMLButtonElement>('[data-showcase-tab]'));
+    const panels = Array.from(featRoot.querySelectorAll<HTMLElement>('[data-showcase-panel]'));
+    const screens = Array.from(featRoot.querySelectorAll<HTMLElement>('[data-showcase-screen]'));
+
+    tabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.showcaseTab;
+        tabs.forEach((t) => t.setAttribute('aria-selected', t === tab ? 'true' : 'false'));
+        panels.forEach((p) => {
+          p.hidden = p.dataset.showcasePanel !== target;
+        });
+        screens.forEach((s) => {
+          s.hidden = s.dataset.showcaseScreen !== target;
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .bento {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 18px;
+    margin-top: clamp(32px, 4.4vw, 48px);
+  }
+
+  .bento__catalog,
+  .bento__offline,
+  .bento__ai,
+  .bento__scan,
+  .bento__recipes,
+  .bento__water,
+  .bento__free,
+  .bento__showcase {
+    grid-column: span 12;
+  }
+
+  @media (min-width: 640px) {
+    .bento__ai,
+    .bento__scan,
+    .bento__water,
+    .bento__free {
+      grid-column: span 6;
+    }
+  }
+
+  @media (min-width: 900px) {
+    .bento__catalog {
+      grid-column: span 7;
+    }
+
+    .bento__offline {
+      grid-column: span 5;
+    }
+
+    .bento__ai,
+    .bento__scan,
+    .bento__recipes {
+      grid-column: span 4;
+    }
+
+    .bento__water,
+    .bento__free {
+      grid-column: span 6;
+    }
+
+    .bento__showcase {
+      grid-column: span 12;
+    }
+  }
+
+  .food-list {
+    list-style: none;
+    width: 100%;
+    margin-top: 6px;
+    border-top: var(--border-thin);
+  }
+
+  .food-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 11px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .food-list li:last-child {
+    padding-bottom: 2px;
+    border-bottom: 0;
+  }
+
+  .food-list__main {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+
+  .food-list__name {
+    font-size: 0.975rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    line-height: 1.35;
+  }
+
+  .food-list__portion {
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  .food-list__kcal {
+    flex: none;
+    padding: 3px 9px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--lime-soft);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .tile__chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 8px;
+  }
+
+  .ai-steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 6px;
+    margin-top: 2px;
+  }
+
+  .ai-steps li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.78125rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+  }
+
+  .ai-steps li > span {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--ink);
+    border-radius: 6px;
+    background: var(--lime);
+    font-family: var(--font-display);
+    font-size: 0.75rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .ai-steps li:not(:last-child)::after {
+    content: '→';
+    margin-left: 2px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .big-zero {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.75rem, 4.4vw, 3.75rem);
+    line-height: 0.95;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+    color: var(--on-lime);
+  }
+
+  .bento__showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    overflow: hidden;
+  }
+
+  .showcase__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .showcase__tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .showcase__tab {
+    min-height: 38px;
+    padding: 0 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+    box-shadow: 2px 2px 0 var(--ink);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      background-color 0.14s var(--ease),
+      transform 0.14s var(--ease);
+  }
+
+  .showcase__tab:hover {
+    background: var(--lime-soft);
+  }
+
+  .showcase__tab[aria-selected='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+  }
+
+  .showcase__panel {
+    display: grid;
+    gap: 14px;
+  }
+
+  .showcase__panel[hidden] {
+    display: none;
+  }
+
+  .showcase__phones {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .showcase__screen {
+    width: min(76%, 280px);
+  }
+
+  .showcase__screen[hidden] {
+    display: none;
+  }
+
+  @media (min-width: 880px) {
+    .bento__showcase {
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: clamp(24px, 4vw, 52px);
+      align-items: center;
+    }
+
+    .showcase__screen {
+      width: min(85%, 280px);
+    }
+  }
+</style>

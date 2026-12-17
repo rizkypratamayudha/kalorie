@@ -1,0 +1,660 @@
+---
+import { demoFoods, demoPresets } from '../data/landing';
+import Icon from './Icon.astro';
+---
+
+<section id="demo" class="section demo-band" aria-labelledby="demo-title" data-demo-root>
+  <div class="container">
+    <header class="section-head reveal">
+      <p class="label"><span class="label__dot"></span>Simulator interaktif</p>
+      <h2 id="demo-title">Coba hitung piringmu — langsung di sini.</h2>
+      <p class="lead">
+        Ketuk makanan Indonesia atau preset di bawah ini untuk melihat bagaimana Kaloriku menghitung
+        sisa kalori, makro, serat, dan gelas air minum secara instan.
+      </p>
+    </header>
+
+    <div class="demo-grid">
+      <!-- Left controls: Presets + Food Grid + Water glasses -->
+      <div class="demo-controls reveal">
+        <div class="demo-presets" role="group" aria-label="Preset piring cepat">
+          {
+            demoPresets.map((preset) => (
+              <button
+                type="button"
+                class:list={[
+                  'demo-preset',
+                  preset.id === 'reset' && 'demo-preset--reset',
+                ]}
+                data-demo-preset={preset.id}
+                data-preset-foods={preset.foodIds.join(',')}
+                data-preset-glasses={preset.glasses}
+              >
+                {preset.id === 'reset' && <Icon name="rotate-ccw" size={14} />}
+                <span>{preset.label}</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="demo-foods" role="group" aria-label="Pilih makanan Indonesia">
+          {
+            demoFoods.map((food) => (
+              <button
+                type="button"
+                class="demo-food"
+                aria-pressed="false"
+                data-demo-food={food.id}
+                data-kcal={food.kcal}
+                data-protein={food.protein}
+                data-carb={food.carb}
+                data-fat={food.fat}
+                data-fiber={food.fiber}
+                data-name={food.name}
+                data-portion={food.portion}
+              >
+                <span class="demo-food__emoji" aria-hidden="true">{food.emoji}</span>
+                <span class="demo-food__info">
+                  <span class="demo-food__name">{food.name}</span>
+                  <span class="demo-food__meta">
+                    {food.portion} · <strong>{food.kcal} kkal</strong>
+                  </span>
+                </span>
+                <span class="demo-food__action" aria-hidden="true">+</span>
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="demo-water">
+          <div class="demo-water__head">
+            <span class="label">
+              <Icon name="droplet" size={14} />
+              Air minum (250 ml / gelas)
+            </span>
+            <span class="demo-water__val" data-demo-water-text>1.250 / 2.000 ml</span>
+          </div>
+          <div class="demo-water__glasses" role="group" aria-label="Pilih jumlah gelas air">
+            {
+              [1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                <button
+                  type="button"
+                  class="demo-glass"
+                  aria-label={`${n} gelas air (${n * 250} ml)`}
+                  aria-pressed={n <= 5 ? 'true' : 'false'}
+                  data-demo-glass={n}
+                >
+                  <Icon name="droplet" size={14} />
+                </button>
+              ))
+            }
+          </div>
+        </div>
+      </div>
+
+      <!-- Right preview: Live Neo-Brutalist Fuel mini-dashboard -->
+      <aside class="demo-preview reveal" aria-live="polite" aria-label="Ringkasan simulasi kalori">
+        <div class="demo-card">
+          <div class="demo-card__top">
+            <span class="chip" data-demo-status-chip>
+              <span class="chip__dot"></span>
+              <span data-demo-status-label>SISA HARI INI</span>
+            </span>
+            <span class="demo-card__target">Target 2.000 kkal</span>
+          </div>
+
+          <div class="demo-card__hero">
+            <span class="demo-card__num" data-demo-remaining>1.503</span>
+            <span class="demo-card__unit">kkal</span>
+          </div>
+          <p class="demo-card__sub" data-demo-consumed-copy>497 / 2.000 kkal terpakai (25%)</p>
+
+          <div class="demo-gauge" aria-hidden="true">
+            <div class="demo-gauge__fill" data-demo-gauge style="width: 25%"></div>
+          </div>
+
+          <div class="demo-macros">
+            <div class="demo-macro">
+              <div class="demo-macro__head">
+                <span class="demo-macro__label">Protein</span>
+                <span class="demo-macro__val" data-demo-protein>34 / 100 g</span>
+              </div>
+              <div class="demo-macro__track">
+                <div
+                  class="demo-macro__bar demo-macro__bar--p"
+                  data-demo-protein-bar
+                  style="width: 34%"
+                ></div>
+              </div>
+            </div>
+
+            <div class="demo-macro">
+              <div class="demo-macro__head">
+                <span class="demo-macro__label">Karbo</span>
+                <span class="demo-macro__val" data-demo-carb>45 / 250 g</span>
+              </div>
+              <div class="demo-macro__track">
+                <div
+                  class="demo-macro__bar demo-macro__bar--c"
+                  data-demo-carb-bar
+                  style="width: 18%"
+                ></div>
+              </div>
+            </div>
+
+            <div class="demo-macro">
+              <div class="demo-macro__head">
+                <span class="demo-macro__label">Lemak</span>
+                <span class="demo-macro__val" data-demo-fat>20 / 60 g</span>
+              </div>
+              <div class="demo-macro__track">
+                <div
+                  class="demo-macro__bar demo-macro__bar--f"
+                  data-demo-fat-bar
+                  style="width: 33%"
+                ></div>
+              </div>
+            </div>
+
+            <div class="demo-macro">
+              <div class="demo-macro__head">
+                <span class="demo-macro__label">Serat</span>
+                <span class="demo-macro__val" data-demo-fiber>5,4 / 25 g</span>
+              </div>
+              <div class="demo-macro__track">
+                <div
+                  class="demo-macro__bar demo-macro__bar--s"
+                  data-demo-fiber-bar
+                  style="width: 22%"
+                ></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="demo-card__plate">
+            <p class="label">Isi piring simulasi (<span data-demo-count>4</span> item)</p>
+            <p class="demo-card__plate-items" data-demo-plate>
+              Nasi putih · Ayam goreng · Tempe orek · Sayur bayam
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-demo-root]');
+  if (root) {
+    const TARGET_KCAL = 2000;
+    const TARGET_P = 100;
+    const TARGET_C = 250;
+    const TARGET_F = 60;
+    const TARGET_FIBER = 25;
+    const GLASS_ML = 250;
+
+    const foodBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-demo-food]'));
+    const presetBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-demo-preset]'));
+    const glassBtns = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-demo-glass]'));
+
+    const statusLabel = root.querySelector<HTMLElement>('[data-demo-status-label]');
+    const remainingEl = root.querySelector<HTMLElement>('[data-demo-remaining]');
+    const consumedCopyEl = root.querySelector<HTMLElement>('[data-demo-consumed-copy]');
+    const gaugeEl = root.querySelector<HTMLElement>('[data-demo-gauge]');
+    const proteinValEl = root.querySelector<HTMLElement>('[data-demo-protein]');
+    const proteinBarEl = root.querySelector<HTMLElement>('[data-demo-protein-bar]');
+    const carbValEl = root.querySelector<HTMLElement>('[data-demo-carb]');
+    const carbBarEl = root.querySelector<HTMLElement>('[data-demo-carb-bar]');
+    const fatValEl = root.querySelector<HTMLElement>('[data-demo-fat]');
+    const fatBarEl = root.querySelector<HTMLElement>('[data-demo-fat-bar]');
+    const fiberValEl = root.querySelector<HTMLElement>('[data-demo-fiber]');
+    const fiberBarEl = root.querySelector<HTMLElement>('[data-demo-fiber-bar]');
+    const countEl = root.querySelector<HTMLElement>('[data-demo-count]');
+    const plateEl = root.querySelector<HTMLElement>('[data-demo-plate]');
+    const waterTextEl = root.querySelector<HTMLElement>('[data-demo-water-text]');
+
+    const selected = new Set<string>(['nasi', 'ayam', 'tempe', 'bayam']);
+    let glasses = 5;
+
+    const fmtNum = (n: number) => Math.round(n).toLocaleString('id-ID');
+    const fmtDec = (n: number) =>
+      Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+
+    const render = () => {
+      let kcal = 0;
+      let p = 0;
+      let c = 0;
+      let f = 0;
+      let fiber = 0;
+      const names: string[] = [];
+
+      foodBtns.forEach((btn) => {
+        const id = btn.dataset.demoFood || '';
+        const isActive = selected.has(id);
+        btn.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+        const action = btn.querySelector<HTMLElement>('.demo-food__action');
+        if (action) action.textContent = isActive ? '✓' : '+';
+        if (isActive) {
+          kcal += Number(btn.dataset.kcal || 0);
+          p += Number(btn.dataset.protein || 0);
+          c += Number(btn.dataset.carb || 0);
+          f += Number(btn.dataset.fat || 0);
+          fiber += Number(btn.dataset.fiber || 0);
+          names.push(btn.dataset.name || id);
+        }
+      });
+
+      const rem = TARGET_KCAL - kcal;
+      const pct = Math.round((kcal / TARGET_KCAL) * 100);
+      const fillPct = Math.min(100, Math.max(0, pct));
+
+      if (statusLabel) {
+        statusLabel.textContent = rem >= 0 ? 'SISA HARI INI' : 'LEBIH HARI INI';
+      }
+      if (remainingEl) remainingEl.textContent = fmtNum(Math.abs(rem));
+      if (consumedCopyEl) {
+        consumedCopyEl.textContent = `${fmtNum(kcal)} / 2.000 kkal terpakai (${pct}%)`;
+      }
+      if (gaugeEl) gaugeEl.style.width = `${fillPct}%`;
+
+      if (proteinValEl) proteinValEl.textContent = `${fmtNum(p)} / ${TARGET_P} g`;
+      if (proteinBarEl) proteinBarEl.style.width = `${Math.min(100, (p / TARGET_P) * 100)}%`;
+
+      if (carbValEl) carbValEl.textContent = `${fmtNum(c)} / ${TARGET_C} g`;
+      if (carbBarEl) carbBarEl.style.width = `${Math.min(100, (c / TARGET_C) * 100)}%`;
+
+      if (fatValEl) fatValEl.textContent = `${fmtNum(f)} / ${TARGET_F} g`;
+      if (fatBarEl) fatBarEl.style.width = `${Math.min(100, (f / TARGET_F) * 100)}%`;
+
+      if (fiberValEl) fiberValEl.textContent = `${fmtDec(fiber)} / ${TARGET_FIBER} g`;
+      if (fiberBarEl) fiberBarEl.style.width = `${Math.min(100, (fiber / TARGET_FIBER) * 100)}%`;
+
+      if (countEl) countEl.textContent = String(names.length);
+      if (plateEl) {
+        plateEl.textContent =
+          names.length > 0 ? names.join(' · ') : 'Belum ada makanan dipilih — ketuk salah satu menu.';
+      }
+
+      const ml = glasses * GLASS_ML;
+      if (waterTextEl) waterTextEl.textContent = `${fmtNum(ml)} / 2.000 ml`;
+      glassBtns.forEach((btn) => {
+        const n = Number(btn.dataset.demoGlass || 0);
+        btn.setAttribute('aria-pressed', n <= glasses ? 'true' : 'false');
+      });
+    };
+
+    foodBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.dataset.demoFood || '';
+        if (selected.has(id)) selected.delete(id);
+        else selected.add(id);
+        render();
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        selected.clear();
+        const raw = btn.dataset.presetFoods || '';
+        if (raw.trim().length > 0) {
+          raw.split(',').forEach((id) => selected.add(id.trim()));
+        }
+        glasses = Number(btn.dataset.presetGlasses || 0);
+        render();
+      });
+    });
+
+    glassBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const n = Number(btn.dataset.demoGlass || 0);
+        glasses = glasses === n ? n - 1 : n;
+        render();
+      });
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .demo-band {
+    background: var(--bg);
+    border-bottom: var(--border);
+  }
+
+  .demo-grid {
+    display: grid;
+    gap: 24px;
+    margin-top: clamp(28px, 4vw, 44px);
+    align-items: start;
+  }
+
+  @media (min-width: 920px) {
+    .demo-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: 28px;
+    }
+  }
+
+  .demo-controls {
+    display: grid;
+    gap: 16px;
+  }
+
+  .demo-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .demo-preset {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 38px;
+    padding: 0 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition:
+      transform 0.12s var(--ease),
+      background-color 0.12s var(--ease);
+  }
+
+  .demo-preset:hover {
+    background: var(--lime);
+    transform: translate(-1px, -1px);
+  }
+
+  .demo-preset--reset {
+    background: var(--bg);
+  }
+
+  .demo-foods {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+
+  @media (min-width: 560px) {
+    .demo-foods {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .demo-food {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 11px 12px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--ink);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform 0.12s var(--ease),
+      background-color 0.12s var(--ease),
+      box-shadow 0.12s var(--ease);
+  }
+
+  .demo-food:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .demo-food[aria-pressed='true'] {
+    background: var(--lime);
+    transform: translate(1px, 1px);
+    box-shadow: 2px 2px 0 var(--ink);
+  }
+
+  .demo-food__emoji {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 40px;
+    height: 40px;
+    border: var(--border-thin);
+    border-radius: 9px;
+    background: var(--bg);
+    font-size: 1.25rem;
+  }
+
+  .demo-food__info {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .demo-food__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9375rem;
+    line-height: 1.25;
+  }
+
+  .demo-food__meta {
+    font-size: 0.78rem;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-food__action {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: var(--border-thin);
+    border-radius: 8px;
+    background: var(--surface);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.9rem;
+  }
+
+  .demo-food[aria-pressed='true'] .demo-food__action {
+    background: var(--ink);
+    color: var(--lime);
+  }
+
+  .demo-water {
+    padding: 14px;
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .demo-water__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+
+  .demo-water__val {
+    font-family: var(--font-display);
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-water__glasses {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .demo-glass {
+    display: grid;
+    place-items: center;
+    height: 36px;
+    border: var(--border-thin);
+    border-radius: 8px;
+    background: var(--bg);
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      background-color 0.14s var(--ease),
+      color 0.14s var(--ease);
+  }
+
+  .demo-glass[aria-pressed='true'] {
+    background: var(--protein);
+    color: #fff;
+    border-color: var(--ink);
+  }
+
+  /* Preview card */
+  .demo-card {
+    padding: clamp(20px, 3vw, 26px);
+    border: var(--border);
+    border-radius: var(--radius-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .demo-card__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .demo-card__target {
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-card__hero {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin-top: 14px;
+  }
+
+  .demo-card__num {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.6rem, 5vw, 3.4rem);
+    line-height: 0.95;
+    letter-spacing: -0.045em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-card__unit {
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .demo-card__sub {
+    margin-top: 6px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink-soft);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-gauge {
+    height: 14px;
+    margin-top: 12px;
+    border: var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--bg);
+    overflow: hidden;
+  }
+
+  .demo-gauge__fill {
+    height: 100%;
+    background: var(--lime);
+    border-right: var(--border);
+    transition: width 0.25s var(--ease);
+  }
+
+  .demo-macros {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 18px;
+  }
+
+  .demo-macro {
+    padding: 10px;
+    border: var(--border-thin);
+    border-radius: var(--radius-md);
+    background: var(--bg);
+  }
+
+  .demo-macro__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+  }
+
+  .demo-macro__label {
+    color: var(--ink-soft);
+  }
+
+  .demo-macro__val {
+    font-family: var(--font-display);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .demo-macro__track {
+    height: 8px;
+    margin-top: 6px;
+    border: 1.5px solid var(--ink);
+    border-radius: 4px;
+    background: var(--surface);
+    overflow: hidden;
+  }
+
+  .demo-macro__bar {
+    height: 100%;
+    transition: width 0.25s var(--ease);
+  }
+
+  .demo-macro__bar--p {
+    background: var(--protein);
+  }
+  .demo-macro__bar--c {
+    background: var(--carb);
+  }
+  .demo-macro__bar--f {
+    background: var(--fat);
+  }
+  .demo-macro__bar--s {
+    background: var(--success);
+  }
+
+  .demo-card__plate {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: var(--border-thin);
+  }
+
+  .demo-card__plate-items {
+    margin-top: 4px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+</style>

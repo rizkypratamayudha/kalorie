@@ -1,0 +1,170 @@
+---
+import { howItWorksSteps } from '../data/landing';
+import Phone from './Phone.astro';
+---
+
+<section id="cara-kerja" class="steps-band" aria-labelledby="cara-kerja-title">
+  <div class="container steps-grid">
+    <div class="steps-main reveal">
+      <header class="section-head">
+        <p class="label"><span class="label__dot"></span>Cara kerja</p>
+        <h2 id="cara-kerja-title">Tiga langkah, sekali lihat.</h2>
+        <p class="lead">
+          Dari target harian sampai catatan makan malam, semuanya selesai dalam hitungan detik.
+        </p>
+      </header>
+
+      <ol class="steps">
+        {
+          howItWorksSteps.map((step) => (
+            <li class="step">
+              <span class="step__num" aria-hidden="true">
+                {step.num}
+              </span>
+              <div>
+                <h3>{step.title}</h3>
+                <p>{step.description}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+
+    <aside class="steps-art reveal" aria-label="Contoh layar pengaturan profil di aplikasi Kaloriku">
+      <div class="steps-art__frame bg-grid">
+        <Phone
+          src="/screenshots/onboarding.webp"
+          alt="Layar pengaturan profil Kaloriku: Langkah 1 dari 6, Tentang kamu, pilihan jenis kelamin Laki-laki atau Perempuan dengan tombol Lanjut."
+        />
+        <p class="steps-art__caption">
+          <span class="chip__dot"></span>Langkah 1 dari 6 · Tentang kamu
+        </p>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .steps-band {
+    padding-block: clamp(60px, 8.5vw, 108px);
+    background: var(--surface);
+    border-block: var(--border);
+  }
+
+  .steps-grid {
+    display: grid;
+    gap: clamp(36px, 5vw, 56px);
+    align-items: center;
+  }
+
+  .steps {
+    list-style: none;
+    margin-top: clamp(28px, 4vw, 44px);
+    display: grid;
+    gap: 14px;
+  }
+
+  .step {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: clamp(14px, 2vw, 20px);
+    padding: 20px;
+    background: var(--bg);
+    border: var(--border);
+    border-radius: var(--radius-lg);
+    box-shadow: 3px 3px 0 var(--ink);
+  }
+
+  .step__num {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border: var(--border);
+    border-radius: 12px;
+    background: var(--lime);
+    box-shadow: var(--shadow-sm);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1.35rem;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .step h3 {
+    font-size: clamp(1.2rem, 1.8vw, 1.45rem);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+  }
+
+  .step p {
+    margin-top: 6px;
+    max-width: 58ch;
+    font-size: 0.96rem;
+    line-height: 1.6;
+    color: var(--ink-soft);
+  }
+
+  .steps-art {
+    display: flex;
+    justify-content: center;
+  }
+
+  .steps-art__frame {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    width: min(100%, 360px);
+    padding: clamp(22px, 3vw, 32px);
+    overflow: hidden;
+    background-color: var(--bg);
+    border: var(--border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .steps-art__frame::before {
+    content: '';
+    position: absolute;
+    top: -14%;
+    right: -14%;
+    width: 58%;
+    aspect-ratio: 1;
+    border-radius: 28px;
+    border: var(--border);
+    background: var(--lime);
+    transform: rotate(12deg);
+  }
+
+  .steps-art__frame :global(.phone) {
+    position: relative;
+    width: min(74%, 232px);
+  }
+
+  .steps-art__caption {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-sm);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    text-align: center;
+  }
+
+  @media (min-width: 960px) {
+    .steps-grid {
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    }
+  }
+</style>

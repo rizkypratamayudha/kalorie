@@ -1,0 +1,373 @@
+---
+import { siteConfig } from '../config';
+import Icon from './Icon.astro';
+import Phone from './Phone.astro';
+---
+
+<section class="hero bg-grid" aria-labelledby="hero-title" data-hero>
+  <div class="container hero__grid">
+    <div class="hero__copy">
+      <p class="hero__eyebrow">
+        <span class="chip">
+          <span class="chip__dot chip__dot--orange"></span>
+          Penghitung kalori makanan Indonesia
+        </span>
+      </p>
+
+      <h1 class="hero__title" id="hero-title">
+        Catat kalori <br class="hero__br" />
+        makanan Indonesia <br class="hero__br" />
+        <span class="mark">tanpa ribet.</span>
+      </h1>
+
+      <p class="lead hero__lead">
+        Katalog 1.168 pangan TKPI dengan pencarian pintar &amp; porsi rumah tangga, scan barcode,
+        foto AI yang bisa dikoreksi, pelacak air minum, hingga paket makan 1-tap. Tetap jalan
+        meski offline.
+      </p>
+
+      <div class="hero__actions">
+        <a class="btn btn--lime btn--lg" href={siteConfig.appUrl}>
+          Buka aplikasi
+          <Icon name="arrow-right" class="btn__arrow" size={18} />
+        </a>
+        <a class="btn btn--ghost btn--lg" href="#demo">
+          <Icon name="sparkles" size={18} />
+          Coba simulator
+        </a>
+      </div>
+
+      <ul class="hero__meta" aria-label="Keunggulan singkat">
+        <li>Gratis untuk fitur inti</li>
+        <li>Tetap jalan tanpa internet</li>
+        <li>Pasang langsung di layar utama</li>
+      </ul>
+    </div>
+
+    <div class="hero__art">
+      <div class="hero__stage" data-hero-theme="light">
+        <div class="hero__disc" aria-hidden="true"></div>
+
+        <div class="hero__phone-wrap hero__phone-wrap--light">
+          <Phone
+            class="hero__phone hero__phone--light"
+            src="/screenshots/home-light.webp"
+            alt="Beranda Kaloriku mode terang: sisa 620 kkal dari target 2.100 kkal, grafik makro, serta catatan nasi putih, kopi susu, roti tawar, dan telur dadar."
+            theme="light"
+            eager
+            highPriority
+          />
+        </div>
+
+        <div class="hero__phone-wrap hero__phone-wrap--dark">
+          <Phone
+            class="hero__phone hero__phone--dark"
+            src="/screenshots/home-dark.webp"
+            alt="Beranda Kaloriku mode gelap: sisa 620 kkal dari target 2.100 kkal, grafik makro protein, karbo, lemak, dan daftar makanan sarapan."
+            theme="dark"
+            eager
+          />
+        </div>
+
+        <p class="hero__sticker" aria-hidden="true">
+          <span class="hero__sticker-dot"></span>1.168 pangan Indonesia
+        </p>
+      </div>
+
+      <div class="hero__controls">
+        <div class="theme-toggle" role="group" aria-label="Pratinjau tema aplikasi">
+          <button
+            type="button"
+            class="theme-toggle__btn"
+            aria-pressed="true"
+            data-theme-switch="light"
+          >
+            <Icon name="sun" size={15} />
+            <span>Terang</span>
+          </button>
+          <button
+            type="button"
+            class="theme-toggle__btn"
+            aria-pressed="false"
+            data-theme-switch="dark"
+          >
+            <Icon name="moon" size={15} />
+            <span>Gelap</span>
+          </button>
+        </div>
+        <p class="hero__caption">Tampilan asli Kaloriku — pilih mode terang atau gelap.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const hero = document.querySelector('[data-hero]');
+  if (hero) {
+    const stage = hero.querySelector<HTMLElement>('[data-hero-theme]');
+    const buttons = hero.querySelectorAll<HTMLButtonElement>('[data-theme-switch]');
+    buttons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const theme = btn.dataset.themeSwitch === 'dark' ? 'dark' : 'light';
+        if (stage) stage.dataset.heroTheme = theme;
+        buttons.forEach((b) => {
+          b.setAttribute('aria-pressed', b === btn ? 'true' : 'false');
+        });
+      });
+    });
+  }
+</script>
+
+<style>
+  .hero {
+    padding-block: clamp(32px, 5vw, 68px) clamp(40px, 6vw, 80px);
+    border-bottom: var(--border);
+  }
+
+  .hero__grid {
+    display: grid;
+    gap: clamp(34px, 5vw, 56px);
+    align-items: center;
+  }
+
+  .hero__title {
+    margin-top: 18px;
+    font-size: clamp(2.45rem, 9vw, 3.85rem);
+    line-height: 0.96;
+    letter-spacing: -0.045em;
+  }
+
+  .hero__br {
+    display: none;
+  }
+
+  .mark {
+    display: inline-block;
+    padding: 0 0.14em 0.04em;
+    margin-inline: -0.04em;
+    background: var(--lime);
+    border: var(--border);
+    border-radius: 10px;
+    box-shadow: 4px 4px 0 var(--ink);
+  }
+
+  .hero__lead {
+    margin-top: 22px;
+    max-width: 54ch;
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 28px;
+  }
+
+  .hero__meta {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    margin-top: 24px;
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+  }
+
+  .hero__meta li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .hero__meta li::before {
+    content: '';
+    flex: none;
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--lime);
+    border: 1.5px solid var(--ink);
+  }
+
+  .hero__art {
+    width: 100%;
+    max-width: 520px;
+    margin-inline: auto;
+  }
+
+  .hero__stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1 / 1.12;
+  }
+
+  .hero__disc {
+    position: absolute;
+    top: 2%;
+    right: 0;
+    z-index: 0;
+    width: 60%;
+    aspect-ratio: 1;
+    border-radius: 28px;
+    border: var(--border);
+    background: var(--lime);
+    box-shadow: var(--shadow-lg);
+    transform: rotate(4deg);
+  }
+
+  .hero__phone-wrap {
+    position: absolute;
+    transition:
+      transform 0.3s var(--ease),
+      opacity 0.25s var(--ease);
+  }
+
+  .hero__phone-wrap--light {
+    top: 2%;
+    left: 2%;
+    z-index: 2;
+    width: 54%;
+    transform: rotate(-2.5deg);
+  }
+
+  .hero__phone-wrap--dark {
+    top: 13%;
+    right: 2%;
+    z-index: 1;
+    width: 47%;
+    transform: rotate(2.5deg);
+    opacity: 0.94;
+  }
+
+  /* Interactive theme switch swaps foreground prominence */
+  .hero__stage[data-hero-theme='dark'] .hero__phone-wrap--dark {
+    top: 2%;
+    right: 4%;
+    z-index: 3;
+    width: 54%;
+    transform: rotate(2deg);
+    opacity: 1;
+  }
+
+  .hero__stage[data-hero-theme='dark'] .hero__phone-wrap--light {
+    top: 14%;
+    left: 1%;
+    z-index: 1;
+    width: 46%;
+    transform: rotate(-3deg);
+    opacity: 0.9;
+  }
+
+  .hero__sticker {
+    position: absolute;
+    left: 0;
+    bottom: 2%;
+    z-index: 4;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 14px;
+    border: var(--border);
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    box-shadow: var(--shadow-md);
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    white-space: nowrap;
+    transform: rotate(-3deg);
+  }
+
+  .hero__sticker-dot {
+    flex: none;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 1.5px solid var(--ink);
+    background: var(--orange);
+  }
+
+  .hero__controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .theme-toggle {
+    display: inline-flex;
+    padding: 4px;
+    gap: 4px;
+    background: var(--surface);
+    border: var(--border);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .theme-toggle__btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 1.5px solid transparent;
+    border-radius: 8px;
+    background: transparent;
+    font-family: var(--font-display);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--ink-soft);
+    cursor: pointer;
+    transition:
+      background-color 0.15s var(--ease),
+      color 0.15s var(--ease),
+      border-color 0.15s var(--ease);
+  }
+
+  .theme-toggle__btn[aria-pressed='true'] {
+    background: var(--lime);
+    color: var(--on-lime);
+    border-color: var(--ink);
+  }
+
+  .hero__caption {
+    text-align: center;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  @media (min-width: 600px) and (max-width: 959px) {
+    .hero__art {
+      max-width: 420px;
+    }
+
+    .hero__copy {
+      max-width: 640px;
+    }
+  }
+
+  @media (min-width: 960px) {
+    .hero__grid {
+      grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+      gap: clamp(40px, 4.6vw, 64px);
+    }
+
+    .hero__title {
+      font-size: clamp(2.6rem, 5vw, 4.1rem);
+    }
+
+    .hero__br {
+      display: initial;
+    }
+
+    .hero__art {
+      max-width: 500px;
+      margin-inline: 0 auto;
+    }
+  }
+</style>

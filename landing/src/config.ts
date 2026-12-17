@@ -55,6 +55,7 @@ export interface NavItem {
  */
 export const sectionLinks = {
   fitur: '/#fitur',
+  demo: '/#demo',
   caraKerja: '/#cara-kerja',
   pasang: '/#pasang',
   faq: '/#faq',
