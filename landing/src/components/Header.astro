@@ -155,15 +155,15 @@ const navItems = [
     background: var(--lime);
   }
 
-  .site-header__menu-btn .site-header__icon-close {
+  .site-header__menu-btn :global(.site-header__icon-close) {
     display: none;
   }
 
-  .site-header__menu-btn[aria-expanded='true'] .site-header__icon-open {
+  .site-header__menu-btn[aria-expanded='true'] :global(.site-header__icon-open) {
     display: none;
   }
 
-  .site-header__menu-btn[aria-expanded='true'] .site-header__icon-close {
+  .site-header__menu-btn[aria-expanded='true'] :global(.site-header__icon-close) {
     display: block;
   }
 
