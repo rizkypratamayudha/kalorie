@@ -1,6 +1,7 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../core/pwa/install_prompt_banner.dart';
 import '../core/theme/app_tokens.dart';
 import '../core/theme/app_typography.dart';
 import '../core/ui/neo_widgets.dart';
@@ -33,6 +34,14 @@ class AppShell extends StatelessWidget {
     final currentIndex = navigationShell.currentIndex;
     final isDesktop = MediaQuery.sizeOf(context).width >= desktopBreakpoint;
 
+    final content = Column(
+      children: [
+        Expanded(child: navigationShell),
+        // Hide on the Account tab so it never duplicates `InstallAppTile`.
+        if (currentIndex != 3) const InstallPromptBanner(),
+      ],
+    );
+
     if (isDesktop) {
       return Scaffold(
         body: Row(
@@ -42,14 +51,14 @@ class AppShell extends StatelessWidget {
               onSelect: _onDestinationSelected,
               onAdd: () => context.push('/catat/cari?chooser=1'),
             ),
-            Expanded(child: navigationShell),
+            Expanded(child: content),
           ],
         ),
       );
     }
 
     return Scaffold(
-      body: navigationShell,
+      body: content,
       bottomNavigationBar: DecoratedBox(
         decoration: BoxDecoration(
           color: palette.surface,

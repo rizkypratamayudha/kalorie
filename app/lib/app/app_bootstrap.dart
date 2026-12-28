@@ -9,6 +9,7 @@ import '../core/db/catalog_seeder.dart';
 import '../core/db/db_providers.dart';
 import '../core/platform/online_listener.dart';
 import '../core/pwa/app_update_service.dart';
+import '../core/pwa/install_prompt_banner.dart';
 import '../core/pwa/install_service.dart';
 import '../core/sync/catalog_providers.dart';
 import '../core/sync/sync_providers.dart';
@@ -75,8 +76,10 @@ class _AppBootstrapState extends ConsumerState<AppBootstrap> {
       ref.read(appUpdateServiceProvider);
       _onlineSubscription = watchOnline(_onOnline);
 
-      // Restore the saved theme preference (meta survives sign-out).
+      // Restore the saved theme preference and install-banner dismissal state
+      // (local `meta` survives sign-out).
       await ref.read(themeModeProvider.notifier).loadFromDb();
+      await ref.read(installBannerDismissedProvider.notifier).loadFromDb();
 
       final sessions = ref.read(sessionNotifierProvider);
       _sessions = sessions;

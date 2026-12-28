@@ -7,6 +7,16 @@ import '../theme/app_tokens.dart';
 import '../theme/app_typography.dart';
 import 'install_service.dart';
 
+/// Opens the manual iOS "Add to Home Screen" share-sheet instructions modal.
+Future<void> showIosInstallSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (sheetContext) => const _IosInstallSheet(),
+  );
+}
+
 /// Fuel-styled "install app" entry for the account screen.
 ///
 /// * standalone → nothing;
@@ -17,22 +27,13 @@ class InstallAppTile extends ConsumerWidget {
   const InstallAppTile({super.key});
 
   Future<void> _promptInstall(BuildContext context, WidgetRef ref) async {
+    final messenger = ScaffoldMessenger.maybeOf(context);
     final outcome = await ref.read(installServiceProvider).promptInstall();
-    if (!context.mounted) return;
     if (outcome == InstallPromptOutcome.accepted) {
-      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+      messenger?.showSnackBar(
         const SnackBar(content: Text('Kaloriku siap dipasang di layar utama.')),
       );
     }
-  }
-
-  Future<void> _showIosInstructions(BuildContext context) {
-    return showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: Colors.transparent,
-      builder: (sheetContext) => const _IosInstallSheet(),
-    );
   }
 
   @override
@@ -110,7 +111,7 @@ class InstallAppTile extends ConsumerWidget {
                   if (service.canInstall) {
                     unawaited(_promptInstall(context, ref));
                   } else {
-                    unawaited(_showIosInstructions(context));
+                    unawaited(showIosInstallSheet(context));
                   }
                 },
                 style: FilledButton.styleFrom(
